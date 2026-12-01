@@ -14,7 +14,7 @@ RomM uses socket.io for real-time communication over two endpoints:
 
 ## Authentication
 
-The default namespace on `/ws/socket.io` and the netplay endpoint authenticate with the browser's session cookie, and the handshake binds the socket to the login session in `romm_session`. A socket without a valid session still connects, but it joins no per-user room, so it never receives events addressed to a user, and the events that act on a user's behalf (`scan`, `activity:*`) are rejected or ignored.
+The default namespace on `/ws/socket.io` and the netplay endpoint authenticate with the browser's session cookie, and the handshake binds the socket to the login session in `romm_session`. A socket without a valid session still connects, but it joins no room, so it never receives events addressed to a user or the scan broadcasts, and the events that act on a user's behalf (`scan`, `activity:*`) are rejected or ignored.
 
 Signing out, or revoking a session, disconnects every socket that session opened, on both endpoints and on every worker, and the client has to sign in again before it reconnects.
 
@@ -65,7 +65,7 @@ Client to server, both requiring the `tasks.run` scope:
 | `apis`                     | every enabled provider | Metadata providers to use, by source key: `igdb`, `moby`, `ss`, `ra`, `launchbox`, `hasheous`, `tgdb`, `sgdb`, `flashpoint`, `hltb`, `demozoo`, `pouet`, `csdb`, `steam`, `gamelist`, `libretro`, `playmatch` |
 | `launchbox_remote_enabled` | `true`                 | Let LaunchBox use its remote API as well as the local metadata store                                                                                                                                          |
 
-Server to client, broadcast to every connected socket:
+Server to client, broadcast to every signed-in socket:
 
 | Event                    | Payload                                                                                                            |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------ |
