@@ -50,6 +50,12 @@ openssl rand -hex 32
 # -> 03a054b6ca27e0107c5eed552ea66becd9f3a2a8a91e7595cd462a593f9ecd09
 ```
 
+If your host has no `openssl`, the RomM image can generate one:
+
+```sh
+docker run --rm --entrypoint python3 rommapp/romm:latest -c "import secrets; print(secrets.token_hex(32))"
+```
+
 ## 2. Start the stack
 
 From the directory containing your `docker-compose.yml`:
