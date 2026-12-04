@@ -23,6 +23,7 @@ search:
     - [Kubernetes](install/kubernetes.md)
     - [Railway](install/railway.md)
     - [Pethost](install/pethost.md)
+    - [Weeny.Cloud](install/weeny-cloud.md)
     - [Cloudzy](install/cloudzy.md)
     - [Hostinger](install/hostinger.md)
     - [CoreHost](install/corehost.md)
