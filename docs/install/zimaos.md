@@ -34,7 +34,7 @@ To change container settings, use the options button in the upper-right corner o
 
 The env vars are the same ones documented in [Quick Start](../getting-started/quick-start.md) and the [Environment Variables reference](../reference/environment-variables.md). Two worth setting early:
 
-- **`ROMM_AUTH_SECRET_KEY`**: generate one with `openssl rand -hex 32`. Rotating it later invalidates every session and invite link.
+- **`ROMM_AUTH_SECRET_KEY`**: ZimaOS doesn't ship `openssl`, so generate one in the RomM container instead. Open **Terminal** from the app tile's options button and run `python3 -c "import secrets; print(secrets.token_hex(32))"`. Rotating it later invalidates every session and invite link.
 - **Metadata provider credentials**: fill these in before your first scan (see [Metadata Providers](../getting-started/metadata-providers.md)).
 
 ## Adding ROMs
