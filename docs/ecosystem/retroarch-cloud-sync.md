@@ -61,11 +61,11 @@ The `config`, `thumbnails` and `system` folders belong to no game, so RomM keeps
 
 ### Saves
 
-A game's `.srm` save shares the `autosave` [slot](../using/saves-and-states.md#save-slots) with the web player and other device-sync apps, so progress made in the browser or on another device reaches RetroArch, and the other way around. For each game and core, the newest `autosave` version is offered under the name RetroArch uses for the game.
+A game's `.srm` save shares the `autosave` [slot](../using/saves-and-states.md#slots), and with it the `default` [channel](../using/saves-and-states.md#channels-and-snapshots), with the web player and other device-sync apps, so progress made in the browser or on another device reaches RetroArch, and the other way around. For each game and core, RetroArch is offered the `default` channel's current save when that core can load it, or else the newest `autosave` version, under the name RetroArch uses for the game.
 
-Each upload adds a new version to `autosave`, unless it has the same bytes as the newest one. Up to `MAX_SAVES_PER_SLOT` versions are kept for each core, so another core's save in the slot keeps its own history. Saves in named slots aren't offered to RetroArch and are never changed by it.
+Each upload adds a new version to `autosave`, unless it has the same bytes as the save RetroArch was offered, and that version becomes the `default` channel's next snapshot. Up to `MAX_SAVES_PER_SLOT` versions are kept for each core, so another core's save in the slot keeps its own history. Saves in named slots aren't offered to RetroArch and are never changed by it.
 
-Other files RetroArch puts in `saves/`, such as a `.rtc` clock file, are stored without a slot and overwritten on each upload. A `.srm` stored without a slot, such as one you uploaded by hand, is offered until the first upload for that game and core.
+Other files RetroArch puts in `saves/`, such as a `.rtc` clock file, are stored without a slot and overwritten on each upload, unless a snapshot holds the stored file, in which case the upload is refused with `423 Locked`. A `.srm` stored without a slot, such as one you uploaded by hand, is offered until the first upload for that game and core.
 
 A save uploaded through the web UI with a core picked is offered in that core's folder (`saves/<core folder>/`). One uploaded with **Any core** has no emulator recorded, so it's offered in the `saves/` root, where a core that sorts saves by core won't find it. When uploading a save for RetroArch, pick the core you use in RetroArch.
 
@@ -75,24 +75,32 @@ RetroArch only loads states from its numbered slots (`<game>.state`, `<game>.sta
 
 A state made in RomM's web player has a label and a timestamp in its name instead of a slot number, but it still ends in `.state`, so RomM offers it as that game's slot 0 when it's the newest state there, and RetroArch loads it like any other.
 
+A save or state that a [snapshot](../using/saves-and-states.md#channels-and-snapshots) holds is never changed or deleted from RetroArch. A state upload over one is stored as a new state beside it.
+
 ### Deletes
 
-Deleting a save or state in RetroArch deletes it in RomM too. For a `.srm`, that's every `autosave` version for that game and core plus the one stored without a slot (named slots are left alone), so no older version comes back on the next sync. In non-destructive mode RetroArch moves a deleted file into a `deleted/` folder instead, and RomM treats that move as a delete as well, since keeping the row would push the file straight back on the next sync.
+Deleting a save or state in RetroArch deletes it in RomM too. For a `.srm`, that's every `autosave` version for that game and core plus the one stored without a slot (named slots and versions a snapshot holds are left alone), so no older version comes back on the next sync. A delete that only finds versions a snapshot holds is answered with `423 Locked`.
+
+### Backups
+
+With destructive sync turned off, RetroArch asks the server to back up a file before an upload overwrites it (a WebDAV `COPY` into `deleted/`), and moves a deleted file into `deleted/` instead of removing it. RomM keeps a backup of each save, state, screenshot or config file that an upload replaces or a delete removes, then goes ahead with the upload or delete, since keeping the original would push it straight back on the next sync. When nothing would be overwritten, the backup request returns `404` and RetroArch uploads anyway.
+
+Backups are named after the original file and the time RetroArch stamped on them, and only the user who made a backup can download it from its `deleted/` path. Each file keeps up to `MAX_SAVES_PER_SLOT` backups, oldest dropped first, and `0` keeps them all (see [Environment Variables](../reference/environment-variables.md#assets)).
 
 ## How files match games
 
-A synced file names no platform or ROM, so RomM matches it by file name. The save or state's name, minus its extension (and minus the `.state`, `.stateN` or `.state.auto` suffix for a state), has to equal a ROM's file name without its extension. RetroArch names saves after the content file it loaded, so this works as long as the ROM is named the same on the device and in RomM.
+A synced file names no platform or ROM, so RomM matches it by file name. The save or state's name, minus its extension (and minus the `.state`, `.stateN` or `.state.auto` suffix for a state), has to equal a ROM's file name without its extension, or the name of one of the files inside a ROM's folder, such as one disc of a multi-disc game. RetroArch names saves after the content file it loaded, so this works as long as the ROM is named the same on the device and in RomM.
 
 - `saves/Snes9x/Super Mario World (USA).srm` matches the ROM file `Super Mario World (USA).sfc`
 - `states/Snes9x/Super Mario World (USA).state2` matches the same ROM, in slot 2
 
-The match prefers the exact spelling and falls back to a case-insensitive one. Only ROMs you can see count, and when two visible ROMs on different platforms share a name, the one with the lowest ID wins.
+The match prefers the exact spelling and falls back to a case-insensitive one. Only ROMs you can see count. When two visible ROMs on different platforms share a name, the one on a platform that the file's core emulates wins, so a `saves/Snes9x/` save goes to the SNES game and not to a same-named game on another platform. Failing that, the one with the lowest ID wins.
 
 An upload that matches no ROM is refused with `409`, and a `Cloud sync upload ... matches no ROM in the library` warning is logged. RetroArch reports the sync as failed for that file and tries again next time.
 
 ### Cores and folders
 
-With saves and states sorted by core, RetroArch puts them in folders named after the core, such as `saves/Snes9x/`. RomM maps the common RetroArch folder names to the core IDs its web player uses, so a state from the web player's `snes9x` core shows up in RetroArch's `Snes9x` folder and the other way around. A folder name that isn't recognized is stored unchanged as the emulator name.
+With saves and states sorted by core, RetroArch puts them in folders named after the core, such as `saves/Snes9x/`. RomM maps the common RetroArch folder names to the core IDs its web player uses, so a state from the web player's `snes9x` core shows up in RetroArch's `Snes9x` folder and the other way around. Core IDs that share one folder, such as `melondsds` and `melonds_ds` for `melonDS DS`, are treated as one core. A folder name that isn't recognized is stored unchanged as the emulator name.
 
 ### Files that never match
 
@@ -128,7 +136,7 @@ RetroArch syncs when it starts. When a frontend such as muOS starts RetroArch wi
 
 To avoid it, open RetroArch on its own first and let the sync finish, then launch the game.
 
-If a stale or blank save was already uploaded, the good one is still in the game's `autosave` [version history](../using/saves-and-states.md#save-slots). Delete the bad newest version in RomM, and RetroArch downloads the previous one on its next sync.
+If a stale or blank save was already uploaded, the good one is still in the `default` channel's [snapshot history](../using/saves-and-states.md#channels-and-snapshots). Restore it in RomM, and RetroArch downloads it on its next sync.
 
 ### `Begin failed` after closing content
 
@@ -141,14 +149,14 @@ The same path works read-only in generic WebDAV clients, such as a file manager 
 - `roms/` lists your platforms and their ROM files. Opening a file redirects to the normal [download endpoint](../using/downloads.md), so range requests and multi-file ZIPs behave the same way.
 - `saves/` and `states/` list the same files RetroArch sees.
 
-Reading anything needs the `assets.read` permission, and browsing `roms/` also needs `roms.read` and shows only the platforms and games you can see. With [kiosk mode](../administration/authentication.md#kiosk-mode) on, anonymous visitors can browse `roms/` without signing in, but `saves/` and `states/` still ask for credentials. Changes (`PUT`, `DELETE`, `MOVE`, `MKCOL`) need `assets.write`. `LOCK` and `UNLOCK` always succeed, because some clients refuse to mount a share without a lock.
+Reading anything needs the `assets.read` permission, and browsing `roms/` also needs `roms.read` and shows only the platforms and games you can see. With [kiosk mode](../administration/authentication.md#kiosk-mode) on, anonymous visitors can browse `roms/` without signing in, but `saves/` and `states/` still ask for credentials. Changes (`PUT`, `DELETE`, `MOVE`, `MKCOL`) need `assets.write`, and `COPY` needs both `assets.read` and `assets.write`. `LOCK` and `UNLOCK` always succeed, because some clients refuse to mount a share without a lock.
 
 ## Reverse proxy
 
 WebDAV is served under `/api/sync/retroarch/`, so a proxy that already forwards `/api` covers it, as long as it lets these methods through:
 
 ```text
-OPTIONS, PROPFIND, GET, HEAD, PUT, DELETE, MKCOL, MOVE, LOCK, UNLOCK
+OPTIONS, PROPFIND, GET, HEAD, PUT, DELETE, MKCOL, MOVE, COPY, LOCK, UNLOCK
 ```
 
 Most proxies forward any method, but some web application firewalls and CDN rules block the WebDAV ones. The proxy also has to pass the `Authorization` header through and accept upload bodies as large as your biggest save or state (see [Reverse Proxy](../install/reverse-proxy.md)).
@@ -160,7 +168,7 @@ Most proxies forward any method, but some web application firewalls and CDN rule
 - **A web player state doesn't show up in RetroArch**: only the newest state per slot is offered, so a newer state in the same slot hides it. RetroArch also has to be sorting states by core for the state to land in the folder the core reads from.
 - **A browser save doesn't show up in RetroArch**: only the newest `autosave` save for the game and core is offered (see [Saves](#saves)), and it lands in the folder of the core that wrote it. Check that RetroArch sorts saves by core and runs the same core as the browser player, and that the save isn't in a named slot.
 - **A PSP save doesn't sync**: the folder's title didn't match a ROM. Add the serial from the log message to `SYNC_RETROARCH_PSP_SERIAL_MAP` and restart RomM.
-- **Errors only on `PROPFIND`, `MOVE` or `MKCOL` requests**: something in front of RomM blocks WebDAV methods (see [Reverse proxy](#reverse-proxy)).
+- **Errors only on `PROPFIND`, `MOVE`, `COPY` or `MKCOL` requests**: something in front of RomM blocks WebDAV methods (see [Reverse proxy](#reverse-proxy)).
 - **Large states fail to upload**: raise your proxy's body size limit.
 - **Saves stay next to the ROMs and never upload**: turn off **Write Saves to Content Directory** and **Write Save States to Content Directory** (see [Configure RetroArch](#configure-retroarch)).
 - **Cloud Sync settings reset on every launch on muOS**: enable muOS's advanced **retrofree** option. Without it, muOS restores its default `retroarch.cfg` each time RetroArch starts.

@@ -36,12 +36,12 @@ A manual scan can be scoped to specific platforms and a chosen subset of metadat
 
 Configured via env vars (full table in [Scheduled Tasks](scheduled-tasks.md)):
 
-| Variable                | Default     | Purpose                                                                                                    |
-| ----------------------- | ----------- | ---------------------------------------------------------------------------------------------------------- |
-| `SCHEDULED_RESCAN_CRON` | `0 3 * * *` | Cron expression for the scheduled library scan, which runs a **Quick** scan                                |
-| `SCAN_TIMEOUT`          | `14400`     | Hard cap in seconds, after which the scan is killed and the clients watching it are told why               |
-| `SCAN_WORKERS`          | `4`         | How many ROMs a scan processes at once                                                                     |
-| `SEVEN_ZIP_TIMEOUT`     | `180`       | Per-archive timeout in seconds for `.7z` extraction during scan, raise it if scanning huge compressed sets |
+| Variable                | Default     | Purpose                                                                                                        |
+| ----------------------- | ----------- | -------------------------------------------------------------------------------------------------------------- |
+| `SCHEDULED_RESCAN_CRON` | `0 3 * * *` | Cron expression for the scheduled library scan, which runs a **Quick** scan                                    |
+| `SCAN_TIMEOUT`          | `14400`     | Hard cap in seconds, after which the scan is killed and the clients watching it are told why                   |
+| `SCAN_WORKERS`          | `4`         | How many ROMs a scan processes at once                                                                         |
+| `SEVEN_ZIP_TIMEOUT`     | `180`       | Per-archive timeout in seconds for reading an archive during a scan, raise it if scanning huge compressed sets |
 
 Scans run on their own queue and worker, so a long library scan won't hold up the shorter background tasks behind it.
 
@@ -64,7 +64,7 @@ Behaviour:
 - Batches many events into a single consolidated scan instead of running one scan per file
 - Ignores content modifications and metadata-only changes, caring only about files appearing or disappearing (not `chmod`)
 - Skips OS noise (`.DS_Store`, `Thumbs.db`, `.tmp`, etc.)
-- If a whole new platform folder appears, switches to a **New Platforms** scan to pick it up cleanly
+- If a whole new platform folder appears, runs a **Quick** scan of that folder alone
 
 ### When **not** to enable the watcher
 
@@ -102,7 +102,7 @@ exclude:
                 extensions: [nfo]
 ```
 
-Whatever you list here is added to the defaults rather than replacing them, and the system folders and frontend media folders stay excluded either way (see [Configuration File](../reference/configuration-file.md) for the full schema).
+Whatever you list here is added to the defaults rather than replacing them. The system folders, macOS AppleDouble files (`._*`) and frontend media folders, including ES-DE's `media/` and `downloaded_media/`, stay excluded either way (see [Configuration File](../reference/configuration-file.md) for the full schema).
 
 ## Platform folder names
 
@@ -110,11 +110,15 @@ Every platform folder has to resolve to a [known slug](../platforms/supported-pl
 
 ## Title IDs read from the binary
 
-The following platforms stamp a **native Title ID** into the game binary, which scans can read: PSX, PS2, PS3, PSP, PS Vita, Switch, 3DS, Wii, Wii U, GameCube, Dreamcast, Xbox and Xbox 360.
+The following platforms stamp a **native Title ID** into the game binary, which scans can read: PSX, PS2, PS3, PSP, PS Vita, Switch, 3DS, Wii, Wii U, GameCube, Dreamcast, Xbox and Xbox 360. A game in a `.zip` is read in place, through `sce_sys/param.sfo` for a PS Vita dump and through the archive's largest file for the other platforms, while other archive formats are skipped.
 
 That ID identifies games on the platforms RomM doesn't hash, which is how a renamed or moved file holds on to its saves and collections, and marks the location where the game writes its saves, which is needed for device sync.
 
 To skip the whole thing, use [`filesystem.skip_title_id_extraction`](../reference/configuration-file.md#filesystemskip_title_id_extraction).
+
+## Hashes
+
+A compressed ROM (`.zip`, `.7z`, `.tar`, `.gz`, `.bz2`, `.xz` and their tarball forms) is hashed by its largest file, so hash lookups match the dump inside. An archive that's empty, corrupt or takes longer than `SEVEN_ZIP_TIMEOUT` to read is hashed by its raw bytes instead.
 
 ## Region and language preference
 
@@ -127,7 +131,7 @@ scan:
         language: [en, fr]
 ```
 
-When a metadata provider returns multiple regional variants (Japanese cover, US cover, European cover…), we pick according to this order, and the same goes for localised titles.
+When a metadata provider returns multiple regional variants (Japanese cover, US cover, European cover…), we pick according to this order, and the same goes for localised titles. Whether a ROM's own region tags, such as `(Japan)`, come before this list or after it is set by [`scan.priority.region_mode`](../reference/configuration-file.md#scanpriorityregion_mode), which every provider follows.
 
 ## Metadata source priority
 

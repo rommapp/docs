@@ -15,6 +15,8 @@ description: Link your account to surface progression and browse unlocks
 
 Enter your RetroAchievements username into your profile and hit Apply → Sync. Subsequent syncs run automatically through the nightly RetroAchievements Sync scheduled task (see [Scheduled Tasks](../administration/scheduled-tasks.md)), but on-demand syncs are also available.
 
+A play session on a game matched to RetroAchievements also queues a sync for that player, whether it comes from the in-browser player, [Emulator Streaming](emulator-streaming.md) or a [device](devices.md), so achievements earned in that session show up without waiting for the nightly run.
+
 ## Hardcore mode
 
 RetroAchievements distinguishes two play modes:
@@ -29,6 +31,10 @@ If you care about hardcore, use the in-game save feature instead of save states 
 ## Hash-based matching
 
 Whether a ROM has RA support depends on the hash matching RA's database. Hash calculation runs as part of scans, so if you've disabled hashing (`filesystem.skip_hash_calculation: true`), you lose RA matching.
+
+A zip that holds more than one file, or that uses a compression method RAHasher can't inflate, is hashed by its largest file instead of the whole archive.
+
+RetroAchievements identifies an arcade game by its set's file name, and keeps NAOMI, Atomiswave and Gaelco games in its Arcade list. Games on `arcade`, `mame`, `mame-advmame`, `fbneo`, `fba`, `naomi`, `naomi2`, `naomigd`, `atomiswave` and `gaelco` are hashed that way, by the set's archive when a folder also holds a CHD, and the other arcade boards get no RetroAchievements lookup.
 
 ## Troubleshooting
 

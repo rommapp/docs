@@ -33,7 +33,7 @@ Content-Type: application/x-www-form-urlencoded
 username=alice&password=s3cret
 ```
 
-The response sets a `romm_session` cookie, and subsequent requests from the same browser are authenticated automatically.
+The response sets a `romm_session` cookie with a new session id, replacing any session the browser had, and subsequent requests from the same browser are authenticated automatically.
 
 Log out:
 
@@ -93,6 +93,8 @@ grant_type=refresh_token&refresh_token=eyJhbGciOi...
 ```
 
 Request only the scopes you need and RomM will issue a token with the intersection of what you asked for and what the user has.
+
+A change to the user's password or username, or deleting the user, revokes every access and refresh token issued to them until then, so the client has to sign in again with the new credentials. Client API tokens survive the change.
 
 ## Client API tokens (for companion apps)
 

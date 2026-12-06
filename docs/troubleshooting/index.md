@@ -8,7 +8,10 @@ description: Diagnose common issues by symptom
 ## RomM won't start
 
 - Container crashes immediately → check `docker logs romm`. If it's `invalid host in "tcp://..."`, you're on Kubernetes (see [Kubernetes Troubleshooting](kubernetes.md)).
-- Database connection errors → verify `DB_HOST`/`DB_PASSWD` match your DB container, and that the DB has finished initialising (first run takes longer than you'd think).
+- Database connection errors → verify `DB_HOST`/`DB_PASSWD` match your DB container, and that the DB has finished initialising (first run takes longer than you'd think). The container exits when it can't reach the database at boot, so give it a restart policy such as `restart: unless-stopped` to retry until the DB is up.
+- `Invalid config.yml: <block> must be a dictionary` → a block in `config.yml` holds a plain value where it should hold settings, such as `netplay: true` (see [Configuration File](../reference/configuration-file.md)).
+- A variable holds the text of its comment, or `OIDC_AUTH_PARAMS is not valid JSON` → quote empty values in `.env` as `KEY=""` and JSON values in single quotes (see [Environment Variables](../reference/environment-variables.md#docker-compose)).
+- Startup fails on a read-only root filesystem → mount `/run` with `exec`, because s6-overlay runs its startup scripts from there and Docker's `--tmpfs /run` defaults to `noexec` (for example `--tmpfs /run:exec`).
 - `Failed to run database migrations` with `You do not have the SUPER privilege and binary logging is enabled` → your MariaDB/MySQL server needs `log_bin_trust_function_creators = 1`, or the RomM database user needs the privilege granted (see [Databases → Binary logging and trigger privileges](../install/databases.md#binary-logging-and-trigger-privileges)).
 - "Page not found" on first load → wait, because initial migrations and resource seeding take a minute.
 

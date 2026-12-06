@@ -42,7 +42,7 @@ Your reverse proxy is stripping the WebSocket upgrade, and live updates (scan pr
 - **Caddy**: WebSockets work out of the box with `reverse_proxy`.
 - **Cloudflare**: enable **WebSockets** under Network settings.
 
-The main UI falls back to HTTP long polling when the upgrade fails, but that only works with a single gunicorn worker (`WEB_SERVER_CONCURRENCY=1`), so with the default of 4 live updates break too. [Netplay](../using/netplay.md) connects over WebSockets only and fails outright.
+The main UI falls back to HTTP long polling when the upgrade fails, but that only works with a single gunicorn worker (`WEB_SERVER_CONCURRENCY=1`), so with the default of 2 live updates break too. [Netplay](../using/netplay.md) connects over WebSockets only and fails outright.
 
 ## `Error: Could not get twitch auth token: check client_id and client_secret`
 
@@ -122,7 +122,19 @@ Fix: add the property mapping documented in [OIDC with Authentik → Create a pr
 Two possibilities:
 
 1. **Email not verified in Keycloak**: Admin Console → Users → open the user → **Email Verified**: on. Unverified emails are rejected.
-2. **Email mismatch between Keycloak and a pre-existing local user**: if a local account `alice@example.com` already exists, the first OIDC login for `alice@example.com` signs into that account. If the emails don't match exactly, a _second_ account is created. Fix: edit the local user to set the correct email, then log in via OIDC.
+2. **A pre-existing local user with the same email**: if that account has a password, the login is refused (see [`An account with this email already exists`](#an-account-with-this-email-already-exists)). If the emails don't match exactly, a _second_ account is created instead.
+
+### `An account with this email already exists`
+
+The OIDC login's email matches a RomM account that has a password and isn't linked to the provider yet, such as the admin account you created during setup or one an admin created in advance. Only a password-less account links by email (see [Account matching](../administration/oidc/index.md#account-matching)), and the log names the account on a `Not linking OIDC sign-in` line.
+
+Give the OIDC user a new account instead:
+
+1. Signed in to the password account, change its email to another address or clear it (see [Account & Profile](../using/account-and-profile.md#changing-your-username-password-or-email)).
+2. Log in through OIDC, which creates a new account unless [registration is turned off](../administration/oidc/index.md#auto-provisioning).
+3. If the new account should be an Admin and [role mapping](../administration/oidc/index.md#role-mapping) didn't already make it one, have an admin give it the Admin role (see [Users & Roles](../administration/users-and-roles.md#editing-and-deleting-users)). When the password account is your only admin, do this from it before you sign out.
+
+Saves, collections and other per-user data stay with the password account. Keep it as a local fallback for when the provider is down, or delete it once the new account works.
 
 ### `This account is linked to a different identity at the provider`
 
@@ -145,6 +157,8 @@ docker logs romm 2>&1 | grep -i "OIDC callback rejected"
 ```
 
 Common causes are clock drift (see below), a client secret that changed at the provider, or a provider that expects a different redirect URI.
+
+When the log shows `OIDC provider discovery failed` instead, the browser never reached the provider, because the provider's discovery document couldn't be fetched from `OIDC_SERVER_APPLICATION_URL` (or `OIDC_SERVER_METADATA_URL` when set). Check that the URL is right and reachable from inside the container.
 
 ### `certificate verify failed` when RomM talks to the provider
 

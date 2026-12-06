@@ -37,6 +37,10 @@ A token is created with three params:
 
 The token is shown exactly once, at creation time. Copy it then, because if you lose it you'll need to revoke and regenerate.
 
+A token can't hold more than the credential that makes it. `POST /api/client-tokens` returns `403` when it asks for a scope the caller's own session or token lacks, so a token with `me.write` can mint narrower tokens but never broader ones, and a [device-bound token](#device-bound-tokens) can't create tokens at all. The same rule covers the rest of a token's life: regenerating or pairing a token returns `403` unless the caller holds every scope it has, and so does revoking a token with broader scopes than the caller.
+
+Revoking takes `me.write`, except that a client token can always revoke itself with `DELETE /api/client-tokens/{id}`, which lets an app sign out without that scope.
+
 ## Device pairing
 
 Typing a 68-character token with a handheld's thumbstick isn't realistic, so devices pair with a short code instead.
@@ -88,15 +92,17 @@ A token issued through the device authorization flow under `/api/auth/device/` (
 - The [`/devices` socket](device-sync-protocol.md#the-devices-socket) only admits bound tokens that hold `devices.read`.
 - It can read its own device's play sessions without `devices.read`.
 
-It can't manage installs for the user's other devices, and deleting the device closes the sockets its tokens opened.
+It can't reach the user's other devices: naming one on the device, sync, save, play session or activity heartbeat routes returns `404`. Deleting the device deletes its tokens and closes the sockets they opened.
+
+The device's last poll of `POST /api/auth/device/token` returns the token's `id` along with the token itself, so the app can revoke the token later. The user approving the device can only grant scopes that the device asked for and that their own credential holds.
 
 ## Scoping tokens properly
 
-A token can only hold scopes the owning user _also_ holds, and a user's scopes come from their [permission group](../administration/users-and-roles.md#permission-groups) plus any overrides (Admins hold everything). For example, a token can't carry `users.write` unless its owner is an Admin. Default to read-only, and only grant write scopes the app actually needs.
+A token can only hold scopes the owning user _also_ holds, and only ones the credential that created or approved it holds (see [Creating a token](#creating-a-token)). A user's scopes come from their [permission group](../administration/users-and-roles.md#permission-groups) plus any overrides (Admins hold everything). For example, a token can't carry `users.write` unless its owner is an Admin. Default to read-only, and only grant write scopes the app actually needs.
 
 ## What happens on permission change
 
-If the owning user's permissions are narrowed so they no longer hold what a token needs, the token continues to exist but fails at request time with 403 Forbidden, and revoking it is up to the user. Deleting the user revokes all their tokens immediately.
+If the owning user's permissions are narrowed so they no longer hold what a token needs, the token continues to exist but fails at request time with 403 Forbidden, and revoking it is up to the user. Deleting the user revokes all their tokens immediately, while a new password or username leaves them working.
 
 ## Anti-patterns
 

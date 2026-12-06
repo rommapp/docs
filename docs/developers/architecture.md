@@ -19,21 +19,22 @@ rommapp/romm
 │   ├── tasks/            # RQ jobs: scheduled/ and manual/
 │   ├── alembic/          # 80+ DB migrations
 │   └── config/           # Env vars + YAML config.json manager
-├── frontend/             # Vue 3 + Vuetify SPA (main UI + alternate UI)
+├── frontend/             # Vue 3 SPA
 │   └── src/
 │       ├── views/        # Page-level components
-│       ├── components/   # ~168 components, organised by feature
-│       ├── console/      # Alternate UI SPA (own router, layout, input bus)
-│       ├── stores/       # 18 Pinia stores
+│       ├── layouts/      # App, auth and settings shells
+│       ├── components/   # Feature components, organised by feature
+│       ├── lib/          # R* primitives (buttons, fields, menus, overlays)
+│       ├── stores/       # Pinia stores
 │       ├── services/     # Axios API modules + socket.io + browser cache
 │       └── __generated__/# TS types generated from the backend OpenAPI spec
-├── docker/               # nginx config, entrypoint, Dockerfiles
+├── docker/               # Dockerfile, nginx config, entrypoint, s6-overlay services
 └── examples/             # Reference docker-compose.yml and config.yml
 ```
 
 ## Runtime topology
 
-A running RomM container hosts several cooperating processes:
+A running RomM container hosts several cooperating processes, each one an [s6-overlay](https://github.com/just-containers/s6-overlay) service:
 
 ```ascii
 ┌─────────────────────────────────────────────────────────┐
@@ -56,6 +57,10 @@ A running RomM container hosts several cooperating processes:
 │  └──────────┘         └──────────────────────┘          │
 └─────────────────────────────────────────────────────────┘
 ```
+
+The service definitions live in `docker/s6-overlay/`. Oneshot services run first, in dependency order: environment setup, the embedded Valkey readiness check, Alembic migrations, then `startup.py`. If any of them fails, such as when the database isn't reachable, the container exits so the restart policy can retry it. The long-running services (nginx, gunicorn, Valkey, the RQ workers and cron scheduler, and the filesystem watchers) restart on their own when they crash, and a service switched off by its env var or `config.yml` tells s6 not to bring it back.
+
+Gunicorn imports the app once and forks its web workers from it, so they share that memory (`WEB_SERVER_PRELOAD`). The RQ workers load the database layer only for jobs that use it.
 
 ## Request lifecycle
 
@@ -83,13 +88,15 @@ Environment variables (100+ of them, all listed in `env.template`) cover infrast
 
 ### Background jobs
 
-RQ workers run scheduled jobs (rescans, Switch TitleDB refresh, LaunchBox refresh, image-to-WebP conversion, RA progress sync, netplay cleanup) and manual tasks (`cleanup_missing_roms`, `cleanup_orphaned_resources`, `sync_folder_scan`). Each scheduled task is switched on by an `ENABLE_SCHEDULED_*` env var and tunable via the matching `*_CRON` (see [Scheduled Tasks](../administration/scheduled-tasks.md) for the server-owner details).
+RQ workers run scheduled jobs (rescans, Switch TitleDB refresh, LaunchBox refresh, image-to-WebP conversion, RA progress sync, netplay cleanup, save snapshot pruning) and manual tasks (`cleanup_missing_roms`, `cleanup_orphaned_resources`, `sync_folder_scan`). Each scheduled task is switched on by an `ENABLE_SCHEDULED_*` env var and tunable via the matching `*_CRON` (see [Scheduled Tasks](../administration/scheduled-tasks.md) for the server-owner details). One worker takes the `high`, `default` and `low` queues, scans get a worker of their own, and a third worker handles streaming teardowns when streaming is on.
+
+The LaunchBox and Switch TitleDB refreshes build SQLite files under `resources/metadata/` that the scan reads from, and nginx refuses to serve that folder.
 
 ## Frontend
 
 ### Stack
 
-The frontend is a Vue 3 SPA written in TypeScript using the Composition API and `<script setup>` syntax, bundled by Vite which gives HMR in development. The UI layer is Vuetify 3 (Material Design) topped with Tailwind CSS 4 for utility classes, and state lives in Pinia stores. Vue Router covers named routes across three layouts, while vue-i18n supplies translations for language packs. Live updates flow through `socket.io-client` for scan progress and netplay, and Mitt sits in the middle as a loose event bus, which is handy for triggering dialogs from anywhere in the component tree without having to thread refs through props.
+The frontend is a Vue 3 SPA written in TypeScript using the Composition API and `<script setup>` syntax, bundled by Vite which gives HMR in development. There is no component library or utility CSS framework: the UI is built from the `R*` primitives in `src/lib/`, styled with generated design tokens and scoped CSS, and state lives in Pinia stores. Vue Router covers named routes across three layouts, while vue-i18n supplies translations for language packs. Live updates flow through `socket.io-client` for scan progress and netplay, and Mitt sits in the middle as a loose event bus, which is handy for triggering dialogs from anywhere in the component tree without having to thread refs through props.
 
 ### Generated types
 
@@ -104,14 +111,10 @@ UI preferences live in localStorage and sync to `user.ui_settings` on the backen
 Three layouts cover the routes:
 
 - **Auth** (public): setup, login, password reset, register
-- **Main** (authenticated): home, gallery, game details, scan, patcher, settings, admin
-- **Console** (authenticated, gamepad/TV): `/console/*`
+- **Main** (authenticated): home, gallery, game details, players, scan, upload
+- **Settings** (authenticated, inside Main): profile, interface, library management, tokens, devices, administration
 
 Permission-protected routes follow the scope model from [Users & Roles](../administration/users-and-roles.md): `/scan` and `/library-management` require `platforms.write`, `/client-api-tokens` requires `me.write`, and `/administration` requires `users.write`.
-
-### Alternate TV and gamepad UI
-
-A second SPA bundle aimed at TVs and gamepads is kept under `frontend/src/console/`. The input system is a stack-based bus with grid-based spatial navigation, gamepad polling runs in `requestAnimationFrame`, and the sound effects are synthesised on the fly through the Web Audio API rather than shipped as audio assets.
 
 ## Real-time
 

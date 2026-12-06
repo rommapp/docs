@@ -27,6 +27,8 @@ No file means a few things work differently:
 
 Everything else works as normal: [collections](collections.md), ratings, completion status, [walkthroughs](walkthroughs.md), manuals, and [RetroAchievements](retroachievements.md) for whatever it matched.
 
+[Saves](saves-and-states.md) sync too, for example ones backed up from a cartridge. With no file to key them to, a physical game's save channels belong to the game itself, so sync clients name it by `rom_id` instead of a file ID (see [Device Sync Protocol](../developers/device-sync-protocol.md#channels)).
+
 If you dump the ROM in the future, drop the file in the platform folder and scan. There's no automatic merge and you'll end up with two entries, so delete the physical one once the real one has its metadata.
 
 ## API

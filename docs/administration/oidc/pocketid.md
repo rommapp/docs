@@ -40,7 +40,7 @@ environment:
 
 ## 4. Set your email
 
-In RomM's **Profile**, set your email to exactly the same address PocketID has for you.
+The account you created during setup has a password, so an OIDC login won't link to it by email. Give it an email other than the one PocketID has for you, or none, so your first OIDC login creates a new account, then promote that account to Admin from the setup account (see [An account with this email already exists](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists)).
 
 ## 5. Test
 

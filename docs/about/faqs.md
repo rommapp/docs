@@ -50,7 +50,7 @@ Not supported:
 - **Minimum** (small library, 1 user): 512 MB RAM, any modest CPU
 - **Comfortable** (thousands of ROMs, a few users, occasional scans): 2 GB RAM, 2 cores
 
-Heaviest CPU usage is during scans, as hashing and network-bound metadata calls may cause spikes.
+Heaviest CPU usage is during scans, as hashing and network-bound metadata calls may cause spikes. If several people use RomM at once, raise `WEB_SERVER_CONCURRENCY` to add web workers.
 
 ## How do I update?
 

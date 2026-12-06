@@ -25,6 +25,10 @@ Name your folder after the **platform slug** in the table, or after one of the [
 - **EmulatorJS**: a playable in-browser core exists (see [Configuration File → `emulatorjs`](../reference/configuration-file.md#emulatorjs) for server owner-level tuning).
 - **Firmware**: platform needs BIOS files for emulation (see [Firmware Management](../administration/firmware-management.md)).
 
+## Arcade platforms
+
+Arcade games are split by emulator family. MAME, AdvanceMAME, FinalBurn Neo and FinalBurn Alpha romsets go in `mame`, `mame-advmame`, `fbneo` and `fba`, and boards that need an emulator of their own, such as `naomi`, `atomiswave`, `triforce`, `lindbergh`, `daphne` and `teknoparrot`, have platforms of their own. `arcade` takes everything else, including `cps1`, `cps2`, `cps3`, `model1`, `system16` and `system32` folders. A metadata provider with no entry for one of these platforms uses its Arcade entry instead.
+
 ## Folder name aliases
 
 Batocera, RetroBat and ES-DE name a fair number of their system folders differently from RomM. Those names are recognised out of the box, so a library laid out for one of those frontends scans without a `system.platforms` binding for every platform.
@@ -33,7 +37,7 @@ Batocera, RetroBat and ES-DE name a fair number of their system folders differen
 
 Aliases are the last thing RomM tries, so a `system.platforms` binding always overrides one (see [`system.platforms`](../reference/configuration-file.md#systemplatforms) for the full order).
 
-Note that aliases are not one-to-one. All four Amiga models land on `amiga` and every arcade board lands on `arcade`, so those games end up sharing a platform. And a folder name that is itself a slug is matched before the aliases are reached, which means a frontend using that name for something broader still needs a binding: `atari800/` holds the whole Atari 8-bit family in ES-DE and Batocera, while RomM reads `atari800` as the Atari 800 alone. The example configs for both frontends bind it to `atari8bit`.
+Note that aliases are not one-to-one. All four Amiga models land on `amiga`, and arcade boards without a platform of their own, such as CPS, Model 1 and System 16, land on `arcade`, so those games end up sharing a platform. And a folder name that is itself a slug is matched before the aliases are reached, which means a frontend using that name for something broader still needs a binding: `atari800/` holds the whole Atari 8-bit family in ES-DE and Batocera, while RomM reads `atari800` as the Atari 800 alone. The example configs for both frontends bind it to `atari8bit`.
 
 If the folder name you want is missing, open an issue at [rommapp/romm](https://github.com/rommapp/romm/issues) so it can be added for everyone, and bind it in `config.yml` meanwhile.
 

@@ -31,6 +31,8 @@ Picking a specific language overrides Auto. The choice is stored server-side wit
 | `zh_CN` | Chinese (Simplified)             |
 | `zh_TW` | Chinese (Traditional)            |
 | `tr_TR` | Turkish                          |
+| `sv_SE` | Swedish                          |
+| `uk_UA` | Ukrainian                        |
 
 ## What gets translated
 

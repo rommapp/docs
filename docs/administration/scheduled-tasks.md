@@ -33,7 +33,9 @@ Most tasks have an `ENABLE_*` environment variable, like `ENABLE_SCHEDULED_UPDAT
 
 Unlike other tasks, **build recommendations index** ships enabled, because the [recommendation](../using/recommendations.md) sections read that index and similar games sits empty without it. Setting `ENABLE_SCHEDULED_BUILD_RECOMMENDATIONS=false` stops the nightly rebuild, but doesn't hide either section. Users turn those off in their own settings.
 
-The housekeeping tasks (netplay cleanup, upload tmp cleanup, ZIP cache cleanup, sync session cleanup) also ship enabled. Each has an `ENABLE_SCHEDULED_CLEANUP_*` var to turn it off and a matching `SCHEDULED_CLEANUP_*_CRON` to move it. With upload tmp cleanup off, abandoned chunked uploads stay in `tmp/uploads` under `ROMM_TMP_PATH` (or the resources folder when that's unset) until you delete them. Check the [env var reference](../reference/environment-variables.md) for the full list.
+The housekeeping tasks (netplay cleanup, upload tmp cleanup, ZIP cache cleanup, sync session cleanup, snapshot pruning) also ship enabled. Each has an `ENABLE_SCHEDULED_CLEANUP_*` var to turn it off and a matching `SCHEDULED_CLEANUP_*_CRON` to move it. With upload tmp cleanup off, abandoned chunked uploads stay in `tmp/uploads` under `ROMM_TMP_PATH` (or the resources folder when that's unset) until you delete them. Check the [env var reference](../reference/environment-variables.md) for the full list. Snapshot pruning has its own pair, `ENABLE_SCHEDULED_PRUNE_SNAPSHOTS` and `SCHEDULED_PRUNE_SNAPSHOTS_CRON`, and drops the [save sync](../using/saves-and-states.md) branches older than `SNAPSHOT_BRANCH_LIFETIME_DAYS`.
+
+The LaunchBox and Switch TitleDB updates each build a SQLite file under `resources/metadata/` that scans read in place, so neither dump takes up memory in Valkey.
 
 A few tasks follow other settings instead of an `ENABLE_*` var:
 
@@ -41,6 +43,7 @@ A few tasks follow other settings instead of an `ENABLE_*` var:
 - **Scheduled streaming session reaper** runs every minute, but only while [emulator streaming](../using/emulator-streaming.md) is enabled, and stops sessions whose player stopped sending heartbeats.
 - **Scheduled conversion cache cleanup** removes expired [converted downloads](library-conversion.md#the-conversion-cache) every day at 04:00.
 - **Convert library** is manual only, and can only run with `ROM_CONVERTO_ENABLED=true` (see [Library Conversion](library-conversion.md)).
+- **Recompute ROM sort keys** is manual, and also queues itself at startup when [`sorting.articles`](../reference/configuration-file.md#sortingarticles) has changed since the keys were last computed.
 
 ## Triggering a task manually
 
@@ -86,7 +89,7 @@ A task that's been "running" for hours is usually a scan that hit `SCAN_TIMEOUT`
 On a Raspberry Pi or NAS with 2 GB of RAM and/or a single CPU core:
 
 - Raise the cron intervals (daily → weekly) for the nightlies
-- Set `SCAN_WORKERS=1` and `WEB_SERVER_CONCURRENCY=1`, both of which default to `4`
+- Set `SCAN_WORKERS=1` and `WEB_SERVER_CONCURRENCY=1`
 - Enable the watcher but raise `RESCAN_ON_FILESYSTEM_CHANGE_DELAY` to 30+ minutes
 - Disable image conversion if you don't care about WebP (`ENABLE_SCHEDULED_CONVERT_IMAGES_TO_WEBP=false`)
 - On a big library, set `ENABLE_SCHEDULED_BUILD_RECOMMENDATIONS=false` to skip the nightly build

@@ -47,7 +47,7 @@ environment:
 
 ## 4. Set email + verify in Keycloak
 
-In **Profile**, set your email to the same address Keycloak has for you.
+The account you created during setup has a password, so an OIDC login won't link to it by email. Give it an email other than the one Keycloak has for you, or none, so your first OIDC login creates a new account, then promote that account to Admin from the setup account (see [An account with this email already exists](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists)).
 
 On the Keycloak side, go to **Admin Console → Users** and mark each user's email as **verified**. Users with unverified emails will be rejected on login.
 
@@ -55,7 +55,7 @@ On the Keycloak side, go to **Admin Console → Users** and mark each user's ema
 
 Restart, navigate to `/login` and click the **Login with OIDC** button. RomM redirects you to Keycloak, and after you authenticate it sends you back signed in.
 
-If a local user already exists with a matching email, they're signed into that account. Otherwise a new account is created as a regular User in the default permission group.
+If a password-less local user already exists with a matching email, they're signed into that account, and a matching password account is refused. Otherwise a new account is created as a regular User in the default permission group.
 
 If it doesn't work, head to [Authentication Troubleshooting](../../troubleshooting/authentication.md).
 

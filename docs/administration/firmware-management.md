@@ -24,6 +24,10 @@ Firmware is **not** ROM. Keep the two separate:
 
 Where `bios/` lives is up to you. The default is `bios/{platform}` at the library root, and you can move it with the [`filesystem.structure.firmware`](../reference/configuration-file.md#filesystemstructure) template.
 
+## Verification
+
+Each firmware file is checked against a list of known BIOS dumps and marked verified when it matches. A file with the name and platform the list expects is compared by hash, and any other file is looked up by its size with its MD5 or SHA-1, so a correct dump still verifies after a rename or from a sibling platform's folder (`gb_bios.bin` in `bios/gbc/`, say). An archive such as `neogeo.zip` is checked as a whole, not file by file.
+
 ## Missing firmware
 
 Delete a file from `bios/` and the next scan flags it missing instead of dropping it from the database. Put the file back and the next scan clears the flag. If you're never replacing it, the **Cleanup missing firmware** task deletes every flagged row in one go (see [Scheduled Tasks](scheduled-tasks.md#triggering-a-task-manually)).

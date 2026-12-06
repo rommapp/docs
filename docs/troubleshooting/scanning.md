@@ -89,7 +89,7 @@ ERROR:    [RomM][scan]   401: Invalid ScreenScraper credentials
 
 Despite the message, this usually isn't your account. ScreenScraper also requires developer credentials that identify the application. Our official Docker images supply them at build time, but builds from source and third-party packages don't, so set `SCREENSCRAPER_DEV_ID` and `SCREENSCRAPER_DEV_PASSWORD` and rerun the scan (see [ScreenScraper](../getting-started/metadata-providers.md#screenscraper)).
 
-If you're on an official image and still get 403s, re-check `SCREENSCRAPER_USER` and `SCREENSCRAPER_PASSWORD`, then check whether you've exhausted your account's daily request quota.
+If you're on an official image and still get 403s, re-check `SCREENSCRAPER_USER` and `SCREENSCRAPER_PASSWORD`, then check whether you've exhausted your account's daily request quota. When the quota runs out or the credentials are refused partway through a scan, the rest of the scan skips ScreenScraper, and the end-of-scan summary lists the ROMs it skipped so a later **Unmatched** scan can pick them up.
 
 ## Hash calculations are slow
 
@@ -97,4 +97,4 @@ Hashing large ROMs (PS1, Saturn, DC images) is IO-bound, and you have a few opti
 
 - **Skip hashing on small hosts**: set `filesystem.skip_hash_calculation: true` in `config.yml`, though you'll lose RetroAchievements and Hasheous matching since both depend on hashes.
 - **Use SSD/NVMe for the library** if you care about hash performance.
-- **Raise `SEVEN_ZIP_TIMEOUT`** if you're scanning many large `.7z` archives.
+- **Raise `SEVEN_ZIP_TIMEOUT`** if you're scanning many large archives (`.7z`, `.zip`, `.tar`, `.gz`, `.bz2`, `.xz`).

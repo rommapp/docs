@@ -15,7 +15,7 @@ The **ROM Patcher** applies a patch file (translation, hack, rebalance, no-intro
 
 1. Open a game and switch to the **Patcher** tab.
 2. **Choose ROM**: pick the base game file. If the ROM has a single game file, it's selected for you.
-3. **Choose patch**: pick the patch file. The patch has to be in your library, so either select an existing one (search the library, or pick from files already attached to the ROM) or **drag & drop / browse** to add a patch file first. RomM recognises a file as a patch by its `patch` category or a [supported extension](#supported-patch-formats).
+3. **Choose patch**: pick the patch file. The patch has to be in your library, so either select an existing one (search the library, or pick from files already attached to the ROM) or **drag & drop / browse** to add a patch file first. A file with a [supported extension](#supported-patch-formats) gets the `patch` category in any folder, including `translations/` and `hacks/`.
 4. Optionally set an **Output filename**. If left blank, RomM derives one as `<rom> (patched-<patch>)` with the ROM's original extension.
 5. Pick what to do with the result (see [Output options](#output-options)) and hit **Apply**.
 
@@ -57,7 +57,9 @@ If your patch has an unusual extension, try renaming to one of the above. Many a
 
 ## Limits
 
-- **File size**: the ROM and the patch must each stay under `ROM_PATCHER_MAX_FILE_SIZE_BYTES` (default 4 GiB). patcherjs loads the whole file into memory server-side, so oversized inputs are rejected with a `400`.
+- **File size**: the ROM and the patch must each stay under `ROM_PATCHER_MAX_FILE_SIZE_BYTES`. patcherjs loads the whole file into memory server-side, so oversized inputs are rejected with a `400`.
+- **Output size**: a patch can grow the ROM to twice its size, or by 64 MiB if that's larger, and a patch whose header declares a bigger output is rejected with a `400`.
+- **Time and concurrency**: `ROM_PATCHER_TIMEOUT` caps how long one patch runs, and `ROM_PATCHER_MAX_CONCURRENCY` caps how many run at once per API worker (see [Environment Variables](../reference/environment-variables.md)).
 - **Multi-file ROMs**: for multi-disc games, patch each ISO separately.
 - **Encrypted ROMs**: if the patch was authored against a decrypted ROM (e.g. DS `.nds` vs raw cartridge), your source has to match.
 - **Save format changes**: patches that alter save-data layout will invalidate existing save files. Back them up before applying.
@@ -66,5 +68,5 @@ If your patch has an unusual extension, try renaming to one of the above. Many a
 
 - **"Unsupported patch format"**: the patch extension isn't in the [supported list](#supported-patch-formats), or the file is corrupted. Try re-downloading, or rename to the correct extension.
 - **"Patch source checksum did not match the ROM"**: the patch was built against a different ROM revision than yours, common with no-intro vs TOSEC dumps. The output may be wrong even though a file was produced.
-- **`400` on apply**: usually the ROM or patch exceeds `ROM_PATCHER_MAX_FILE_SIZE_BYTES`. Raise the limit (env var) or patch outside RomM.
+- **`400` on apply**: usually the ROM or patch exceeds `ROM_PATCHER_MAX_FILE_SIZE_BYTES`, or the patch declares an output larger than the [output size limit](#limits). Raise `ROM_PATCHER_MAX_FILE_SIZE_BYTES` or patch outside RomM.
 - **Uploaded patched ROM stays unmatched**: expected until the automatic scan finishes matching it. Re-run a scan if it doesn't pick up.

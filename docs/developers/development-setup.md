@@ -16,6 +16,8 @@ description: Run RomM locally for development
 | uv      | Dependencies, and it fetches the Python in `.python-version` |
 | Docker  | For the database, Valkey, and the optional streaming stack   |
 
+On Windows, develop inside [WSL](https://learn.microsoft.com/windows/wsl/install), because the frontend dev dependency `@posthog/coherence` installs only on Linux and macOS.
+
 ## Option 1: Using Docker
 
 You can run RomM for development with the provided Docker Compose configuration, which keeps all dependencies inside Docker containers.
@@ -49,6 +51,8 @@ DEV_MODE=true
 ```sh
 docker compose build  # or `docker compose build --no-cache` to rebuild from scratch
 ```
+
+The dev image builds on the same Alpine base as the production image. `frontend/node_modules` lives in an anonymous volume that outlives the container, so after a rebuild that changes dependencies or the base image, recreate it with `docker compose up -d --renew-anon-volumes`.
 
 #### Spin up the Docker containers
 
@@ -136,6 +140,20 @@ cd backend
 uv run python3 main.py
 ```
 
+#### Run the task workers
+
+Manual tasks are refused, and scheduled jobs stay queued, until an RQ worker listens on their queue. Scans and streaming teardowns each have a worker of their own. Run each command in its own terminal. They read the Valkey connection from the same `REDIS_*` settings in `.env` as the backend:
+
+```sh
+cd backend
+uv run rq worker -c config --worker-class handler.rq_worker.RomMWorker --with-scheduler high default low
+uv run rq worker -c config --worker-class handler.rq_worker.RomMWorker --with-scheduler scans
+uv run rq worker -c config --worker-class handler.rq_worker.PreloadingWorker --with-scheduler streaming
+uv run rq cron -c config tasks.cron_config
+```
+
+`--with-scheduler` releases delayed jobs, such as the rescans the filesystem watcher waits out, and `rq cron` registers the recurring schedule that the workers then run.
+
 ### Setting up the frontend
 
 #### Install node.js dependencies
@@ -158,6 +176,8 @@ ln -s ../romm_mock/assets assets/romm/assets
 ```sh
 npm run dev
 ```
+
+Set `DEV_VUE_DEVTOOLS=true` in the repo-root `.env` to enable Vue DevTools in the dev server, toggled with Alt+Shift+D.
 
 #### Run the frontend against a remote RomM
 
@@ -204,7 +224,8 @@ _Migrations will be run automatically when running the tests._
 cd backend
 # path or test file can be passed as argument to test only a subset
 uv run pytest [path/file]
-# or run the following command to run all tests
-# the -vv switch increases the verbosity of the output, providing more detailed information during test execution.
-uv run pytest -vv
+# or run the whole suite, with one worker per CPU core
+uv run pytest -n auto
 ```
+
+Each `-n` worker gets its own database (`romm_test_gw0`, `romm_test_gw1` and so on), created on demand, and `setup.sql` grants the test user the rights to create them. On MariaDB, a new worker database is copied from a `romm_test_template_<digest>` database that the run migrates once and keeps. The digest covers `alembic/`, `models/` and `utils/`, so editing any of them builds a new template. Drop `-n auto` when debugging with `--pdb` or `-s`, which don't work under parallel workers.

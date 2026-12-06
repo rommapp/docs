@@ -27,6 +27,16 @@ Some actions and actors need more detail:
 - **`rom.play`** is a [play session](../using/saves-and-states.md) reported by a player or a companion app, recorded at the time the session started.
 - **Actors** are a user, an anonymous visitor (a [kiosk](authentication.md#kiosk-mode) guest, a download with endpoint auth turned off, or a failed sign-in for a username that doesn't exist), or the system for scheduled tasks and the filesystem watcher.
 
+## Failed sign-ins in the container log
+
+Every failed sign-in through the login form, the OAuth2 password grant or OIDC also writes one line to the container log, in a fixed format that tools like fail2ban can match:
+
+```text
+auth.login_failed method=password reason=credentials username=alice ip=203.0.113.7
+```
+
+`method` is `password`, `token` or `oidc`, and `reason` is `credentials` or `disabled`. A username that matches no account is logged as `unknown:` followed by a short keyed hash, so repeats of one name can be matched without writing a mistyped password to the log.
+
 ## Who can read it
 
 | Caller                               | Sees                        |

@@ -72,6 +72,8 @@ Some games come as folders instead of single files, holding multiple discs, DLC,
 
 \* These never contain a ROM binary, so title-id extraction skips them. They are still hashed.
 
+A file in one of the [patch formats](../using/rom-patcher.md#supported-patch-formats) counts as a patch in any of these folders, and a nested file in a folder not on this list counts as part of the game. The in-browser player and the multi-disc playlist use the base game's files, so a patch, hack or translation never boots in its place.
+
 ## Visual reference
 
 <table>
@@ -250,10 +252,11 @@ Game identity is content-based, so games aren't pinned to one spot: move or rena
 
 ## Naming convention
 
-Filenames are parsed for region, language, revision, and arbitrary tags, with both `[]` and `()` delimiters supported:
+Filenames are parsed for region, language, version, revision, and arbitrary tags, with both `[]` and `()` delimiters supported:
 
-- **Region/language**: both ISO-like codes and full names. Add a custom region or language by prefixing with `reg`/`reg-` (e.g. `reg MyOwnLang` or `reg-MyOwnLang`).
-- **Revision**: prefix with `rev`/`rev-` (e.g. `rev v1`, `rev-1`)
+- **Region/language**: both ISO-like codes and full names, including country names outside the tables below such as `(Poland)`. A TOSEC compound tag like `(EU-US)` or `(en-fr)` counts as each of its regions or languages. Add a custom region or language by prefixing with `reg`/`reg-` (e.g. `reg MyOwnLang` or `reg-MyOwnLang`).
+- **Version**: prefix with `v`, `ver` or `version` (e.g. `v1.1`, `Version 2.0`)
+- **Revision**: prefix with `rev`/`rev-`, or write it straight after `rev` (e.g. `rev v1`, `rev-1`, `REV01`)
 - **Arbitrary tags**: anything else in brackets is imported verbatim (e.g. `tetris [1.0001](HACK)[!].gba`)
 
 Inline tags like `(igdb-1234)` in filenames can be used to force a match to a specific provider entry, covered in [Metadata Providers → Filename tags](metadata-providers.md#metadata-tags-in-filenames).
@@ -264,28 +267,29 @@ Inline tags like `(igdb-1234)` in filenames can be used to force a match to a sp
 
 ### Supported languages
 
-| Code   | Language    |
-| ------ | ----------- |
-| Ar     | Arabic      |
-| Da     | Danish      |
-| De     | German      |
-| El     | Greek       |
-| En     | English     |
-| Es     | Spanish     |
-| Fi     | Finnish     |
-| Fr     | French      |
-| It     | Italian     |
-| Ja     | Japanese    |
-| Ko     | Korean      |
-| Nl     | Dutch       |
-| No     | Norwegian   |
-| Pl     | Polish      |
-| Pt     | Portuguese  |
-| Ru     | Russian     |
-| Sr     | Serbian     |
-| Sv     | Swedish     |
-| Zh     | Chinese     |
-| nolang | No Language |
+| Code   | Language             |
+| ------ | -------------------- |
+| Ar     | Arabic               |
+| Da     | Danish               |
+| De     | German               |
+| El     | Greek                |
+| En     | English              |
+| Es     | Spanish              |
+| Fi     | Finnish              |
+| Fr     | French               |
+| It     | Italian              |
+| Ja     | Japanese             |
+| Ko     | Korean               |
+| Nl     | Dutch                |
+| No     | Norwegian            |
+| Pl     | Polish               |
+| Pt     | Portuguese           |
+| Pt-BR  | Brazilian Portuguese |
+| Ru     | Russian              |
+| Sr     | Serbian              |
+| Sv     | Swedish              |
+| Zh     | Chinese              |
+| nolang | No Language          |
 
 </div>
 

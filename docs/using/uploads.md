@@ -11,15 +11,15 @@ description: Uploading ROMs
 
 ## What you can upload
 
-| Type              | Permission       | Details                                                              |
-| ----------------- | ---------------- | -------------------------------------------------------------------- |
-| **ROMs**          | `roms.write`     | Goes to the correct platform folder in `/romm/library`.              |
-| **Firmware/BIOS** | `firmware.write` | See [Firmware Management](../administration/firmware-management.md). |
-| **Saves**         | Self (own games) | Per-ROM, per-user.                                                   |
-| **States**        | Self (own games) | Per-ROM, per-user, with optional screenshot attached.                |
-| **Screenshots**   | Self (own games) | Per-ROM, per-user.                                                   |
-| **Manuals**       | `roms.write`     | PDF, becomes the Manual tab content.                                 |
-| **Cover art**     | `roms.write`     | Replaces the provider-fetched cover.                                 |
+| Type              | Permission       | Details                                                                 |
+| ----------------- | ---------------- | ----------------------------------------------------------------------- |
+| **ROMs**          | `roms.write`     | Goes to the correct platform folder in `/romm/library`.                 |
+| **Firmware/BIOS** | `firmware.write` | See [Firmware Management](../administration/firmware-management.md).    |
+| **Saves**         | Self (own games) | Per-ROM, per-user.                                                      |
+| **States**        | Self (own games) | Per-ROM, per-user, with optional screenshot attached.                   |
+| **Screenshots**   | Self (own games) | Per-ROM, per-user.                                                      |
+| **Manuals**       | `roms.write`     | PDF, becomes the Manual tab content.                                    |
+| **Cover art**     | `roms.write`     | Replaces the provider-fetched cover. A JPEG XL upload is stored as PNG. |
 
 ## ROM uploads
 

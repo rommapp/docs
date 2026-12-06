@@ -23,7 +23,7 @@ An account without the `devices.write` permission can't register devices, so its
 
 - **Renaming** changes only its display name, for example to tell two handhelds of the same model apart.
 - **Turning sync off** means that device's sync requests are refused, so nothing moves in either direction until you turn it back on, and a browser with sync off keeps its saves locally.
-- **Removing** a device deletes it, its sync history and any installs queued for it, but the saves it uploaded stay on the server. A browser registers itself again the next time you play in it, and an app re-registers on its next sync, so removing is mostly for cleaning up a device you no longer use.
+- **Removing** a device deletes it, its sync history, the client tokens paired to it and any installs queued for it, but the saves it uploaded stay on the server. A browser registers itself again the next time you play in it, but an app that paired to it has to pair again, so removing is mostly for cleaning up a device you no longer use.
 
 ## Install on device
 
