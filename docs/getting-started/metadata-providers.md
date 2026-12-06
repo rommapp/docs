@@ -169,13 +169,13 @@ scan:
 
 ### Demozoo, Pouët and CSDb
 
-These demoscene databases cover productions (demos, intros, cracktros, musicdisks) rather than commercial games. All three are public APIs needing no key, and all three are off by default:
+These demoscene databases cover productions (demos, intros, cracktros, musicdisks) rather than commercial games. All three are off by default. Demozoo needs an API key, which you create at [demozoo.org/account/api_keys](https://demozoo.org/account/api_keys/), and Pouët and CSDb need none:
 
-| Provider                        | Variable              | Covers                                                 |
-| ------------------------------- | --------------------- | ------------------------------------------------------ |
-| [Demozoo](https://demozoo.org/) | `DEMOZOO_API_ENABLED` | `win`, `dos`, `amiga`, `c64`, `nes`, `snes`, `genesis` |
-| [Pouët](https://www.pouet.net/) | `POUET_API_ENABLED`   | Whatever platforms the production itself declares      |
-| [CSDb](https://csdb.dk/)        | `CSDB_API_ENABLED`    | `c64`, used for stills Demozoo doesn't have            |
+| Provider                        | Variable            | Covers                                                 |
+| ------------------------------- | ------------------- | ------------------------------------------------------ |
+| [Demozoo](https://demozoo.org/) | `DEMOZOO_API_KEY`   | `win`, `dos`, `amiga`, `c64`, `nes`, `snes`, `genesis` |
+| [Pouët](https://www.pouet.net/) | `POUET_API_ENABLED` | Whatever platforms the production itself declares      |
+| [CSDb](https://csdb.dk/)        | `CSDB_API_ENABLED`  | `c64`, used for stills Demozoo doesn't have            |
 
 All three match on the production id, which you can give them three ways: a [filename tag](#metadata-tags-in-filenames), the bare ID pasted into the ROM editor, or a production URL pasted into the ROM editor (`https://demozoo.org/productions/108/`, `https://www.pouet.net/prod.php?which=108`, `https://csdb.dk/release/?id=75330`).
 
@@ -387,5 +387,7 @@ To use an alternate style end-to-end:
 When multiple providers return different values for the same field, the winner is decided by `scan.priority.metadata` and `scan.priority.artwork` in `config.yml`. The current defaults and the full slug table live in [Configuration File → `scan.priority.metadata`](../reference/configuration-file.md#scanprioritymetadata).
 
 A provider that isn't enabled is skipped wherever it sits in the list, so leaving all of them in place costs nothing.
+
+A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one, and a name you typed yourself stays.
 
 Reorder these lists to taste. For example, put `ss` first if you prefer ScreenScraper boxart, or move `hltb` up if you care about completion times more than descriptions (see the full [Configuration File reference](../reference/configuration-file.md) for everything `scan.priority` can do).

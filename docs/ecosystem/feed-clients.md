@@ -20,7 +20,7 @@ RomM exposes URL feeds for several homebrew installers and frontends. Point the 
 
 ## Authentication applies to every feed
 
-Two endpoints are involved on every install: the **feed** (the listing the client fetches) and the **download endpoint** (the per-ROM URLs the feed points at). Both default to requiring basic auth.
+Two endpoints are involved on every install: the **feed** (the listing the client fetches) and the **download endpoint** (the per-ROM URLs the feed points at). Both require credentials with the `roms.read` scope, usually basic auth, unless `DISABLE_DOWNLOAD_ENDPOINT_AUTH=true` opens both, and a feed lists only the games its user can see.
 
 - **pkgj and fpkgi** send basic auth on both feed and download requests, so they work with the default `DISABLE_DOWNLOAD_ENDPOINT_AUTH=false`.
 - **Tinfoil** authenticates the feed fetch but does _not_ propagate credentials to the download URLs returned in the feed, so the download endpoint has to be opened with `DISABLE_DOWNLOAD_ENDPOINT_AUTH=true`. **Only enable this when RomM isn't directly exposed to the public internet** (see [Download-endpoint auth bypass](../administration/authentication.md#download-endpoint-auth-bypass) for the full security discussion).
@@ -97,6 +97,7 @@ The bracketed `[0100000000010000]` is the title ID. Without it, Tinfoil shows th
 
 - **"can't get list: list is empty".** Either your library has no `.nsp`/`.xci` files that Tinfoil recognises, or filenames lack title IDs.
 - **Tinfoil connects but nothing in New Games.** Title IDs missing from filenames.
+- **The feed itself fails with 401.** The shop entry has no username and password, and the instance runs with download auth on, which also guards the feed.
 - **Tinfoil can't connect at all.** LAN reachability issue, or wrong port in the feed setup. Try `http://<ip>:<port>/api/feeds/tinfoil` in a browser to view the raw JSON.
 - **Downloads fail with 401.** `DISABLE_DOWNLOAD_ENDPOINT_AUTH=true` isn't set, or you forgot to restart the container after setting it.
 
@@ -187,7 +188,8 @@ For Vita and PSP, the layout is similar to [pkgj's config](#configuring-pkgj) ab
 ### File format requirements
 
 - `.pkg` files only.
-- **PS3 and PSP:** if a `.rap` license file sits as a sibling in the same ROM, its hash and download URL are included in the feed automatically. Without a matching `.rap`, the entry still appears but pkgi can't install it.
+- **Content ID:** read from the `.pkg` file's header. A file whose header can't be read gets one built from the serial in its file name, or a made-up one.
+- **PS3 and PSP:** if a `.rap` license file sits as a sibling in the same ROM, its license key (in hex) is included in the feed automatically. A `.rap` named after the package's content ID wins, and a ROM with a single `.rap` uses it unless it's named after another content ID. Without a matching `.rap`, the entry still appears but pkgi can't install it.
 - **PS Vita:** the `zRIF` column is left blank in the feed. You need to supply license keys separately (e.g. via NoNpDrm) for installs to succeed.
 
 ### Authentication notes

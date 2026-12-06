@@ -40,7 +40,7 @@ environment:
 
 ## 4. Set your email
 
-In RomM's **Profile**, set your email to exactly the same address PocketID has for you.
+In RomM's **Profile**, set your email to exactly the same address PocketID has for you. An existing account links by email only when it has no password, so to sign in through OIDC to the password account you created during setup, clear its password first (see [Account matching](index.md#account-matching)).
 
 ## 5. Test
 

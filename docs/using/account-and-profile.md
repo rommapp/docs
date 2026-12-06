@@ -7,6 +7,14 @@ description: Manage your user account
 
 Every user (User or Admin) can manage their own profile, and Admins can also edit _other_ users' profiles (see [Users & Roles](../administration/users-and-roles.md) for the admin side).
 
+## Changing your username, password or email
+
+A change to your own username, password or email needs your current password, sent as `current_password` to `PUT /api/users/{id}`. A request without it gets a `400`, and a wrong one gets a `403`. An account with no password, such as one created through OIDC, can make these changes only from a signed-in web session, not with an API token.
+
+When the server uses OIDC and your account is linked to the provider or has no password, the provider owns your email, so change it there instead. A new username or password signs you out of every session, the current one included, and ends your OAuth tokens, while your [client API tokens](#client-api-tokens) keep working.
+
+Sending an empty `email` removes your email address, and sending an empty `ra_username` unlinks your [RetroAchievements](retroachievements.md) account and clears its synced progress.
+
 ## Preferred username in OIDC
 
 If you're an OIDC user and want to show your `preferred_username` from the token instead of your email local-part, the server owner can set `OIDC_USERNAME_ATTRIBUTE=preferred_username` (see [OIDC Setup](../administration/oidc/index.md)).

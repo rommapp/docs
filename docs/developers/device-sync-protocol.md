@@ -13,6 +13,8 @@ This page documents the protocol RomM uses for bidirectional sync with companion
 - **Sync session**: one negotiate/complete run, identified by an integer ID.
 - **Operation**: one action the server asks the device to take for a save (`upload`, `download`, `conflict`, `delete`, `no_op`).
 - **Play session**: per-ROM playtime record, posted standalone or batched at sync end.
+- **Channel**: one playthrough of one game, identified by a UUID and keyed to a ROM file, or to the ROM itself for a [physical game](../using/physical-games.md). It points at its current snapshot.
+- **Snapshot**: a fixed checkpoint in a channel, holding an optional save plus a bank of states, identified by an integer ID.
 
 ## Authentication
 
@@ -23,23 +25,30 @@ The sync endpoints accept either:
 
 Required scopes:
 
-| Endpoint                                                | Scope                                                  |
-| ------------------------------------------------------- | ------------------------------------------------------ |
-| `POST /api/devices`                                     | `devices.write`                                        |
-| `POST /api/sync/negotiate`                              | `assets.read` + `devices.read`                         |
-| `POST /api/sync/sessions/{id}/complete`                 | `devices.write`                                        |
-| `GET /api/sync/sessions`, `GET /api/sync/sessions/{id}` | `devices.read`                                         |
-| `POST /api/saves`, `PUT /api/saves/{id}`                | `assets.write`                                         |
-| `GET /api/saves/{id}/content`                           | `assets.read`                                          |
-| `POST /api/saves/{id}/downloaded`                       | `devices.write`                                        |
-| `POST /api/play-sessions`                               | `roms.user.write`                                      |
-| `GET /api/play-sessions`                                | `roms.user.read` (see [Play sessions](#play-sessions)) |
-| `POST /api/sync/devices/{device_id}/push-pull`          | `devices.write`                                        |
-| `PUT /api/devices/{device_id}`                          | `devices.write`                                        |
-| `POST /api/devices/{device_id}/installs/claim`          | `devices.write` + `roms.read`, device-bound token      |
-| `PUT /api/devices/{device_id}/installs/{request_id}`    | `devices.write`, device-bound token                    |
+| Endpoint                                                                                                        | Scope                                                        |
+| --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `POST /api/devices`                                                                                             | `devices.write`                                              |
+| `POST /api/sync/negotiate`                                                                                      | `assets.read` + `devices.read`                               |
+| `POST /api/sync/sessions/{id}/complete`                                                                         | `devices.write`, plus `roms.user.write` with `play_sessions` |
+| `GET /api/sync/sessions`, `GET /api/sync/sessions/{id}`                                                         | `devices.read`                                               |
+| `POST /api/saves`, `PUT /api/saves/{id}`                                                                        | `assets.write`                                               |
+| `GET /api/saves/{id}/content`, `POST /api/saves/{id}/content`                                                   | `assets.read`                                                |
+| `GET /api/saves/layouts`                                                                                        | `assets.read`                                                |
+| `GET /api/channels`, `DELETE /api/channels/{id}/held`                                                           | `assets.read`                                                |
+| `POST /api/channels`, `PATCH /api/channels/{id}`, `POST /api/channels/{id}/attach`, `DELETE /api/channels/{id}` | `assets.write`                                               |
+| `GET /api/snapshots`, `GET /api/snapshots/{id}`                                                                 | `assets.read`                                                |
+| `POST /api/snapshots`, `PATCH /api/snapshots/{id}`                                                              | `assets.write`                                               |
+| `POST /api/saves/{id}/downloaded`                                                                               | `devices.write`                                              |
+| `POST /api/play-sessions`                                                                                       | `roms.user.write`                                            |
+| `GET /api/play-sessions`                                                                                        | `roms.user.read` (see [Play sessions](#play-sessions))       |
+| `POST /api/sync/devices/{device_id}/push-pull`                                                                  | `devices.write`                                              |
+| `PUT /api/devices/{device_id}`                                                                                  | `devices.write`                                              |
+| `POST /api/devices/{device_id}/installs/claim`                                                                  | `devices.write` + `roms.read`, device-bound token            |
+| `PUT /api/devices/{device_id}/installs/{request_id}`                                                            | `devices.write`, device-bound token                          |
 
-Passing `device_id` to the save endpoints also needs `devices.write` on upload and update, and `devices.read` on download. Without it the call returns `403`.
+Passing `device_id` to the save endpoints also needs `devices.write` on upload and update, and `devices.read` on download. Without it the call returns `403`. The channel and snapshot endpoints take the token's own device as `device_id` without extra scopes, and need `devices.write` to name any other device.
+
+A token bound to a device (see [Client API Tokens](client-api-tokens.md#device-bound-tokens)) only reaches that device. Naming any other device on the device, sync, save, snapshot, play session or activity heartbeat endpoints returns `404`, as if the device didn't exist.
 
 ## Registering a device
 
@@ -91,7 +100,7 @@ Response:
 
 `device_id` is a string (a UUID). Cache it for subsequent calls.
 
-`PUT /api/devices/{device_id}` updates a device with the same fields, plus `sync_enabled`. A device with `sync_enabled: false` gets `400` from negotiate until sync is turned back on from the user's [devices list](../using/devices.md). `DELETE /api/devices/{device_id}` removes a device, closes the sockets its tokens opened and drops its queued installs, but keeps the saves it uploaded.
+`PUT /api/devices/{device_id}` updates a device with the same fields, plus `sync_enabled`. A device with `sync_enabled: false` gets `400` from negotiate until sync is turned back on from the user's [devices list](../using/devices.md). `DELETE /api/devices/{device_id}` removes a device, revokes the client tokens bound to it, closes the sockets they opened and drops its queued installs, but keeps the saves it uploaded.
 
 ## Sync negotiation
 
@@ -126,7 +135,9 @@ Content-Type: application/json
 - `rom_ids` is an optional, read-only scope. Downloads are offered only for these ROMs, plus any ROM a save was sent for. Leaving a ROM out never deletes anything. The number of IDs per request is capped.
 - `restore_unlisted` (default `false`) offers every current server save the device didn't list as a `download`, even one it already synced. Normally a save the device synced before and no longer lists is taken as deleted there and left alone. Set it for a client that never deletes saves itself, such as a browser whose storage can be evicted, so a missing save reads as lost and comes back.
 - `emulators` (default `null`) limits pairing to server saves written by one of these emulators, so a save another emulator wrote into the same slot is neither paired nor offered. RomM's browser players send their own emulator here.
+- `cores` (default `null`) lists the libretro cores whose saves the client can load. A save from a snapshot whose core was recorded is only offered to a client that lists that core, and other saves are matched by `emulators`.
 - Saves are paired on **(`rom_id`, `slot`)**. Send a stable slot such as `autosave`. A `null` slot marks an archival or manual save: it is never paired, so it always comes back as `upload`.
+- Each slot maps to a [channel](#channels-and-snapshots) (`autosave` and `default` to the `default` channel, any other name to the channel of that name). Once the channel has a current snapshot, that snapshot is the slot's server save, and the channel's history decides the action: a device save matching an earlier current is behind, one matching a branch is a `conflict`, and an unknown one is an `upload` from a device that holds the current snapshot and a `conflict` from one that holds an older snapshot.
 - Every negotiate opens a new session that lasts one launch, so one device can have several open at once (for example, two games running). A session nobody completes is marked failed by the scheduled sync session cleanup (`ENABLE_SCHEDULED_CLEANUP_SYNC_SESSIONS`, hourly at `23 * * * *` by default, set by `SCHEDULED_CLEANUP_SYNC_SESSIONS_CRON`) once it's 24 hours old.
 
 Response:
@@ -181,12 +192,14 @@ saveFile=<file>
 screenshotFile=<file, optional>
 ```
 
+- A slotted upload files the save under the slot's channel, and once that channel has a current snapshot, the upload becomes its next snapshot and carries the previous snapshot's states forward.
 - With `overwrite=false` and a `device_id`, an upload to a slot that already holds a save returns `409` unless this device has synced the slot's latest save and nothing has changed since. That includes the device's first upload to a slot another device filled, so negotiate and download or resolve first. Without a `slot`, `409` only comes back when a save with the same file name changed since this device last synced it.
-- `autocleanup=true` limits how many versions a slot keeps (`autocleanup_limit`, default 10).
+- An upload that would replace a save a snapshot holds returns `409`, whatever `overwrite` says, because only a new snapshot changes it.
+- `autocleanup=true` limits how many versions a slot keeps (`autocleanup_limit`, default 10), capped by the server's `MAX_SAVES_PER_SLOT`. A version a snapshot holds is never pruned.
 - `content_hash` is the device's MD5 of the file it sent, the same value it sends to negotiate. The server stores it as the device's baseline for the save, so the next negotiate can tell that the device's copy hasn't changed.
 - The response is the stored save, including its `id`.
 
-To replace a version the client itself created, use `PUT /api/saves/{id}?device_id=<uuid>&content_hash=<md5>` with the same multipart body. There is no conflict guard on this call, so only use it on your own saves.
+To replace a version the client itself created, use `PUT /api/saves/{id}?device_id=<uuid>&content_hash=<md5>` with the same multipart body. There is no sync conflict guard on this call, so only use it on your own saves. It still returns `409` for a save a snapshot holds, and so do renaming and deleting one. States follow the same rule.
 
 ### Download
 
@@ -207,6 +220,84 @@ Content-Type: application/json
 ```
 
 This records the device's sync baseline for the save. `content_hash` is optional: send the MD5 of the file as written. The server keeps it when an optimistic download already recorded which version it served, or when it matches the save's current hash. Otherwise it drops it.
+
+### Converting saves
+
+A client that can't convert saves itself can ask for one already in the layout its emulator reads, by adding conversion parameters to the download:
+
+| Parameter   | Notes                                                                                                                       |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `core`      | A layout ID from `GET /api/saves/layouts?platform=<slug>`, which lists a platform's layouts with the libretro default first |
+| `option`    | An emulator option that changes the save's shape, as `key:value`. Repeatable                                                |
+| `profile`   | The user profile whose account save to write                                                                                |
+| `companion` | The ID of another save whose game this game reads saves of. Repeatable, up to 8 times                                       |
+
+With `core`, the response is the files that emulator reads: one file raw, with its path under the emulator's save root in the `X-Save-Path` header, or several as a zip of save-root paths. NES and SNES saves are served as stored. A platform that can't be converted returns `400` from both endpoints, and a server without the conversion library returns `503`.
+
+When the target is a memory card or volume that every game shares, the download returns `400`. Send the client's current card instead, and get it back with only this game's saves changed:
+
+```http
+POST /api/saves/{save_id}/content?core=<layout>&container_path=<path under the save root>
+Content-Type: multipart/form-data
+
+container=<file>
+```
+
+## Channels and snapshots
+
+Channels and snapshots are the sync model behind [Saves & States](../using/saves-and-states.md#channels-and-snapshots). The slot API above maps onto them, so a client can keep using it, but a client that pushes snapshots gets branches, pinning and states that travel with their save.
+
+### Channels
+
+| Method and path                  | Description                                                                                                                                                                                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/channels`              | The caller's channels on each `rom_file_id` (or `rom_id` for a physical game), plus each public channel named in `channel_id`, each with its current snapshot. All three repeat. `detached_platform_id` adds the caller's channels on that platform whose ROM was removed |
+| `POST /api/channels`             | Create an empty channel: `{ "rom_file_id": 5678, "label": "100% run" }`, with an optional client-minted `id`, which returns `409` if taken                                                                                                                                |
+| `PATCH /api/channels/{id}`       | Rename it (`label`) or share it with every user (`is_public`). Owner only                                                                                                                                                                                                 |
+| `POST /api/channels/{id}/attach` | Attach a channel whose ROM was removed to a file or physical game of the same platform. Owner only                                                                                                                                                                        |
+| `DELETE /api/channels/{id}/held` | Forget which snapshot the device holds in the channel                                                                                                                                                                                                                     |
+| `DELETE /api/channels/{id}`      | Delete it. Its current and pinned snapshots stay as archival snapshots, unless its ROM is gone. Owner only                                                                                                                                                                |
+
+A channel names its game with exactly one of `rom_file_id` and `rom_id`. `rom_id` is only for a physical game, which has no file, and any other game returns `422`. Listing a channel's current snapshot for a device records it as the current that device knows.
+
+### Snapshots
+
+| Method and path             | Description                                                                                                         |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/snapshots`        | One channel's history by `channel_id`, newest first, paged with `limit` (up to 100) and `cursor` (the last ID seen) |
+| `GET /api/snapshots/{id}`   | One snapshot. `hold=true` also records it as the snapshot the device holds, as a download it applies                |
+| `POST /api/snapshots`       | Push a snapshot                                                                                                     |
+| `PATCH /api/snapshots/{id}` | Pin or unpin it for the caller (`is_pinned`), or share an archival snapshot you own (`is_public`)                   |
+
+A push is a multipart request. Its `manifest` part names the game, the channel and the content by hash:
+
+```json
+{
+    "rom_file_id": 5678,
+    "channel_id": "0b8f6e1a-2f3c-4d5e-8a9b-1c2d3e4f5a6b",
+    "expected_current_id": 311,
+    "save": {
+        "hash": "9e107d9d372bb6826bd81d3542a419d6",
+        "shape": "SINGLE",
+        "format": "native"
+    },
+    "states": { "snes9x": { "1": "e4d909c290d0fb1ca068ffaddf22cbd0" } },
+    "emulator": "retroarch",
+    "core": "snes9x"
+}
+```
+
+The other parts carry only the content the server doesn't have yet: `save`, `state:<core>:<slot>`, and a screenshot for either as `save_screenshot` or `state:<core>:<slot>:screenshot`. A manifest that names content the server lacks and the push didn't send returns `400` with the missing keys in `missing`. A save can also be copied in from one of the caller's existing saves with `"save": { "copy_of": <save_id> }`.
+
+- `expected_current_id` is the snapshot the push builds on. When it's left out, the server uses the current snapshot the device last saw, or else `parent_snapshot_id`, or else expects an empty channel.
+- When the channel's current snapshot moved on since then, the push is kept as a **branch** and the server answers `409` with `current`, the new `branch` and a `reason` (`moved`, or `moved_from_older` when the push built on a snapshot older than the current the device knew).
+- A push that adds no progress, because its states match the current snapshot's and its save is the same apart from the clock, returns `200` with the current snapshot instead of `201` with a new one.
+- A push that would replace a hardcore save with a softcore one returns `409` with `{ "hardcore_downgrade": true }` unless it sets `approve_hardcore_downgrade`.
+- A push to a channel ID the server doesn't know creates the channel, but creating it first with `POST /api/channels` is recommended.
+
+After each push, the channel keeps its newest `SNAPSHOT_RETENTION` snapshots plus the current and pinned ones, and the scheduled snapshot prune drops unpinned branches after `SNAPSHOT_BRANCH_LIFETIME_DAYS` days (see [Environment Variables](../reference/environment-variables.md#assets)).
+
+Save and state responses carry the `channel_id` of the channel that holds them, a state carries the `origin_device_id` of the device that wrote it and its `content_hash`, and `DetailedRomSchema` adds the caller's `user_channels` followed by other users' public channels, the `channel_file_id` that a new channel attaches to and the `snapshot_save_ids` of saves that snapshots hold.
 
 ## Completing a session
 
@@ -229,7 +320,7 @@ Content-Type: application/json
 }
 ```
 
-- `play_sessions` is optional. `save_slot` is optional. `end_time` must be after `start_time`, and both are truncated to whole seconds.
+- `play_sessions` is optional, takes up to 100 entries and needs `roms.user.write`, so a longer list returns `422` and a token without the scope gets `403`. `save_slot` is optional. `end_time` must be after `start_time`, and both are truncated to whole seconds.
 - Playtime can also be sent on its own to `POST /api/play-sessions`. Sending it there (with retries) means playtime is still recorded when a sync fails.
 - The response is `{ session, play_session_ingest }`.
 - An unknown session returns `404`. A session that was cancelled or failed on purpose returns `400`. One that the cleanup expired can still be completed, so its counts and playtime aren't lost.
@@ -246,7 +337,7 @@ Play session responses have no `sync_session_id` field.
 
 | Parameter | Default | Range       |
 | --------- | ------- | ----------- |
-| `limit`   | `50`    | 1 to 10000  |
+| `limit`   | `50`    | 1 to 1000   |
 | `offset`  | `0`     | 0 and above |
 
 On play sessions, `limit` is ignored when `start_after` or `end_before` is set, so a time window always comes back whole.

@@ -22,6 +22,10 @@ Set `ROM_CONVERTO_ENABLED=true` and restart the container. The CLI is probed on 
 
 With it enabled, scans also use the CLI to read title IDs and serials from the files of supported platforms (3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Switch, Switch 2, Xbox and Xbox 360), which you can turn off with [`converto.scan_metadata`](#configuration).
 
+### Key files
+
+The image ships rom-converto's keyless build, so encrypted games need the console's key files. Put them in the platform's [firmware folder](firmware-management.md) under the names rom-converto expects, such as `aes_keys.txt` and `seeddb.bin` for 3DS. Scans and conversions run the CLI from that folder, so it finds them there. When the folder is missing, sits outside the library, or has a `.env` file in it or in a library folder above it, the CLI runs from an empty temporary folder instead and finds no keys.
+
 ## Configuration
 
 Admins set these options on the **Conversion settings** page, which writes them to the `converto` section of [`config.yml`](../reference/configuration-file.md#converto). You can also edit that section by hand:
@@ -69,7 +73,7 @@ Each format accepts its own source files: CHD is made from `.cue` sheets or `.is
 **Convert library** is a manual [task](scheduled-tasks.md) that converts every game on a platform with a library format, in place:
 
 - Only matched games are converted, and unidentified ones are skipped because a converted file no longer hash-matches a DAT, so match them first.
-- Games keep their identity: the database entry is updated to point at the new file, so saves, states, collections, notes and play history carry over. In a multi-file game, the `.m3u` playlists beside the files are rewritten to the new names.
+- Games keep their identity: the database entry is updated to point at the new file, so saves, states, collections, notes and play history carry over, and [save channels](../using/saves-and-states.md) move to the file that replaced theirs. In a multi-file game, the `.m3u` playlists beside the files are rewritten to the new names.
 - Originals are deleted once their conversion succeeds and the game points at the new file. A conversion that fails, or whose output name is already taken, keeps the original.
 - A `.cue` sheet converts with its `.bin` tracks, which are deleted along with it. A cue that shares tracks with another cue, or references a file outside its folder, is refused.
 

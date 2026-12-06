@@ -18,7 +18,7 @@ You can upload save files for your own games (handy for importing from real hard
 
 ## Selecting on launch
 
-If a ROM has multiple saves or states, RomM presents a picker before the emulator loads.
+If a ROM has multiple saves or states, RomM presents a picker before the emulator loads. By default it starts from the newest save or state, whichever is later, but it skips states another device wrote, since that device's core may write states this one can't load. Another device's state is only picked when there's nothing else to start from.
 
 ## In-emulator behaviour
 
@@ -43,16 +43,35 @@ Each upload is the entire save file, and some games save constantly. On a small 
 
 An upload the server doesn't take (it's down, the connection dropped) is held in your browser with the screenshot taken when the game wrote it, and retried later. The player tells you whether it was kept, so a "kept for later" message means the progress is safe even though the save isn't on the server yet. Held saves belong to the account that made them, so a shared browser won't hand your progress to whoever signs in next.
 
-## Save slots
+## Channels and snapshots
 
-Saves are organized into slots, the model the [sync clients](#syncing-saves-between-browsers-and-devices) use too, so you see the same slots whether you played in the browser or on a device.
+Synced saves live in **channels**. A channel is one playthrough of one game, keyed to the game's file (or to the game itself for a [physical game](physical-games.md)), and you can keep several channels for a game, for example one per run. Each sync adds a **snapshot** to the channel: the save plus the emulator states from that moment. The newest one is the channel's current snapshot, and the earlier ones form its history, so you can restore any of them, start a game from one, or fork one into a channel of its own.
 
-- **`autosave`** is where ordinary play goes, and it keeps a capped history, so it prunes itself as you play.
-- **A named slot**, created on launch, keeps every version. Use one when you want a checkpoint you can always come back to.
+When two devices push to the same channel and the second one built on a snapshot that's no longer current, its push is kept as a **branch** beside the new current snapshot rather than overwriting it. A branch can be restored, forked into its own channel or pinned like any other snapshot.
 
-Each slot lists its newest version first, tagged **Latest**, with older versions folded behind a toggle. A version written in the browser carries a screenshot from the moment it was written, shown as its thumbnail.
+Retention works per channel:
 
-The server prunes a slot to `MAX_SAVES_PER_SLOT` (50 by default, `0` to disable the cap). A client that asks for a tighter limit of its own gets the tighter of the two. Saves uploaded without a slot, such as one you imported by hand, are never pruned.
+- The newest [`SNAPSHOT_RETENTION`](../reference/environment-variables.md#assets) snapshots are kept, plus the current snapshot and any you've **pinned**.
+- An unpinned branch is dropped after [`SNAPSHOT_BRANCH_LIFETIME_DAYS`](../reference/environment-variables.md#assets) days by the scheduled snapshot prune (see [Scheduled Tasks](../administration/scheduled-tasks.md)).
+- Deleting a channel keeps its current and pinned snapshots as archival backups, unless the game itself is gone. A channel whose game was removed from the library can be attached to another file of the same platform.
+
+A save or state that a snapshot holds never changes in place. Only a new snapshot replaces it, so an edit, overwrite or delete through the save and state routes or RetroArch is refused instead.
+
+A channel is private to its owner until it's shared, and every user can then read and push to it. A snapshot pushed by another user records them as its author.
+
+### Slots
+
+The in-browser player pushes snapshots into its session's channel. Clients that don't push snapshots upload saves to named **slots** instead, and each slot files its saves under the channel of the same name: `autosave` and `default` map to the `default` channel, which is also where [RetroArch's](../ecosystem/retroarch-cloud-sync.md) `.srm` saves go, and a slot whose name starts with `state_` maps to none. Once that channel has a current snapshot, an upload to the slot becomes its next snapshot and carries the previous snapshot's states forward.
+
+The server also caps each slot's own version history at `MAX_SAVES_PER_SLOT` (`0` disables the cap), and a client that asks for a tighter limit of its own gets the tighter of the two. A version a snapshot holds is never pruned this way, and saves uploaded without a slot, such as one you imported by hand, are never pruned at all.
+
+## Converting saves for another emulator
+
+A save can be downloaded already converted for the emulator that will load it, so a client without [sigil](https://github.com/rommapp/argosy-sigil) (the library RomM uses for this) still gets a file its core reads. A save pushed from melonDS, for example, downloads as a `.dsv` that DeSmuME loads, and a Genesis Plus GX save comes back sized and padded the way PicoDrive expects. Nintendo DS, Game Boy Advance, Mega Drive, 32X, Master System and Game Gear saves convert this way, along with memory-card platforms such as PlayStation, PlayStation 2 and GameCube, where only the game's own saves on a shared card are touched.
+
+Conversion reads the hashes and [title IDs](../administration/scanning-and-watcher.md#title-ids-read-from-the-binary) a scan stores for each game, so run a **Hashes** [scan](../administration/scanning-and-watcher.md#scan-modes) once on a platform whose games were scanned before those were recorded.
+
+Clients ask for a conversion through the API (see [Device Sync Protocol](../developers/device-sync-protocol.md#converting-saves)).
 
 ## Syncing saves between browsers and devices
 

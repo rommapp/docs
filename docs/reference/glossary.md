@@ -27,13 +27,17 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 
 **BIOS**: see Firmware.
 
+**Branch**: a snapshot kept beside a channel's current snapshot because the device that pushed it built on an older one. Unpinned branches expire after `SNAPSHOT_BRANCH_LIFETIME_DAYS` (see [Saves & States](../using/saves-and-states.md#channels-and-snapshots)).
+
+**Channel**: one playthrough of one game for save sync, holding a history of snapshots with one current snapshot. A user can have several channels per game and share them with other users (see [Saves & States](../using/saves-and-states.md#channels-and-snapshots)).
+
 **Client API Token**: long-lived bearer token scoped to a user. Used by companion apps (Argosy, Grout, Playnite, custom scripts) to authenticate. Each user gets up to 25 active tokens, and tokens can be paired to devices via a short code (see [Client API Tokens](../developers/client-api-tokens.md)).
 
 **Collection**: a named grouping of ROMs (see [Collections](../using/collections.md)).
 
 **Device**: a registered endpoint that syncs with RomM, such as a handheld running Grout, an Android phone running Argosy, or a SteamDeck running DeckRommSync. Devices pull saves and states, and some push them back after a session (see [Device Sync Protocol](../developers/device-sync-protocol.md)).
 
-**Device-bound token**: a Client API Token tied to one registered device. Only a bound token can claim that device's install requests or connect to the `/devices` socket namespace (see [Client API Tokens](../developers/client-api-tokens.md)).
+**Device-bound token**: a Client API Token tied to one registered device. Only a bound token can claim that device's install requests or connect to the `/devices` socket namespace, and a bound token can't reach any other device. Removing the device revokes its bound tokens (see [Client API Tokens](../developers/client-api-tokens.md)).
 
 **EasyRPG**: the bundled in-browser player for RPG Maker 2000 and 2003 games, full image only (see [In-Browser Play → EasyRPG](../using/in-browser-play/easyrpg.md)).
 
@@ -97,6 +101,8 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 
 **Ruffle**: the bundled in-browser Flash/Shockwave emulator (see [In-Browser Play → Ruffle](../using/in-browser-play/ruffle.md)).
 
+**Save slot**: the name a client that doesn't push snapshots uploads a save under, such as `autosave`. Each slot files its saves under the channel of the same name, with `autosave` going to `default` (see [Saves & States](../using/saves-and-states.md#slots)).
+
 **Scan**: the process of walking the library, hashing files, calling metadata providers, and updating the DB. Scans run in six modes (New Platforms, Quick, Unmatched, Update, Hashes, Complete) and can be triggered manually, on a cron, or by the filesystem watcher (see [Scanning & Watcher](../administration/scanning-and-watcher.md)).
 
 **Scope**: a coarse OAuth permission derived from a user's effective [permission-group](../administration/users-and-roles.md#permission-groups) grants. Client API Tokens and OIDC sessions carry a subset of the user's scopes (see [Users & Roles → API tokens](../administration/users-and-roles.md#api-tokens-advanced)).
@@ -106,6 +112,8 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 **Setup Wizard**: first-run flow that creates the admin user. Shown before any user exists.
 
 **Smart Collection**: rule-based auto-populating collection (see [Smart Collections](../using/smart-collections.md)).
+
+**Snapshot**: a fixed checkpoint in a channel, holding a save plus the emulator states from that moment. Snapshots can be restored, forked into a new channel or pinned to keep them from pruning (see [Saves & States](../using/saves-and-states.md#channels-and-snapshots)).
 
 **socket.io**: the WebSocket protocol. Two endpoints, `/ws` (with its `/devices` namespace for companion apps) and `/netplay` (see [WebSockets](../developers/websockets.md)).
 

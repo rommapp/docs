@@ -9,6 +9,12 @@ Thank you for considering contributing to the documentation. The guidelines belo
 
 **If you're looking to implement a large feature or make significant changes to the project, it's best to open an issue first and join the Discord to discuss your ideas with the maintainers.**
 
+## Contributing code to RomM
+
+First-time contributors to [`rommapp/romm`](https://github.com/rommapp/romm) need a vouch before they open a pull request. Open a [vouch request](https://github.com/rommapp/romm/issues/new?template=vouch_request.yml) describing what you want to change, why, and your experience as a developer, written in your own words. When a maintainer approves it with a `!vouch` comment, your username is added to `.github/VOUCHED.td` through a pull request, and you can open pull requests once that merges. Pull requests from authors who aren't vouched are closed automatically, while members of the RomM organization, repository collaborators and bots don't need a vouch.
+
+Contributors who repeatedly break the rules or submit low-quality work are denounced, which adds them to the same public list and closes their future pull requests and issues automatically. Read the [Contributing Guide](https://github.com/rommapp/romm/blob/master/CONTRIBUTING.md) and the [AI Usage Policy](https://github.com/rommapp/romm/blob/master/AI_POLICY.md) before you start, and see [Development Setup](development-setup.md) to get a local environment running.
+
 ## Code of Conduct
 
 Please note that this project adheres to the Contributor Covenant [code of conduct](https://github.com/rommapp/docs/blob/main/CODE_OF_CONDUCT.md). By participating in this project, you are expected to uphold this code.

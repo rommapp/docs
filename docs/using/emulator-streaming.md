@@ -117,7 +117,7 @@ RomM remembers your answer per container and won't ask again.
 
 ## Multi-disc games
 
-Multi-disc games boot their full playlist. On `dc`, `saturn`, `segacd`, `turbografx-cd` and `dos` you can change discs without restarting the emulator, choosing from that game's own discs.
+Multi-disc games boot their full playlist by default, or start on a disc you pick, which the `disc_file_id` of `POST /api/streaming/sessions` sets for API clients. A disc is a cue, GDI, CCD or MDS sheet when the game has one, not its raw tracks, and a `disc_file_id` that isn't one of the game's playlist discs returns `400`. On `dc`, `saturn`, `segacd`, `turbografx-cd` and `dos` you can change discs without restarting the emulator, choosing from that game's own discs.
 
 RomM records which disc was mounted when you saved a state and remounts the same one when you load it, so a save on disc 3 comes back on disc 3.
 

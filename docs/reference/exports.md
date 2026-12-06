@@ -22,7 +22,7 @@ scan:
             image: screenshot # which as full image
 ```
 
-With `export: true`, every scan writes a `gamelist.xml` into the platform folder, and downloads the selected media into sibling folders (`covers/`, `screenshots/`, etc.) that ES-DE expects.
+With `export: true`, every scan writes a `gamelist.xml` into each platform folder it covered (only the new folders, for a **New Platforms** scan), and downloads the selected media into sibling folders (`covers/`, `screenshots/`, etc.) that ES-DE expects.
 
 Existing entries in `gamelist.xml` are rewritten with new data, so exporting into a library your frontend already scraped won't throw that work away. Games in subfolders keep their folder in the exported `<path>`, relative to the platform folder, and their media mirrors the same folders.
 
@@ -87,7 +87,9 @@ scan:
         export: true
 ```
 
-An existing `metadata.pegasus.txt` gets merged rather than overwritten. Both exports also share their media folders, so turning both on gives you one copy of each cover and screenshot rather than two.
+An existing `metadata.pegasus.txt` gets merged rather than overwritten, and the scan writes it only for the platforms it covered, like `gamelist.xml`. Both exports also share their media folders, so turning both on gives you one copy of each cover and screenshot rather than two.
+
+A line break in a single-line value, such as a game name or genre, is folded into a space so it can't start a new field. Games matched on HowLongToBeat or RetroAchievements also get the optional `x-hltb-main`, `x-hltb-extra` and `x-hltb-100` (in seconds) and `x-ra-id`, `x-ra-count` and `x-ra-points` fields that Pegasus themes can show, and a later export replaces or drops them to match the game's current data.
 
 The format is human-readable text:
 

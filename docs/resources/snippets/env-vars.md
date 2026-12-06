@@ -2,13 +2,14 @@
 
 ### Core Application
 
-| Variable         | Default          | Required | Description                                        |
-| ---------------- | ---------------- | :------: | -------------------------------------------------- |
-| `ROMM_BASE_PATH` | `/romm`          |          | Base folder path for library, resources and assets |
-| `ROMM_TMP_PATH`  |                  |          | Custom temporary directory path                    |
-| `ROMM_BASE_URL`  | `http://0.0.0.0` |          | Public URL of this instance                        |
-| `ROMM_PORT`      | `8080`           |          | Port on which the application listens              |
-| `KIOSK_MODE`     | `false`          |          | Let visitors browse without logging in (read-only) |
+| Variable         | Default          | Required | Description                                                                |
+| ---------------- | ---------------- | :------: | -------------------------------------------------------------------------- |
+| `ROMM_BASE_PATH` | `/romm`          |          | Base folder path for library, resources and assets                         |
+| `ROMM_TMP_PATH`  |                  |          | Custom temporary directory path (upload staging and download caches)       |
+| `ROMM_BASE_URL`  | `http://0.0.0.0` |          | Public URL of this instance                                                |
+| `ROMM_PORT`      | `8080`           |          | Port on which the application listens                                      |
+| `KIOSK_MODE`     | `false`          |          | Let visitors browse without logging in (read-only)                         |
+| `TZ`             | `Etc/UTC`        |          | Time zone of log timestamps and save version names (e.g. America/New_York) |
 
 ### Database
 
@@ -21,20 +22,20 @@
 | `DB_USER`                 |           |   `✓`    | Database username (should match MARIADB_USER in MariaDB)                                                    |
 | `DB_PASSWD`               |           |   `✓`    | Database password (should match MARIADB_PASSWORD in MariaDB)                                                |
 | `DB_ROOT_PASSWD`          |           |          | Database root user password (only used by the bundled MariaDB container)                                    |
-| `DB_QUERY_JSON`           |           |          | Extra query parameters for the database connection, as JSON                                                 |
+| `DB_QUERY_JSON`           |           |          | Extra query parameters for the database connection, as JSON in single quotes                                |
 | `DB_POOL_RECYCLE_SECONDS` | `300`     |          | Retire a pooled connection after this long, before the server drops it for being idle (-1 to never recycle) |
 
 ### Redis/Valkey
 
-| Variable            | Default     | Required | Description                                                                                      |
-| ------------------- | ----------- | :------: | ------------------------------------------------------------------------------------------------ |
-| `REDIS_HOST`        | `127.0.0.1` |          | Host name of the Redis/Valkey instance                                                           |
-| `REDIS_PORT`        | `6379`      |          | Port number of the Redis/Valkey instance                                                         |
-| `REDIS_USERNAME`    |             |          | Username for the Redis/Valkey instance                                                           |
-| `REDIS_PASSWORD`    |             |          | Password for the Redis/Valkey instance                                                           |
-| `REDIS_DB`          | `0`         |          | Database number for the Redis/Valkey instance                                                    |
-| `REDIS_SSL`         | `false`     |          | Enable SSL (rediss://) for the Redis/Valkey connection                                           |
-| `REDIS_SAVE_POLICY` | `3600 1`    |          | Snapshot policy of the internal Valkey, as "<seconds> <changes>" pairs (empty to never snapshot) |
+| Variable            | Default                   | Required | Description                                                                                                                   |
+| ------------------- | ------------------------- | :------: | ----------------------------------------------------------------------------------------------------------------------------- |
+| `REDIS_HOST`        | `127.0.0.1`               |          | Host name of the Redis/Valkey instance                                                                                        |
+| `REDIS_PORT`        | `6379`                    |          | Port number of the Redis/Valkey instance                                                                                      |
+| `REDIS_USERNAME`    |                           |          | Username for the Redis/Valkey instance                                                                                        |
+| `REDIS_PASSWORD`    |                           |          | Password for the Redis/Valkey instance                                                                                        |
+| `REDIS_DB`          | `0`                       |          | Database number for the Redis/Valkey instance                                                                                 |
+| `REDIS_SSL`         | `false`                   |          | Enable SSL (rediss://) for the Redis/Valkey connection                                                                        |
+| `REDIS_SAVE_POLICY` | `3600 1 300 100 60 10000` |          | Snapshot policy of the internal Valkey, as "<seconds> <changes>" pairs ("" to never snapshot); valkey's own policy when unset |
 
 ### Authentication
 
@@ -66,25 +67,26 @@
 
 ### OpenID Connect
 
-| Variable                      | Default              | Required | Description                                                                      |
-| ----------------------------- | -------------------- | :------: | -------------------------------------------------------------------------------- |
-| `OIDC_ENABLED`                | `false`              |          | Enable OpenID Connect authentication                                             |
-| `OIDC_AUTOLOGIN`              | `false`              |          | Skip the OIDC button on the login page and auto-redirect                         |
-| `OIDC_ALLOW_REGISTRATION`     | `true`               |          | Allow new accounts to be created automatically on first OIDC login               |
-| `OIDC_PROVIDER`               |                      |          | Name of the OIDC provider in use                                                 |
-| `OIDC_CLIENT_ID`              |                      |          | Client ID for OIDC authentication                                                |
-| `OIDC_CLIENT_SECRET`          |                      |          | Client secret for OIDC authentication                                            |
-| `OIDC_REDIRECT_URI`           |                      |          | Absolute redirect URI for OIDC authentication                                    |
-| `OIDC_SERVER_APPLICATION_URL` |                      |          | Absolute URL of the OIDC server application                                      |
-| `OIDC_SERVER_METADATA_URL`    |                      |          | URL to the OIDC provider metadata endpoint                                       |
-| `OIDC_CLAIM_ROLES`            |                      |          | OIDC claim containing user roles                                                 |
-| `OIDC_ROLE_VIEWER`            |                      |          | Role value mapping to viewer permissions                                         |
-| `OIDC_ROLE_EDITOR`            |                      |          | Role value mapping to editor permissions                                         |
-| `OIDC_ROLE_ADMIN`             |                      |          | Role value mapping to admin permissions                                          |
-| `OIDC_TLS_CACERTFILE`         |                      |          | CA bundle file (PEM, DER or .p7b) or directory, trusted alongside the system CAs |
-| `OIDC_USERNAME_ATTRIBUTE`     | `preferred_username` |          | Attribute on OIDC user info used as the username                                 |
-| `OIDC_RP_INITIATED_LOGOUT`    | `false`              |          | Enable RP-initiated logout flow                                                  |
-| `OIDC_END_SESSION_ENDPOINT`   |                      |          | OIDC end-session endpoint override URL                                           |
+| Variable                      | Default              | Required | Description                                                                                                 |
+| ----------------------------- | -------------------- | :------: | ----------------------------------------------------------------------------------------------------------- |
+| `OIDC_ENABLED`                | `false`              |          | Enable OpenID Connect authentication                                                                        |
+| `OIDC_AUTOLOGIN`              | `false`              |          | Skip the OIDC button on the login page and auto-redirect                                                    |
+| `OIDC_ALLOW_REGISTRATION`     | `true`               |          | Allow new accounts to be created automatically on first OIDC login                                          |
+| `OIDC_PROVIDER`               |                      |          | Provider name shown on the login button                                                                     |
+| `OIDC_CLIENT_ID`              |                      |          | Client ID for OIDC authentication                                                                           |
+| `OIDC_CLIENT_SECRET`          |                      |          | Client secret for OIDC authentication                                                                       |
+| `OIDC_REDIRECT_URI`           |                      |          | Absolute redirect URI for OIDC authentication                                                               |
+| `OIDC_SERVER_APPLICATION_URL` |                      |          | Absolute URL of the OIDC server application                                                                 |
+| `OIDC_SERVER_METADATA_URL`    |                      |          | URL to the OIDC provider metadata endpoint                                                                  |
+| `OIDC_CLAIM_ROLES`            |                      |          | OIDC claim containing user roles                                                                            |
+| `OIDC_ROLE_VIEWER`            |                      |          | Comma-separated role values mapping to viewer permissions (\* matches any role)                             |
+| `OIDC_ROLE_EDITOR`            |                      |          | Comma-separated role values mapping to editor permissions                                                   |
+| `OIDC_ROLE_ADMIN`             |                      |          | Comma-separated role values mapping to admin permissions                                                    |
+| `OIDC_TLS_CACERTFILE`         |                      |          | CA bundle file (PEM, DER or .p7b) or directory, trusted alongside the system CAs                            |
+| `OIDC_USERNAME_ATTRIBUTE`     | `preferred_username` |          | Attribute on OIDC user info used as the username                                                            |
+| `OIDC_RP_INITIATED_LOGOUT`    | `false`              |          | Enable RP-initiated logout flow                                                                             |
+| `OIDC_END_SESSION_ENDPOINT`   |                      |          | OIDC end-session endpoint override URL                                                                      |
+| `OIDC_AUTH_PARAMS`            |                      |          | JSON object of extra authorization request parameters, in single quotes, e.g. '{"prompt":"select_account"}' |
 
 ### Metadata Providers
 
@@ -103,7 +105,7 @@
 | `HASHEOUS_API_ENABLED`                 | `false` |          | Enable Hasheous API integration                                                   |
 | `FLASHPOINT_API_ENABLED`               | `false` |          | Enable Flashpoint API integration                                                 |
 | `HLTB_API_ENABLED`                     | `false` |          | Enable HowLongToBeat API integration                                              |
-| `DEMOZOO_API_ENABLED`                  | `false` |          | Enable Demozoo (filename tags (demozoo-N) / paste ID; no API key)                 |
+| `DEMOZOO_API_KEY`                      |         |          | Setting it enables Demozoo (filename tags (demozoo-N) or a pasted ID)             |
 | `POUET_API_ENABLED`                    | `false` |          | Enable Pouët (filename tags (pouet-N) / paste ID; no API key)                     |
 | `CSDB_API_ENABLED`                     | `false` |          | Enable CSDb (filename tags (csdb-N) / paste ID / Demozoo CsdbRelease; no API key) |
 | `STEAM_API_ENABLED`                    | `false` |          | Enable Steam API integration (PC platforms only)                                  |
@@ -125,7 +127,10 @@
 | `SCAN_WORKERS`                                     | `4`            |          | How many ROMs a scan processes at once                                                                                 |
 | `TASK_TIMEOUT`                                     | `300`          |          | Timeout for other background tasks in seconds                                                                          |
 | `TASK_RESULT_TTL`                                  | `86400`        |          | How long to keep task results in Valkey in seconds                                                                     |
-| `SEVEN_ZIP_TIMEOUT`                                | `180`          |          | Timeout for 7-Zip operations in seconds                                                                                |
+| `SEVEN_ZIP_TIMEOUT`                                | `180`          |          | Timeout for reading one archive, in seconds                                                                            |
+| `ROM_PATCHER_TIMEOUT`                              | `120`          |          | Timeout for applying a ROM patch in seconds                                                                            |
+| `ROM_PATCHER_MAX_FILE_SIZE_BYTES`                  | `4294967296`   |          | Largest ROM or patch file the patcher accepts, in bytes (4 GiB)                                                        |
+| `ROM_PATCHER_MAX_CONCURRENCY`                      | `2`            |          | How many ROM patches can run at once per API worker (minimum 1)                                                        |
 | `ENABLE_RESCAN_ON_FILESYSTEM_CHANGE`               | `false`        |          | Re-scan the library automatically when the filesystem changes                                                          |
 | `RESCAN_ON_FILESYSTEM_CHANGE_DELAY`                | `5`            |          | Delay in minutes before re-scanning after a filesystem change                                                          |
 | `ENABLE_SCHEDULED_RESCAN`                          | `false`        |          | Enable scheduled library re-scans                                                                                      |
@@ -144,6 +149,8 @@
 | `SCHEDULED_CLEANUP_ZIP_CACHE_CRON`                 | `0 4 * * *`    |          | Cron expression for scheduled ZIP cache cleanup                                                                        |
 | `ENABLE_SCHEDULED_CLEANUP_SYNC_SESSIONS`           | `true`         |          | Enable scheduled failing of sync sessions no client completed                                                          |
 | `SCHEDULED_CLEANUP_SYNC_SESSIONS_CRON`             | `23 * * * *`   |          | Cron expression for scheduled sync session cleanup                                                                     |
+| `ENABLE_SCHEDULED_PRUNE_SNAPSHOTS`                 | `true`         |          | Enable scheduled pruning of expired save sync branches                                                                 |
+| `SCHEDULED_PRUNE_SNAPSHOTS_CRON`                   | `41 * * * *`   |          | Cron expression for scheduled snapshot pruning                                                                         |
 | `ENABLE_SCHEDULED_CLEANUP_ORPHANED_RESOURCES`      | `false`        |          | Enable scheduled cleanup of orphaned resources (covers, screenshots) left by deleted ROMs                              |
 | `SCHEDULED_CLEANUP_ORPHANED_RESOURCES_CRON`        | `0 5 * * *`    |          | Cron expression for scheduled orphaned resource cleanup                                                                |
 | `ENABLE_SCHEDULED_RETROACHIEVEMENTS_PROGRESS_SYNC` | `false`        |          | Enable scheduled RetroAchievements progress sync                                                                       |
@@ -159,15 +166,15 @@
 
 ### Sync
 
-| Variable                        | Default        | Required | Description                                                                                               |
-| ------------------------------- | -------------- | :------: | --------------------------------------------------------------------------------------------------------- |
-| `ENABLE_SYNC_FOLDER_WATCHER`    | `false`        |          | Watch the sync folder and trigger scans on change                                                         |
-| `SYNC_FOLDER_SCAN_DELAY`        | `2`            |          | Delay in minutes before scanning after a sync folder change                                               |
-| `ENABLE_SYNC_PUSH_PULL`         | `false`        |          | Enable scheduled sync push/pull                                                                           |
-| `SYNC_PUSH_PULL_CRON`           | `*/30 * * * *` |          | Cron expression for scheduled sync push/pull                                                              |
-| `SYNC_SSH_KEYS_PATH`            |                |          | Path to SSH keys for sync remotes (defaults to $ROMM_BASE_PATH/sync/keys)                                 |
-| `SYNC_SSH_KNOWN_HOSTS_PATH`     |                |          | Path to SSH known_hosts (defaults to $ROMM_BASE_PATH/sync/known_hosts)                                    |
-| `SYNC_RETROARCH_PSP_SERIAL_MAP` |                |          | JSON map of PSP serial to extensionless ROM file name, for RetroArch PSP saves whose title matches no ROM |
+| Variable                        | Default        | Required | Description                                                                                                                  |
+| ------------------------------- | -------------- | :------: | ---------------------------------------------------------------------------------------------------------------------------- |
+| `ENABLE_SYNC_FOLDER_WATCHER`    | `false`        |          | Watch the sync folder and trigger scans on change                                                                            |
+| `SYNC_FOLDER_SCAN_DELAY`        | `2`            |          | Delay in minutes before scanning after a sync folder change                                                                  |
+| `ENABLE_SYNC_PUSH_PULL`         | `false`        |          | Enable scheduled sync push/pull                                                                                              |
+| `SYNC_PUSH_PULL_CRON`           | `*/30 * * * *` |          | Cron expression for scheduled sync push/pull                                                                                 |
+| `SYNC_SSH_KEYS_PATH`            |                |          | Path to SSH keys for sync remotes (defaults to $ROMM_BASE_PATH/sync/keys)                                                    |
+| `SYNC_SSH_KNOWN_HOSTS_PATH`     |                |          | Path to SSH known_hosts (defaults to $ROMM_BASE_PATH/sync/known_hosts)                                                       |
+| `SYNC_RETROARCH_PSP_SERIAL_MAP` |                |          | JSON map (in single quotes) of PSP serial to extensionless ROM file name, for RetroArch PSP saves whose title matches no ROM |
 
 ### Device install
 
@@ -204,11 +211,13 @@
 
 ### Assets
 
-| Variable                      | Default     | Required | Description                                                                                 |
-| ----------------------------- | ----------- | :------: | ------------------------------------------------------------------------------------------- |
-| `MAX_ASSET_UPLOAD_SIZE_BYTES` | `536870912` |          | Max size of a save/state/screenshot upload request in bytes (0 disables the limit)          |
-| `MAX_AUTOCLEANUP_LIMIT`       | `100`       |          | Max number of saves a client can keep per slot when autocleanup is on (minimum 1)           |
-| `MAX_SAVES_PER_SLOT`          | `50`        |          | Versions the server keeps per save slot, newest first, on every slotted upload (0 disables) |
+| Variable                        | Default     | Required | Description                                                                                                        |
+| ------------------------------- | ----------- | :------: | ------------------------------------------------------------------------------------------------------------------ |
+| `MAX_ASSET_UPLOAD_SIZE_BYTES`   | `536870912` |          | Max size of a save/state/screenshot upload request in bytes (0 disables the limit)                                 |
+| `MAX_AUTOCLEANUP_LIMIT`         | `100`       |          | Max number of saves a client can keep per slot when autocleanup is on (minimum 1)                                  |
+| `MAX_SAVES_PER_SLOT`            | `50`        |          | Versions the server keeps per save slot, newest first, on every slotted upload (0 disables)                        |
+| `SNAPSHOT_RETENTION`            | `10`        |          | Snapshots each save sync channel keeps, newest first; its current and pinned snapshots always stay                 |
+| `SNAPSHOT_BRANCH_LIFETIME_DAYS` | `30`        |          | Days a save sync branch (a push that lost a race) is kept before the hourly prune removes it; pinned branches stay |
 
 ### Logging
 
@@ -222,7 +231,8 @@
 
 | Variable                           | Default                                                                        | Required | Description                                                                                                                |
 | ---------------------------------- | ------------------------------------------------------------------------------ | :------: | -------------------------------------------------------------------------------------------------------------------------- |
-| `WEB_SERVER_CONCURRENCY`           | `4`                                                                            |          | Number of API worker processes, raise for several concurrent users                                                         |
+| `WEB_SERVER_CONCURRENCY`           | `2`                                                                            |          | Number of API worker processes, raise for several concurrent users                                                         |
+| `WEB_SERVER_PRELOAD`               | `true`                                                                         |          | Import the API once and share its memory across the workers (false to have each worker import it)                          |
 | `WEB_SERVER_TIMEOUT`               | `300`                                                                          |          | Timeout for web server requests in seconds                                                                                 |
 | `WEB_SERVER_KEEPALIVE`             | `65`                                                                           |          | Keep-Alive connection wait time in seconds, keep above nginx's 60s upstream idle timeout                                   |
 | `WEB_SERVER_MAX_REQUESTS`          | `1000`                                                                         |          | Maximum requests a worker processes before restarting                                                                      |
@@ -255,6 +265,7 @@
 | `DEV_PORT`                     | `5000`      |          | Port for the development server                                     |
 | `DEV_PROXY_TARGET`             |             |          | Optional RomM origin (e.g. https://romm.example.com) for vite proxy |
 | `DEV_HTTPS`                    | `false`     |          | Enable HTTPS in the development server                              |
+| `DEV_VUE_DEVTOOLS`             | `false`     |          | Enable Vue DevTools in the vite dev server (Alt+Shift+D to toggle)  |
 | `DEV_SQL_ECHO`                 | `false`     |          | Log all SQL queries in development mode                             |
 | `POSTGRES_DB`                  | `authentik` |          | Postgres database name for the Authentik dev stack                  |
 | `POSTGRES_USER`                | `authentik` |          | Postgres user for the Authentik dev stack                           |
@@ -266,7 +277,7 @@
 
 | Variable                        | Default | Required | Description                                                                                        |
 | ------------------------------- | ------- | :------: | -------------------------------------------------------------------------------------------------- |
-| `STREAMING_BROKER_SECRET`       |         |          | Shared secret matching streaming containers' BROKER_SECRET, required for broker auth               |
+| `STREAMING_BROKER_SECRET`       |         |          | BROKER_SECRET for streaming containers that set no broker_secret in config.yml                     |
 | `STREAMING_SAVE_TIMEOUT`        | `45`    |          | Seconds to wait for a broker save-and-exit (raise if a broker has SAVE_WAIT > 45)                  |
 | `STREAMING_LAUNCH_TIMEOUT`      | `600`   |          | Seconds a webstation activate may take, covering pkg/archive extraction before the emulator starts |
 | `STREAMING_STATE_HISTORY_LIMIT` | `50`    |          | Save states kept per ROM, emulator and user; oldest are pruned past this (0 disables)              |

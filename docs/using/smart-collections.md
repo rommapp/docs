@@ -16,14 +16,14 @@ A smart collection holds a fixed set of filter fields (it isn't a generic rule e
 This model has some limits:
 
 - **No top-level OR.** You can't express "Franchise = Zelda OR Title contains 'zelda'". Different fields always AND.
-- **No negation.** Filters are inclusion-only. There's no "Status is not Complete" or "exclude Genre RPG".
+- **Negation only for platforms.** `platforms_logic: none` leaves out the listed platforms, and every other filter is inclusion-only, so there's no "Status is not Complete" or "exclude Genre RPG".
 - **No nesting.** A smart collection can't filter on another smart collection.
 
 ## Supported fields
 
 ### Multi-value
 
-Each takes one or more values. All (except `platform_ids`) also accept a `<field>_logic` companion of `any` (OR, the default) or `all` (AND).
+Each takes one or more values. All (except `platform_ids`) also accept a `<field>_logic` companion of `any` (OR, the default) or `all` (AND). `platform_ids` takes `platforms_logic` instead, either `any` (the default) or `none` to match every platform except the listed ones.
 
 | Field                | Matches                                      |
 | -------------------- | -------------------------------------------- |

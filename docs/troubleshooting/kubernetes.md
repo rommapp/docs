@@ -91,6 +91,27 @@ RomM starts before the DB is ready, fails, and restarts in a loop forever becaus
 
 Fix: add an init container that waits, or a `readinessProbe` + generous `startupProbe` on the DB StatefulSet so the app pod doesn't start until the DB is reachable.
 
+## Startup fails with `readOnlyRootFilesystem: true`
+
+s6-overlay runs its startup scripts from `/run`, so mount a writable, executable volume there:
+
+```yaml
+spec:
+    template:
+        spec:
+            containers:
+                - name: romm
+                  securityContext:
+                      readOnlyRootFilesystem: true
+                  volumeMounts:
+                      - { name: run, mountPath: /run }
+            volumes:
+                - name: run
+                  emptyDir: { medium: Memory }
+```
+
+An `emptyDir` is mounted `exec`, unlike Docker's `--tmpfs /run`, which defaults to `noexec`.
+
 ## Scheduler tasks don't run
 
 If Redis is an external service and the pod can't reach it, scheduled tasks silently don't fire.
@@ -98,7 +119,7 @@ If Redis is an external service and the pod can't reach it, scheduled tasks sile
 Check:
 
 ```sh
-kubectl exec -n romm deploy/romm -- redis-cli -h $REDIS_HOST -p $REDIS_PORT -a $REDIS_PASSWD ping
+kubectl exec -n romm deploy/romm -- valkey-cli -h $REDIS_HOST -p $REDIS_PORT -a $REDIS_PASSWORD ping
 # should print "PONG"
 ```
 

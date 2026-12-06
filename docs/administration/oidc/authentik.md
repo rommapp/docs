@@ -94,7 +94,7 @@ For role mapping from Authentik groups, see [OIDC Setup → Role mapping](index.
 
 ## 6. Set your email
 
-In **Profile**, set your email to exactly the same address Authentik has for you.
+In **Profile**, set your email to exactly the same address Authentik has for you. An existing account links by email only when it has no password, so to sign in through OIDC to the password account you created during setup, clear its password first (see [Account matching](index.md#account-matching)).
 
 ![Set email](../../resources/authentik/7-user-profile.png)
 

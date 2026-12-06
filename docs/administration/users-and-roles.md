@@ -35,7 +35,7 @@ Each User belongs to a **permission group**: a named template of capabilities th
 Rules of the model:
 
 - **A missing grant means denied.** A group only allows what it explicitly lists.
-- **`own_only`** narrows a grant to entities the user owns. For example, `assets.write` with `own_only` lets a user manage their own saves/states/screenshots but not anyone else's.
+- **`own_only`** narrows a grant to entities the user owns. For example, `assets.write` with `own_only` lets a user manage their own saves/states/screenshots but not anyone else's. Only entities with an owner take it (`collections`, `playlists`, `assets`, `devices`, `streaming` and `emulation`, listed as `ownable_entities` in `GET /api/permissions/catalog`), and setting it on any other entity returns `422`.
 - **Default group**: exactly one group is marked as the server-wide default and is applied automatically to every new User (invite sign-up, OIDC first login, admin-created accounts without an explicit group).
 
 ### Seeded groups
@@ -60,7 +60,7 @@ Use overrides for one-offs ("this one user can also delete ROMs"), and use group
 
 ### Hidden entities
 
-Beyond allow/deny, you can hide specific platforms or ROMs from a user or from an entire group. A hidden entity simply doesn't appear for that principal, regardless of read grants. Firmware can't be hidden directly, because its visibility cascades from the platform it belongs to.
+Beyond allow/deny, you can hide specific platforms or ROMs from a user or from an entire group. A hidden entity simply doesn't appear for that principal, regardless of read grants. A request for it, or for its files, saves, states or screenshots, answers as if it didn't exist, and it's left out of feeds, [server stats](server-stats.md) and recommendations. Firmware can't be hidden directly, because its visibility cascades from the platform it belongs to.
 
 ### Age limits
 
@@ -77,6 +77,8 @@ Three paths:
 ## Editing and deleting users
 
 Admins can change any user's role, move them between permission groups, add per-user overrides, reset their password, or delete the account. Role and permission changes take effect on next login. You can't delete the last admin or delete yourself while signed in.
+
+A non-admin whose group grants `users.write` can manage other users too, but can't edit or delete an admin or grant the admin role. Acting on another user through the API, including refreshing their RetroAchievements progress, needs `users.write` in the calling credential's own scopes, so a token without it can only act on its owner.
 
 Deleting a user keeps their contributions (collections they made public, ROM metadata edits) but removes their personal data from the database (per-ROM ratings, saves, states, play sessions, paired devices, API tokens). It does not delete any files from disk.
 

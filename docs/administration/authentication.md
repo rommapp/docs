@@ -17,7 +17,7 @@ Authentication flows RomM supports:
 
 ## Session config
 
-Sessions are cookie-based and stored in Redis. Relevant env vars:
+Sessions are cookie-based and stored in Valkey, and each sign-in, by password or OIDC, starts a new session id and deletes the browser's previous session. Relevant env vars:
 
 | Variable                             | Default        | What it controls                                                                                                                                                                                    |
 | ------------------------------------ | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -52,7 +52,9 @@ A user who forgot their password can ask for a reset link from the sign-in page 
 
 The response is the same whether or not the username exists, so the form can't be used to find out which accounts exist. Requests for an existing account and completed resets are both recorded in the [audit log](audit-log.md).
 
-Admins can also set any user's password directly, and the new password applies from the next login while existing sessions stay valid until they expire.
+Admins can also set any user's password directly. Any change to a user's password or username, including a reset, signs them out everywhere: their sessions end and their OAuth access and refresh tokens stop working, while their [Client API Tokens](#client-api-tokens) keep working. Deleting a user revokes the same credentials.
+
+Users changing their own username, password or email must also send their current password (see [Account & Profile](../using/account-and-profile.md#changing-your-username-password-or-email)).
 
 ## OIDC
 
@@ -75,7 +77,7 @@ When OIDC is configured, an OIDC sign-in option is offered alongside username/pa
 For anything long-lived (a companion app, a cron job, a script) use Client API Tokens instead of storing a password. Each token:
 
 - Belongs to a specific user
-- Carries a subset of that user's scopes (you choose which at creation time)
+- Carries a subset of the scopes of the credential that creates it (you choose which at creation time)
 - Has an optional expiry (no expiry = never expires until manually revoked)
 - Can be "paired" to a device via a short code
 

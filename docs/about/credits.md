@@ -68,7 +68,6 @@ This stack depends on a large amount of open-source work. In rough order of "how
 ### Frontend stack
 
 - [Vue 3](https://vuejs.org/)
-- [Vuetify](https://vuetifyjs.com/)
 - [Pinia](https://pinia.vuejs.org/)
 - [Vite](https://vitejs.dev/)
 - [socket.io](https://socket.io/)

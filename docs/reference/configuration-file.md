@@ -16,6 +16,8 @@ Start from the [`config.example.yml`](https://github.com/rommapp/romm/blob/maste
 !!! warning "Only set what you need"
     Any omitted section uses the default. Don't copy the full example and then strip sections. Just add what you want to change.
 
+An empty block also means defaults. A block that should hold settings but holds a plain value, such as `netplay: true` under `emulatorjs`, stops RomM at startup with exit code 3 and `Invalid config.yml: <block> must be a dictionary`.
+
 ---
 
 ## `exclude`
@@ -48,7 +50,7 @@ exclude:
 
 Unix-glob file-name patterns to skip.
 
-**Default:** `[".DS_Store", ".localized", ".Trashes", ".stfolder", "@SynoResource", "*:Zone.Identifier", "gamelist.xml", "metadata.pegasus.txt"]`
+**Default:** `["._*", ".DS_Store", ".localized", ".Trashes", ".stfolder", "@SynoResource", "*:Zone.Identifier", "gamelist.xml", "metadata.pegasus.txt"]`, where `._*` matches the macOS AppleDouble files written beside games on SMB and exFAT shares
 
 ```yaml
 exclude:
@@ -61,7 +63,7 @@ exclude:
 
 Skip whole folders, such as multi-disc or multi-file games you want hidden.
 
-The default already covers the system folders that are never a platform, plus every per-media-type folder ES-DE, Batocera and the [Pegasus export](exports.md) drop beside your ROMs (`covers`, `screenshots`, `manuals` and the rest). Your list gets added to that rather than replacing it.
+The default already covers the system folders that are never a platform, ES-DE's `media` and `downloaded_media` roots, and every per-media-type folder ES-DE, Batocera and the [Pegasus export](exports.md) drop beside your ROMs (`covers`, `screenshots`, `manuals` and the rest). Your list gets added to that rather than replacing it.
 
 ```yaml
 exclude:
@@ -123,20 +125,20 @@ RomM tries a folder name against each of these in turn and takes the first hit:
 2. The folder name itself, if it already is a platform slug.
 3. The [built-in folder aliases](../platforms/supported-platforms.md#folder-name-aliases) for names Batocera, RetroBat and ES-DE use (`megadrive/`, `gamecube/`, `n3ds/`, `mame/`, ...).
 
-A name that matches none of them becomes a [custom platform](../platforms/custom-platforms.md), with no metadata coverage.
+A name that matches none of them becomes a [custom platform](../platforms/custom-platforms.md), with no metadata coverage. A binding to a value that is neither a known slug, an alias nor an IGDB version does the same, and logs a startup warning that suggests the closest known slugs.
 
-A binding beats an alias, so `mame: "mame"` gets you a separate Mame platform instead of folding that folder into Arcade.
+A binding beats an alias, so `cps2: "fbneo"` files that folder under FinalBurn Neo instead of folding it into Arcade.
 
 A folder name that is itself a slug never gets as far as the aliases, which bites when a frontend uses the name for something broader. ES-DE and Batocera put the whole Atari 8-bit family in `atari800/`, while RomM reads `atari800` as the Atari 800 alone, so that one needs `atari800: "atari8bit"` written out. The shipped Batocera and ES-DE configs both include it.
 
 ### `system.versions`
 
-Associate a platform with its "main" IGDB version, for platforms that have multiple IGDB entries you want collapsed into one (e.g. NAOMI → Arcade).
+Associate a platform with its "main" IGDB version, for platforms that have multiple IGDB entries you want collapsed into one (e.g. PlayChoice-10 → Arcade).
 
 ```yaml
 system:
     versions:
-        naomi: "arcade"
+        playchoice10: "arcade"
 ```
 
 ---
@@ -201,6 +203,29 @@ Rename Switch ROMs on disk so their filename ends in `[TITLEID][vVERSION]`, whic
 filesystem:
     embed_switch_title_ids: true
 ```
+
+---
+
+## `sorting`
+
+### `sorting.articles`
+
+Leading words a title sorts without, so "The Legend of Zelda" files under L. Only these words are dropped, so "Die Hard Arcade" files under D until you add `die`. Matching ignores case.
+
+**Default:** `["the", "a", "an"]`
+
+```yaml
+sorting:
+    articles:
+        - the
+        - a
+        - an
+        - der
+        - die
+        - das
+```
+
+When the list changes, every game's sort key is recomputed on the next start (the `recompute_name_sort_keys` task, which you can also run by hand from [Scheduled Tasks](../administration/scheduled-tasks.md)). A custom sort name set on a game is always used as typed.
 
 ---
 
@@ -294,7 +319,7 @@ scan:
 
 ### `scan.priority.region_mode`
 
-Controls how ScreenScraper applies `scan.priority.region` when picking regional media. With the default `prefer_rom_tags`, the region tags in the ROM's own filename win and `scan.priority.region` only reorders those tags. With `prefer_config`, the configured regions come first, so you can pull the FR box for an `(Europe)` dump even when `fr` is not in the filename, then fall back to the ROM's tags when a preferred region has no media.
+Controls how `scan.priority.region` is applied to ScreenScraper media, LaunchBox artwork and the IGDB localized title. With the default `prefer_rom_tags`, the region tags in the ROM's own filename win and `scan.priority.region` only reorders those tags. With `prefer_config`, the configured regions come first, so you can pull the FR box for an `(Europe)` dump even when `fr` is not in the filename, then fall back to the ROM's tags when a preferred region has no media.
 
 **Default:** `prefer_rom_tags`
 
@@ -402,14 +427,31 @@ emulatorjs:
     debug: true
 ```
 
-### `emulatorjs.cache_limit`
+### `emulatorjs.cache.enabled`
 
-Per-ROM cache limit in bytes. `null` = unlimited.
+Cache ROMs, BIOS files and cores in the browser's IndexedDB, so a game doesn't download again on the next launch. States are stored there either way.
+
+**Default:** `true`
 
 ```yaml
 emulatorjs:
-    cache_limit: 52428800 # 50 MB
+    cache:
+        enabled: false
 ```
+
+### `emulatorjs.cache.limit`
+
+Files this size or larger, in bytes, aren't cached. `null` = unlimited.
+
+**Default:** `null`
+
+```yaml
+emulatorjs:
+    cache:
+        limit: 52428800 # 50 MB
+```
+
+The older `emulatorjs.cache_limit` key is deprecated. It's still read when `cache.limit` isn't set, and logs a warning asking you to move it.
 
 ### `emulatorjs.disable_batch_bootup`
 

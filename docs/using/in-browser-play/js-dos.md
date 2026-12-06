@@ -33,6 +33,8 @@ game.jsdos
 !!! important "The file extension must be `.jsdos`"
     A bundle left as `game.zip` scans in fine but never gets a Play button, because RomM gates the `js-dos` player on the file extension.
 
+A bundle can also sit at the top level of a game folder, beside a manual or other extras, and the player loads the bundle alone.
+
 The configuration controls how the bundle boots. For example, a Windows 3.x bundle with Windows installed in the bundle root can use:
 
 ```ini

@@ -39,7 +39,7 @@ GET /api/stats?include_platform_stats=true
 Authorization: Bearer <token>
 ```
 
-Wire it to your monitoring stack via the API rather than scraping the HTML page (see the [API Reference](../developers/api-reference.md)).
+The route needs the `roms.read` scope, and its totals count only the platforms, ROMs and files the caller can see, so a user with [hidden](users-and-roles.md#hidden-entities) or age-restricted games gets smaller numbers than an admin. Wire it to your monitoring stack via the API rather than scraping the HTML page (see the [API Reference](../developers/api-reference.md)).
 
 ## Troubleshooting
 

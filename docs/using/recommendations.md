@@ -10,6 +10,8 @@ RomM recommends games you already own in two places:
 - **Similar games**, on a game's page.
 - **Recommended for you**, on the home screen.
 
+Similar games can also come from IGDB's own similar-games list, a per-user choice that includes games outside your library. That list is a snapshot taken when the game's metadata was last fetched.
+
 ## How it works
 
 A nightly task compares every game in your library against every other and stores the closest two dozen matches for each. Games score as similar when they share metadata. A shared collection or franchise counts for a lot, genres, themes and keywords for less, and platform and release decade very little.

@@ -52,6 +52,21 @@ environment:
 
 `OIDC_REDIRECT_URI` must exactly match what you register at the provider (same scheme, host, path, no trailing slash).
 
+`OIDC_PROVIDER` is the name shown on the login button. Lowercased with spaces turned into hyphens, it also picks the button's icon when it matches one of `auth0`, `authelia`, `authentik`, `aws`, `azure`, `firebase`, `fusionauth`, `google`, `hydra`, `jellyfin`, `kanidm`, `keycloak`, `logto`, `okta`, `ping`, `plex`, `pocket-id` or `zitadel`, and any other name gets a generic key icon.
+
+If `OIDC_SERVER_APPLICATION_URL` is wrong, so that fetching the provider's discovery document fails, the sign-in redirect logs `OIDC provider discovery failed` and sends the browser to `/login?bypass_autologin=true` instead.
+
+## Extra authorization parameters
+
+Some providers take extra parameters on the authorization request, such as `prompt=select_account` to show an account picker. Set them as a JSON object in `OIDC_AUTH_PARAMS`, with string or integer values:
+
+```yaml
+environment:
+    - OIDC_AUTH_PARAMS={"prompt":"select_account"}
+```
+
+In a `.env` file, wrap the JSON in single quotes (`OIDC_AUTH_PARAMS='{"prompt":"select_account"}'`). RomM refuses to start when the value isn't a JSON object, or when it sets a parameter RomM manages itself: `client_id`, `code_challenge`, `code_challenge_method`, `code_verifier`, `nonce`, `redirect_uri`, `response_mode`, `response_type`, `scope` or `state`.
+
 ## Private certificate authority
 
 If your provider's HTTPS certificate comes from a private CA, such as a homelab step-ca or an internal Active Directory CA, it can't be verified out of the box. Mount the CA certificate into the container and point `OIDC_TLS_CACERTFILE` at it:
@@ -108,7 +123,7 @@ Roles are re-evaluated on every login, so demoting someone on the IdP side takes
         - OIDC_ROLE_VIEWER=platform-users # non-admins → User (grants access)
     ```
 
-    `OIDC_ROLE_VIEWER` and `OIDC_ROLE_EDITOR` no longer map to distinct roles (matching users all resolve to **User**), but they're still how you grant those users access when role claims are enabled. Point them at a group that all your non-admin users belong to. Only `OIDC_ROLE_ADMIN` changes the role, so use [permission groups](../users-and-roles.md#permission-groups) for finer-grained access.
+    `OIDC_ROLE_VIEWER` and `OIDC_ROLE_EDITOR` don't map to distinct roles (matching users all resolve to **User**), but they're how you grant those users access when role claims are enabled. Point them at a group that all your non-admin users belong to, or set `OIDC_ROLE_VIEWER=*` to let in every user whose token carries the claim. Only `OIDC_ROLE_ADMIN` changes the role, so use [permission groups](../users-and-roles.md#permission-groups) for finer-grained access.
 
     If you don't set `OIDC_CLAIM_ROLES` at all, role mapping is skipped entirely and everyone is provisioned as a **User** in the default permission group.
 
@@ -116,11 +131,13 @@ Roles are re-evaluated on every login, so demoting someone on the IdP side takes
 
 ## Account matching
 
-The first OIDC login for an existing local account matches it by email, so set the account's email to exactly the address your provider has for the user. That login links the account to the user's identity at the provider (the token's `iss` issuer and `sub` subject). Every later login matches on that identity:
+An OIDC login with no linked account looks for one by email, and links it to the user's identity at the provider (the token's `iss` issuer and `sub` subject) only when that account has no password, such as one OIDC created. A password account's owner can set its email to any address, so an email match on it is refused with a 403 and nothing is linked or changed (see [Authentication Troubleshooting](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists) to link one by hand). Every later login matches on the linked identity:
 
 - **Email changes at the provider carry over.** The user still signs into the same account, and RomM stores the new email, unless another account already uses it.
-- **Switching providers keeps accounts.** A login from a new issuer matches by email again and relinks the account to the new provider.
+- **Switching providers keeps password-less accounts.** A login from a new issuer matches by email again and relinks the account to the new provider.
 - **A new subject for a linked email is refused.** When the same provider sends a different subject for an email that is already linked, RomM rejects the login with a 403 rather than hand the account to someone else. This happens when the provider reassigns the email or recreates the user. See [Authentication Troubleshooting](../../troubleshooting/authentication.md#this-account-is-linked-to-a-different-identity-at-the-provider) to relink it.
+
+While OIDC is enabled, the provider owns the email of a linked or password-less account, so its user can't change that email in RomM (an admin still can). An OIDC login also stores the provider's `picture` claim as the user's avatar when the user has none or has one synced from the provider earlier, and never replaces an avatar the user uploaded. A picture that can't be fetched within 10 seconds, is over 5 MB or isn't an image is logged and skipped without blocking the login.
 
 ## Autologin
 
@@ -162,7 +179,7 @@ Whatever that attribute holds gets sanitised before it becomes a username to pre
 
 ## Important notes
 
-- **Email must match** between OIDC and an existing local account on its first OIDC login, otherwise OIDC creates a new account alongside the old one. After that, the account follows the user's identity at the provider (see [Account matching](#account-matching)).
+- **Only password-less accounts link by email.** An OIDC login whose email matches no account creates a new one, and one whose email matches a password account is refused. After the first login, the account follows the user's identity at the provider (see [Account matching](#account-matching)).
 - **HTTPS is required** in production, as OIDC will refuse to redirect to a plain-HTTP `ROMM_BASE_URL`.
 - Large drift between the RomM host and IdP will lead to **clock skew** and cause ID-token validation to fail.
 
