@@ -7,7 +7,7 @@ description: One-click deployment of RomM on your Weeny.Cloud VM
 
 The Weeny.Cloud template installs RomM as a Docker Compose project on your VM and opens it at a private HTTPS address. Start with a 4 GB VM and allow disk space for your library and metadata.
 
-[![Deploy on Weeny.Cloud](https://weeny.cloud/deploy-on-weeny-cloud.svg)](https://weeny.cloud/deploy/romm)
+[![Deploy on Weeny.Cloud](../resources/weeny-cloud/button.svg)](https://weeny.cloud/deploy/romm)
 
 <!-- prettier-ignore -->
 !!! note "Maintained by Weeny.Cloud"
