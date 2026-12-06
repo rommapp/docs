@@ -210,7 +210,7 @@ filesystem:
 
 ### `sorting.articles`
 
-Leading words a title sorts without, so "The Legend of Zelda" files under L. Only these words are dropped, so "Die Hard Arcade" files under D until you add `die`. Matching ignores case.
+Leading words that sorting skips, so "The Legend of Zelda" files under L. Matching ignores case, and only the listed words are skipped, so "Die Hard Arcade" files under D until you add `die`.
 
 **Default:** `["the", "a", "an"]`
 

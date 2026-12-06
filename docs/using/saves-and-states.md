@@ -18,7 +18,7 @@ You can upload save files for your own games (handy for importing from real hard
 
 ## Selecting on launch
 
-If a ROM has multiple saves or states, RomM presents a picker before the emulator loads. By default it starts from the newest save or state, whichever is later, but it skips states another device wrote, since that device's core may write states this one can't load. Another device's state is only picked when there's nothing else to start from.
+If a ROM has multiple saves or states, RomM presents a picker before the emulator loads. By default it starts from the most recent save or state, skipping states another device wrote, because that device's core may write states this one can't load. Another device's state is only picked when there's nothing else to start from.
 
 ## In-emulator behaviour
 
@@ -55,7 +55,7 @@ Retention works per channel:
 - An unpinned branch is dropped after [`SNAPSHOT_BRANCH_LIFETIME_DAYS`](../reference/environment-variables.md#assets) days by the scheduled snapshot prune (see [Scheduled Tasks](../administration/scheduled-tasks.md)).
 - Deleting a channel keeps its current and pinned snapshots as archival backups, unless the game itself is gone. A channel whose game was removed from the library can be attached to another file of the same platform.
 
-A save or state that a snapshot holds never changes in place. Only a new snapshot replaces it, so an edit, overwrite or delete through the save and state routes or RetroArch is refused instead.
+A save or state that a snapshot holds never changes in place. The save and state routes and RetroArch refuse to edit, overwrite or delete it, and only a new snapshot replaces it.
 
 A channel is private to its owner until it's shared, and every user can then read and push to it. A snapshot pushed by another user records them as its author.
 

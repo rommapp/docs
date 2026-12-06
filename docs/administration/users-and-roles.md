@@ -60,7 +60,7 @@ Use overrides for one-offs ("this one user can also delete ROMs"), and use group
 
 ### Hidden entities
 
-Beyond allow/deny, you can hide specific platforms or ROMs from a user or from an entire group. A hidden entity simply doesn't appear for that principal, regardless of read grants. A request for it, or for its files, saves, states or screenshots, answers as if it didn't exist, and it's left out of feeds, [server stats](server-stats.md) and recommendations. Firmware can't be hidden directly, because its visibility cascades from the platform it belongs to.
+Beyond allow/deny, you can hide specific platforms or ROMs from a user or from an entire group. A hidden entity doesn't appear for that principal, regardless of read grants. A request for it, or for its files, saves, states or screenshots, answers as if it didn't exist, and it's left out of feeds, [server stats](server-stats.md) and recommendations. Firmware can't be hidden directly, because its visibility cascades from the platform it belongs to.
 
 ### Age limits
 

@@ -142,7 +142,7 @@ uv run python3 main.py
 
 #### Run the task workers
 
-Manual tasks are refused, and scheduled jobs stay queued, until an RQ worker listens on their queue. Scans and streaming teardowns each have a worker of their own. Run each command in its own terminal, and they read the Valkey connection from the same `REDIS_*` settings in `.env` as the backend:
+Manual tasks are refused, and scheduled jobs stay queued, until an RQ worker listens on their queue. Scans and streaming teardowns each have a worker of their own. Run each command in its own terminal. They read the Valkey connection from the same `REDIS_*` settings in `.env` as the backend:
 
 ```sh
 cd backend

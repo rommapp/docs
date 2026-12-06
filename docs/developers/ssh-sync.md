@@ -5,7 +5,7 @@ description: Configure SSH key-based push/pull sync
 
 # SSH Sync
 
-A device registered with `sync_mode: "push_pull"` doesn't call the sync API itself. Instead, the Push-Pull Device Sync task connects to it over SSH, lists the save folders its config names, and copies saves in whichever direction is newer. Most companion apps sync over HTTPS with [Client API Tokens](client-api-tokens.md) instead, so push-pull is for devices that can only run an SSH server.
+A device registered with `sync_mode: "push_pull"` doesn't call the sync API. The Push-Pull Device Sync task connects to it over SSH, lists the save folders its config names, and copies saves in whichever direction is newer. Most companion apps sync over HTTPS with [Client API Tokens](client-api-tokens.md), so push-pull is for devices that can only run an SSH server.
 
 ## Server settings
 
@@ -31,7 +31,7 @@ handheld.local ssh-ed25519 AAAAC3Nza...
 
 ### Keys
 
-A device signs in with the key at `<SYNC_SSH_KEYS_PATH>/<device_id>.pem` when one is mounted, and otherwise with the `ssh_password` from its config. A key path in the device's config is ignored, so a user can't point their device at a key mounted for someone else's.
+A device signs in with the key at `<SYNC_SSH_KEYS_PATH>/<device_id>.pem` when one is mounted, and otherwise with the `ssh_password` from its config. A key path in the device's config is ignored, so a user can't point their device at a key mounted for someone else's device.
 
 ## Device config
 
