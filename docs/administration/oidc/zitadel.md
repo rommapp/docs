@@ -61,7 +61,7 @@ For role mapping from Zitadel, see [OIDC Setup → Role mapping](index.md#role-m
 
 ## 6. Set email + Zitadel
 
-In RomM's **Profile**, set your email to exactly the same address your Zitadel user has. An existing account links by email only when it has no password, so to sign in through OIDC to the password account you created during setup, clear its password first (see [Account matching](index.md#account-matching)).
+The account you created during setup has a password, so an OIDC login won't link to it by email. Give it an email other than the one your Zitadel user has, or none, so your first OIDC login creates a new account, then promote that account to Admin from the setup account (see [An account with this email already exists](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists)).
 
 ## 7. Test
 

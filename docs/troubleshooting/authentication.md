@@ -128,13 +128,13 @@ Two possibilities:
 
 The OIDC login's email matches a RomM account that has a password and isn't linked to the provider yet, such as the admin account you created during setup or one an admin created in advance. Only a password-less account links by email (see [Account matching](../administration/oidc/index.md#account-matching)), and the log names the account on a `Not linking OIDC sign-in` line.
 
-To hand the account to the OIDC user, check that its email matches the provider's exactly, clear its password in the database, then log in through OIDC:
+Give the OIDC user a new account instead:
 
-```sql
-UPDATE users SET hashed_password = NULL WHERE username = 'alice';
-```
+1. Signed in to the password account, change its email to another address or clear it (see [Account & Profile](../using/account-and-profile.md#changing-your-username-password-or-email)).
+2. Log in through OIDC, which creates a new account unless [registration is turned off](../administration/oidc/index.md#auto-provisioning).
+3. If the new account should be an Admin and [role mapping](../administration/oidc/index.md#role-mapping) didn't already make it one, have an admin give it the Admin role (see [Users & Roles](../administration/users-and-roles.md#editing-and-deleting-users)). When the password account is your only admin, do this from it before you sign out.
 
-That first login links the account, and later logins match on the provider identity, so an admin can set a password on the account again afterwards. If the account is your only admin, sign in through OIDC before you sign out of your local session.
+Saves, collections and other per-user data stay with the password account. Keep it as a local fallback for when the provider is down, or delete it once the new account works.
 
 ### `This account is linked to a different identity at the provider`
 

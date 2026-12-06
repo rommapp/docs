@@ -47,7 +47,7 @@ environment:
 
 ## 4. Set email + verify in Keycloak
 
-In **Profile**, set your email to the same address Keycloak has for you. An existing account links by email only when it has no password, so to sign in through OIDC to the password account you created during setup, clear its password first (see [Account matching](index.md#account-matching)).
+The account you created during setup has a password, so an OIDC login won't link to it by email. Give it an email other than the one Keycloak has for you, or none, so your first OIDC login creates a new account, then promote that account to Admin from the setup account (see [An account with this email already exists](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists)).
 
 On the Keycloak side, go to **Admin Console → Users** and mark each user's email as **verified**. Users with unverified emails will be rejected on login.
 

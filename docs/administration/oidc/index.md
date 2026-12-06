@@ -131,7 +131,7 @@ Roles are re-evaluated on every login, so demoting someone on the IdP side takes
 
 ## Account matching
 
-An OIDC login with no linked account looks for one by email, and links it to the user's identity at the provider (the token's `iss` issuer and `sub` subject) only when that account has no password, such as one OIDC created. A password account's owner can set its email to any address, so an email match on it is refused with a 403 and nothing is linked or changed (see [Authentication Troubleshooting](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists) to link one by hand). Every later login matches on the linked identity:
+An OIDC login with no linked account looks for one by email, and links it to the user's identity at the provider (the token's `iss` issuer and `sub` subject) only when that account has no password, such as one OIDC created. A password account's owner can set its email to any address, so an email match on it is refused with a 403 and nothing is linked or changed (see [Authentication Troubleshooting](../../troubleshooting/authentication.md#an-account-with-this-email-already-exists) to move its user to OIDC). Every later login matches on the linked identity:
 
 - **Email changes at the provider carry over.** The user still signs into the same account, and RomM stores the new email, unless another account already uses it.
 - **Switching providers keeps password-less accounts.** A login from a new issuer matches by email again and relinks the account to the new provider.
