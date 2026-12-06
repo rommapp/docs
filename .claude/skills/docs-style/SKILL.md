@@ -1,6 +1,6 @@
 ---
 name: docs-style
-description: RomM's house style for docs pages, covering what the general humanizer doesn't. Use whenever you write, edit or review prose under docs/ in this repo, including new pages, release-notes passes and PR review. Covers restated context, "RomM" as a filler subject, crammed clauses, choppy sentence runs, cross-reference form, punctuation, describing current behavior, UI walkthroughs and facts that belong on another page.
+description: RomM's house style for docs pages, covering what the general humanizer doesn't. Use whenever you write, edit or review prose under docs/ in this repo, including new pages, release-notes passes and PR review. Covers restated context, "RomM" as a filler subject, crammed clauses, choppy sentence runs, clipped sentences, cross-reference form, punctuation, describing current behavior, UI walkthroughs and facts that belong on another page.
 ---
 
 # RomM docs style
@@ -54,21 +54,36 @@ Stranded fragments get the same treatment: ". Useful for X.", ". Best for X.", "
 
 Don't merge sentences that make separate points, and keep sentences under about 40 words. Fragments are fine in table cells, glossary entries (`**Term**: noun phrase.` is that page's voice), colon-introduced lists and tight numbered steps.
 
-## 5. Cross-references are parentheticals
+## 5. Don't clip sentences
+
+Short is fine, but clipped isn't. A sentence is clipped when it drops the words a reader needs to parse it: the subject, the verb, the "if" or the "or". The writer still has the code in their head and doesn't notice. The test is whether someone reading the page cold understands the sentence on the first pass, without rereading or opening the source.
+
+- **Clipped conditionals.** A state word, a comma, then the result: "Unset, keeps the current value." → "If it's not set, the current value is kept." and "Off, the chevron only..." → "When it's off, the chevron only..."
+- **"X, else Y" chains.** "The device to clear, else the client token's." → "The device to clear, which defaults to the client token's device." Spell out a fallback chain with "or else".
+- **A missing subject, object or verb.** "Only the fields sent change." → "Fields left out of the request keep their current values." and "No hash returns 400" → "Returns `400` if no hash is given"
+- **A label where a sentence belongs.** "Page size limit." → "The maximum number of items per page." Labels stay fine in the places rule 4 allows fragments.
+- **Slash lists.** "every scheduled/manual/watcher task" → "every scheduled, manual and watcher task". Use "or" when the reader picks one. Paths, MIME types, `and/or` and table headers stay as they are.
+- **Internal slang.** Words that only mean something inside the code: "the row" (say what it is), "comes free" ("is filled in at no extra cost"), "a stale device" ("a device with an outdated copy").
+- **Verb-free noun stacks.** "Platform-native identity, e.g. SLUS-20152." → "The game's ID on its own platform, such as `SLUS-20152`." Write "such as" instead of "e.g." in prose.
+- **Pronouns with two candidates.** If "it" could be the game or the device, name the one you mean.
+
+Keep a short sentence when it's complete: "Delete a device." is fine. Fixing a clipped sentence can make it longer, so check it against rule 4 afterwards.
+
+## 6. Cross-references are parentheticals
 
 Fold a "more info" link into the sentence it supports: "... in `config.yml`. See [Configuration File](...)." → "... in `config.yml` (see [Configuration File](...))." A standalone "See also" list stays a list.
 
-## 6. No em dashes and no semicolons in prose
+## 7. No em dashes and no semicolons in prose
 
 Use a period, a comma, a colon, parentheses or a linking word ("and", "but", "so", "because"). This doesn't apply to code, URLs or hyphenated compounds like "read-only".
 
-## 7. Describe how it works now
+## 8. Describe how it works now
 
 Pages describe current behavior. "Now", "no longer", "used to", "before 5.4" and "was renamed from" belong only in `install/upgrading.md` and other migration guides. Elsewhere, state the current fact and link to the upgrade page if the change matters.
 
 - "An invalid bearer token no longer returns a `500`" → "An invalid bearer token leaves the request unauthenticated"
 
-## 8. No UI walkthroughs
+## 9. No UI walkthroughs
 
 UI labels, menus and layouts change faster than the docs do.
 
@@ -76,7 +91,7 @@ UI labels, menus and layouts change faster than the docs do.
 - Leave out UI-only detail, such as which values a dropdown offers. Give the range the API accepts instead.
 - Under `docs/install/`, provider pages carry URLs, paths, env vars and specs. Screenshots cover the provider's ordering flow and control panel, so don't narrate them.
 
-## 9. Keep facts on the page that owns them
+## 10. Keep facts on the page that owns them
 
 Don't repeat a rule, a default or a caveat that a reference page or another feature page already owns. Link to it instead, or leave it out.
 
@@ -85,12 +100,12 @@ Don't repeat a rule, a default or a caveat that a reference page or another feat
 - Password rules belong in one place, not on every page that mentions a password.
 - Cut asides with no action attached, such as "Messages are plain text and in English."
 
-## 10. Short front matter, short warnings
+## 11. Short front matter, short warnings
 
 - A front-matter `description` is one clause about the page's subject: "Age limits on permission groups and users", not "..., and how RomM works out a game's age".
 - A warning is the instruction alone, without its justification: "**Back up your library before the first run!**"
 
-## 11. Terms and facts
+## 12. Terms and facts
 
 - The embedded store is **Valkey**, not Redis.
 - The slim image fetches EmulatorJS and `js-dos` from a CDN at runtime, so it doesn't disable them. Ruffle, PICO-8 and EasyRPG ship only in the full image.
@@ -98,7 +113,7 @@ Don't repeat a rule, a default or a caveat that a reference page or another feat
 
 ## Before you finish
 
-Read each changed paragraph against rules 1 to 4 one more time. Those are the patterns that survive a first draft. Then run:
+Read each changed paragraph against rules 1 to 5 one more time. Those are the patterns that survive a first draft. Then run:
 
 ```bash
 BASE="$(git merge-base origin/main HEAD)"
@@ -106,6 +121,8 @@ BASE="$(git merge-base origin/main HEAD)"
 git diff "$BASE" -- docs ':!docs/resources/snippets' | grep '^+[^+]' | grep -nE '—|[a-z]; [a-z]'
 # "RomM" as a sentence subject in added lines (keep the ones that tell RomM apart from another actor)
 git diff "$BASE" -- docs ':!docs/resources/snippets' | grep '^+[^+]' | grep -noE '(^\+|\. )RomM [a-z]+s\b'
+# Slash lists and "else" chains (paths, MIME types and and/or are fine)
+git diff "$BASE" -- docs ':!docs/resources/snippets' | grep '^+[^+]' | grep -nE ' [a-z]+/[a-z]+(/[a-z]+)* |, else |\be\.g\.'
 # History words outside the upgrade guide (some hits are fine, like "no longer matches a DAT")
 git diff "$BASE" -- docs ':!docs/install/upgrading.md' | grep '^+[^+]' | grep -nE '\b([Nn]o longer|used to (be|have|allow|return|send)|now [a-z]+s|[Bb]efore [0-9]\.[0-9])\b'
 ```
