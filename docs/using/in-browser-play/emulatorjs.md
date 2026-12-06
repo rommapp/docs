@@ -17,7 +17,7 @@ description: Play retro games in your browser
 
 <!-- prettier-ignore -->
 !!! note "Zip bundles for multi-file firmware"
-    Some cores need several BIOS files. Bundle them into a zip archive and upload via the Firmware tab on the platform detail page, and EmulatorJS picks it up as a single firmware bundle (see [Firmware Management](../../administration/firmware-management.md)). Arcade and CD-i BIOS archives, such as `neogeo.zip` and `cdimono1.zip`, reach the core as zips, the way MAME and FinalBurn Neo read them, and `puae` gets every Amiga firmware file at once so it can pick the Kickstart each game needs.
+    Some cores need several BIOS files. Bundle them into a zip archive and upload it as the platform's firmware, and EmulatorJS picks it up as a single firmware bundle (see [Firmware Management](../../administration/firmware-management.md)). Arcade and CD-i BIOS archives, such as `neogeo.zip` and `cdimono1.zip`, reach the core as zips, the way MAME and FinalBurn Neo read them, and `puae` gets every Amiga firmware file at once so it can pick the Kickstart each game needs.
 
 ## Saves and states
 

@@ -65,7 +65,7 @@ environment:
     - OIDC_AUTH_PARAMS={"prompt":"select_account"}
 ```
 
-In a `.env` file, wrap the JSON in single quotes (`OIDC_AUTH_PARAMS='{"prompt":"select_account"}'`). RomM refuses to start when the value isn't a JSON object, or when it sets a parameter RomM manages itself: `client_id`, `code_challenge`, `code_challenge_method`, `code_verifier`, `nonce`, `redirect_uri`, `response_mode`, `response_type`, `scope` or `state`.
+In a `.env` file, wrap the JSON in single quotes (`OIDC_AUTH_PARAMS='{"prompt":"select_account"}'`). Startup fails when the value isn't a JSON object, or when it sets a parameter RomM manages itself: `client_id`, `code_challenge`, `code_challenge_method`, `code_verifier`, `nonce`, `redirect_uri`, `response_mode`, `response_type`, `scope` or `state`.
 
 ## Private certificate authority
 

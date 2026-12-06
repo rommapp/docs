@@ -429,7 +429,7 @@ emulatorjs:
 
 ### `emulatorjs.cache.enabled`
 
-Cache ROMs, BIOS files and cores in the browser's IndexedDB, so a game doesn't download again on the next launch. States are stored there either way.
+Cache ROMs, BIOS files and cores in the browser's IndexedDB, so a game doesn't download again on the next launch, and states are stored there either way.
 
 **Default:** `true`
 
@@ -451,7 +451,7 @@ emulatorjs:
         limit: 52428800 # 50 MB
 ```
 
-The older `emulatorjs.cache_limit` key is deprecated. It's still read when `cache.limit` isn't set, and logs a warning asking you to move it.
+The older `emulatorjs.cache_limit` key is deprecated but still read when `cache.limit` isn't set, with a warning asking you to move it.
 
 ### `emulatorjs.disable_batch_bootup`
 

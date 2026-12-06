@@ -33,7 +33,7 @@ services:
             - .env
 ```
 
-In a `.env` file copied from `env.template`, write an empty value as `KEY=""`. Docker Compose reads an unquoted empty value followed by a comment, such as `KEY=  # comment`, as the comment text. Put JSON values such as `OIDC_AUTH_PARAMS` and `DB_QUERY_JSON` in single quotes, because RomM refuses to start when `OIDC_AUTH_PARAMS` isn't valid JSON:
+In a `.env` file copied from `env.template`, write an empty value as `KEY=""`. Docker Compose reads an unquoted empty value followed by a comment, such as `KEY=  # comment`, as the comment text. Put JSON values such as `OIDC_AUTH_PARAMS` and `DB_QUERY_JSON` in single quotes, because startup fails when `OIDC_AUTH_PARAMS` isn't valid JSON:
 
 ```dotenv
 ROMM_TMP_PATH=""

@@ -18,7 +18,7 @@ You can upload save files for your own games (handy for importing from real hard
 
 ## Selecting on launch
 
-If a ROM has multiple saves or states, RomM presents a picker before the emulator loads. By default it starts from the most recent save or state, skipping states another device wrote, because that device's core may write states this one can't load. Another device's state is only picked when there's nothing else to start from.
+If a ROM has multiple saves or states, a picker appears before the emulator loads. It defaults to the most recent save or state but skips states another device wrote, because that device's core may write states this one can't load. Another device's state is only picked when there's nothing else to start from.
 
 ## In-emulator behaviour
 
