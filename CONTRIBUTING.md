@@ -25,6 +25,15 @@ trunk fmt
 trunk check
 ```
 
+## Claude Code skills
+
+The house style for docs pages lives in `.claude/skills/`. It builds on shared skills from the `rommapp-skills` marketplace ([rommapp/agent-skills](https://github.com/rommapp/agent-skills)), which `.claude/settings.json` registers once you trust the folder. Install its plugins once per checkout:
+
+```sh
+claude plugin install writing@rommapp-skills --scope project
+claude plugin install review@rommapp-skills --scope project
+```
+
 ## Building the documentation
 
 We use `uv` to build the documentation. To install it, run:
