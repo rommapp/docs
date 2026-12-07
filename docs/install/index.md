@@ -18,7 +18,7 @@ RomM is distributed as a Docker image. Every supported deployment runs the same 
 | **Kubernetes**       | [Community charts and gotchas](kubernetes.md)                      |
 | **Railway**          | [Community one-click template](railway.md)                         |
 | **Pethost**          | [One-click template](pethost.md)                                   |
-| **Weeny.Cloud**      | [One-click deploy](weeny-cloud.md)                                |
+| **Weeny.Cloud**      | [One-click deploy](weeny-cloud.md)                                 |
 | **Cloudzy**          | [One-click marketplace image](cloudzy.md)                          |
 | **Hostinger**        | [One-click VPS application](hostinger.md)                          |
 | **CoreHost**         | [Managed instance](corehost.md)                                    |
