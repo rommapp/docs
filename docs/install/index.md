@@ -22,6 +22,7 @@ RomM is distributed as a Docker image. Every supported deployment runs the same 
 | **Hostinger**        | [One-click VPS application](hostinger.md)                          |
 | **CoreHost**         | [Managed instance](corehost.md)                                    |
 | **ZimaOS**           | [One-click install from the App Store](zimaos.md)                  |
+| **Weeny.Cloud**      | [One-click deploy](weeny-cloud.md)                                 |
 
 If none of those match, start with [Docker Compose](../getting-started/quick-start.md) and adapt as needed.
 
