@@ -7,28 +7,42 @@ description: Convert your library to compressed formats with rom-converto
 
 Disc and cartridge images can be converted between formats with [rom-converto](https://github.com/DevYukine/rom-converto), in two ways:
 
-- **Library conversion** rewrites the files in your library to one storage format per platform, such as CHD for PlayStation or RVZ for GameCube, to save disk space.
+- **Library conversion** rewrites the files in your library to one format per platform, such as CHD for PlayStation or RVZ for GameCube, to save disk space.
 - **Download conversion** leaves the library alone and converts a single download to a format the client asks for, for a handheld or emulator that can't read the stored one.
 
 ## Enabling rom-converto
 
-Set `ROM_CONVERTO_ENABLED=true` and restart the container. The CLI is probed on first use and its version logged. If the probe fails, a warning is logged and conversion stays off until the next restart.
+Set `ROM_CONVERTO_ENABLED=true` and restart the container. rom-converto is checked the first time it's needed. If that check fails, a warning is logged and conversion stays off until the next restart.
 
-| Variable                       | Default | Description                                                         |
-| ------------------------------ | ------- | ------------------------------------------------------------------- |
-| `ROM_CONVERTO_ENABLED`         | `false` | Enable the Convert library task and `?format=` download conversions |
-| `ROM_CONVERTO_TIMEOUT`         | `600`   | Seconds each rom-converto operation may run                         |
-| `ROM_CONVERTO_MAX_CONCURRENCY` | `2`     | Concurrent conversions per web or task worker                       |
+| Variable                       | Default | Description                                                                    |
+| ------------------------------ | ------- | ------------------------------------------------------------------------------ |
+| `ROM_CONVERTO_ENABLED`         | `false` | Enable the Convert library task and `?format=` download conversions            |
+| `ROM_CONVERTO_TIMEOUT`         | `600`   | Seconds each rom-converto operation may run. Raise it if large games time out. |
+| `ROM_CONVERTO_MAX_CONCURRENCY` | `2`     | Concurrent conversions per web or task worker                                  |
 
-With it enabled, scans also use the CLI to read title IDs and serials from the files of supported platforms (3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Switch, Switch 2, Xbox and Xbox 360), which you can turn off with [`converto.scan_metadata`](#configuration).
+Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Switch, Switch 2, Xbox and Xbox 360 games. Turn that off with [`converto.scan_metadata`](#configuration).
 
-### Key files
+## Required files
 
-The image ships rom-converto's keyless build, so encrypted games need the console's key files. Put them in the platform's [firmware folder](firmware-management.md) under the names rom-converto expects, such as `aes_keys.txt` and `seeddb.bin` for 3DS. Scans and conversions run the CLI from that folder, so it finds them there. When the folder is missing, sits outside the library, or has a `.env` file in it or in a library folder above it, the CLI runs from an empty temporary folder instead and finds no keys.
+Encrypted games need the console's key files, since the image ships rom-converto's keyless build. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/switch/prod.keys`. Only these platforms need them:
+
+| Platform         | Files                                          | Needed for                                                  |
+| ---------------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| Switch, Switch 2 | `prod.keys`                                    | Every conversion, and title IDs during scans                |
+| 3DS              | `aes_keys.txt`, and `seeddb.bin` (recommended) | Converting encrypted games, and title IDs of encrypted CIAs |
+| Wii              | `wii.keys` or `common-key.bin`                 | Converting to RVZ, and reading NKit images                  |
+| Wii U            | `wiiu.keys` and `wiiu_disc.keys`               | Title IDs of `.wud` and `.wux` images during scans          |
+| PSP              | `psp.keys`                                     | Converting PSN `.pbp` games to ISO                          |
+
+rom-converto's [key file docs](https://github.com/DevYukine/rom-converto/blob/main/docs/keys.md#files-by-console) explain what goes in each file and which other names work.
+
+- Switch 2 has its own firmware folder, so it needs its own copy of `prod.keys`.
+- `seeddb.bin` holds the seeds some newer 3DS games need for decryption.
+- Keys are only read from a firmware folder that exists inside the library and has no `.env` file in it or above it.
 
 ## Configuration
 
-Admins set these options on the **Conversion settings** page, which writes them to the `converto` section of [`config.yml`](../reference/configuration-file.md#converto). You can also edit that section by hand:
+Admins set these options on the **Conversion settings** page, which saves them to the `converto` section of [`config.yml`](../reference/configuration-file.md#converto). You can also edit that section by hand:
 
 ```yaml
 converto:
@@ -49,41 +63,47 @@ converto:
 | `cache_ttl_hours`             | `24`    | Hours a converted download stays cached after it was last served (at least `1`)                             |
 | `scan_metadata`               | `true`  | Read title IDs with rom-converto during scans                                                               |
 
-`cache_ttl_hours` and `scan_metadata` are only set in `config.yml`, and the settings page keeps whatever value they have there. An invalid value in this section stops RomM from starting, with an `Invalid config.yml: converto...` log line. For `platform_formats`, that's a platform rom-converto can't store or a format that isn't one of its library formats, and the log line lists the valid options.
+- `cache_ttl_hours` and `scan_metadata` can only be set in `config.yml`. The settings page leaves them as they are.
+- An invalid value stops RomM from starting, with an `Invalid config.yml: converto...` log line. For `platform_formats`, that line lists the valid options.
 
-## Library formats
+## Converting your library
 
-Only lossless conversions are offered as library formats, so a converted game holds the same data as the original:
+Pick a format for each platform in [`platform_formats`](#configuration), then run the [Convert library task](#the-convert-library-task).
 
-| Platform                                | Slug                            | Library formats            |
-| --------------------------------------- | ------------------------------- | -------------------------- |
-| Nintendo 3DS                            | `3ds`                           | `z3ds`, `cia`, `cci`       |
-| PlayStation Portable                    | `psp`                           | `chd`, `cso`, `zso`, `iso` |
-| PlayStation 2                           | `ps2`                           | `chd`, `cso`, `zso`, `iso` |
-| PlayStation, Saturn, Sega CD, Dreamcast | `psx`, `saturn`, `segacd`, `dc` | `chd`                      |
-| GameCube                                | `ngc`                           | `rvz`, `iso`               |
-| Wii                                     | `wii`                           | `rvz`, `iso`, `wbfs`       |
-| Switch, Switch 2                        | `switch`, `switch-2`            | `nsz`, `xcz`, `nsp`, `xci` |
-| Xbox 360                                | `xbox360`                       | `zar`                      |
+### Library formats
 
-Each format accepts its own source files: CHD is made from `.cue` sheets or `.iso` images (and for PSP and PS2 also from `.cso`, `.zso` and `.dax`), RVZ from GameCube `.iso`, `.gcm`, `.gcz` and NKit images or Wii `.iso`, `.wbfs`, `.wia`, `.gcz` and NKit images, and NSZ from `.nsp`. A file with no route to the chosen format is counted as unsupported and left alone. The `iso`, `cia`, `cci`, `nsp`, `xci` and `wbfs` targets are uncompressed, so converting to one of them can grow your library rather than shrink it.
+Only lossless formats are offered, so a converted game holds the same data as the original. rom-converto's [recommended formats](https://github.com/DevYukine/rom-converto/blob/main/docs/formats.md#recommended-formats) list the best one for each console and emulator.
 
-## The Convert library task
+| Platform                                | Slug                            | Compressed          | Uncompressed  |
+| --------------------------------------- | ------------------------------- | ------------------- | ------------- |
+| Nintendo 3DS                            | `3ds`                           | `z3ds`              | `cia`, `cci`  |
+| PlayStation Portable                    | `psp`                           | `chd`, `cso`, `zso` | `iso`         |
+| PlayStation 2                           | `ps2`                           | `chd`, `cso`, `zso` | `iso`         |
+| PlayStation, Saturn, Sega CD, Dreamcast | `psx`, `saturn`, `segacd`, `dc` | `chd`               |               |
+| GameCube                                | `ngc`                           | `rvz`               | `iso`         |
+| Wii                                     | `wii`                           | `rvz`               | `iso`, `wbfs` |
+| Switch, Switch 2                        | `switch`, `switch-2`            | `nsz`, `xcz`        | `nsp`, `xci`  |
+| Xbox 360                                | `xbox360`                       | `zar`               |               |
 
-**Convert library** is a manual [task](scheduled-tasks.md) that converts every game on a platform with a library format, in place:
+### The Convert library task
 
-- Only matched games are converted, and unidentified ones are skipped because a converted file no longer hash-matches a DAT, so match them first.
-- Games keep their identity: the database entry is updated to point at the new file, so saves, states, collections, notes and play history carry over, and [save channels](../using/saves-and-states.md) move to the file that replaced theirs. In a multi-file game, the `.m3u` playlists beside the files are rewritten to the new names.
-- Originals are deleted once their conversion succeeds and the game points at the new file. A conversion that fails, or whose output name is already taken, keeps the original.
-- A `.cue` sheet converts with its `.bin` tracks, which are deleted along with it. A cue that shares tracks with another cue, or references a file outside its folder, is refused.
-
-Because it deletes files, the task is flagged as **destructive**, and the UI asks you to type a confirmation before it runs. It's also single-instance, so asking to run it again while it's queued or running returns `409 Conflict`. A full run can take hours on a large library, bounded per file by `ROM_CONVERTO_TIMEOUT`. When it finishes, the task reports how many files it converted, skipped as already converted, unmatched or unsupported, and failed, and how many bytes it saved.
+**Convert library** is a manual [task](scheduled-tasks.md). It converts every game on each platform that has a library format, in place.
 
 **Back up your library before the first run!**
 
+- Only **matched games** are converted. Match unidentified games first, because a converted file no longer matches a DAT hash.
+- Games **keep their saves**, states, collections, notes and play history, because their database entry is updated to point at the new file. [Save channels](../using/saves-and-states.md) move with it.
+- **Originals are deleted** after a successful conversion. If a conversion fails, or its output name is taken, the original stays.
+- A **`.cue` sheet** converts together with its `.bin` tracks, and they're deleted with it. Cue sheets that share tracks or point outside their folder are refused.
+- In multi-file games, the **`.m3u` playlists** are rewritten to the new file names.
+
+Because the task deletes files, the UI asks you to type a confirmation before it runs. Only one run can be queued or running at a time, so starting another returns `409 Conflict`.
+
+A full run can take hours on a large library. At the end, the task reports how many files were converted, skipped or failed, and how much space was saved.
+
 ## Download conversion
 
-With `download_conversion_enabled` on, a client can ask for a single-file download in another format by adding `?format=` to the download URL, with a comma-separated list of formats it can read in order of preference:
+With `download_conversion_enabled` on, a client can download a single-file game in another format. It adds `?format=` to the download URL, listing the formats it can read in order of preference:
 
 ```text
 GET /api/roms/{id}/content/{file_name}?format=zso,iso
@@ -98,13 +118,24 @@ The response is one of:
 | `202` with `Retry-After: 30` | A conversion is running. Repeat the request after the delay.                                  |
 | `406 Not Acceptable`         | No listed format can be produced, the request covers more than one file, or conversion is off |
 
-`HEAD` on the same URL reports the same outcome without starting a conversion. A conversion started by a download keeps running when the client stops waiting, and its result lands in the cache for the next request.
-
-Any format rom-converto can reach from the stored file is allowed here, lossy ones included. `DetailedRomSchema.download_formats` lists the formats the caller can request for a game, which is empty for multi-file games, when conversion is off, and for callers who can't start a conversion. Only signed-in users can start one, so visitors in [kiosk mode](authentication.md) or on an unauthenticated download endpoint (`DISABLE_DOWNLOAD_ENDPOINT_AUTH`) get a cached copy or a `406`. The web UI offers the same list as "Download as" on a game page.
+- `HEAD` gives the same answer without starting a conversion.
+- A conversion keeps running if the client stops waiting, and its result is cached for the next request.
+- Any format rom-converto can make from the stored file is allowed, lossy ones included.
+- `download_formats` in a game's API response lists the formats the caller can request. It's empty for multi-file games, when conversion is off, and for callers who can't start a conversion. The web UI shows the same list on the game page (see [Downloads](../using/downloads.md#downloading-in-another-format)).
+- Only signed-in users can start a conversion. Visitors in [kiosk mode](authentication.md), and requests to the unauthenticated download endpoint (`DISABLE_DOWNLOAD_ENDPOINT_AUTH`), only get a cached copy or a `406`.
 
 ### The conversion cache
 
-Converted downloads are cached inside the container at `/tmp/romm/cache/converts`, or `$ROMM_TMP_PATH/cache/converts` when [`ROMM_TMP_PATH`](../reference/environment-variables.md) is set. The cache is cleared when the container is recreated, and converted downloads are rebuilt on demand. With the default `cache_max_size_gb` of 20, a small Docker disk (such as Unraid's `docker.img`) can fill up, so point `ROMM_TMP_PATH` at a mounted host folder if that's a concern. Library conversion writes into the library itself and doesn't use this cache. A copy expires `cache_ttl_hours` after it was last served, and when the cache would grow past `cache_max_size_gb`, the least recently served copies are evicted first. The **Scheduled conversion cache cleanup** task removes expired copies every day at 04:00. A conversion that failed is remembered, so it isn't retried on every request until its cache entry expires.
+Converted downloads are cached at `/tmp/romm/cache/converts` inside the container, or at `$ROMM_TMP_PATH/cache/converts` when [`ROMM_TMP_PATH`](../reference/environment-variables.md) is set. Library conversion doesn't use this cache.
+
+- A copy expires `cache_ttl_hours` after it was last served. The **Scheduled conversion cache cleanup** task removes expired copies every day at 04:00.
+- When the cache would grow past `cache_max_size_gb`, the least recently served copies are removed first.
+- In the default location, recreating the container clears the cache. Copies are rebuilt on the next request.
+- A failed conversion isn't retried on every request. It's retried once its cache entry expires, or after a file in the platform's firmware folder changes, such as a newly added key file.
+
+<!-- prettier-ignore -->
+!!! tip "Keep the cache off a small Docker disk"
+    A full cache can fill a small Docker disk, such as Unraid's `docker.img`. Point `ROMM_TMP_PATH` at a mounted host folder to avoid that.
 
 ## API
 
