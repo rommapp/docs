@@ -17,7 +17,7 @@ Contributors who repeatedly break the rules or submit low-quality work are denou
 
 ## Code of Conduct
 
-Please note that this project adheres to the Contributor Covenant [code of conduct](https://github.com/rommapp/docs/blob/main/CODE_OF_CONDUCT.md). By participating in this project, you are expected to uphold this code.
+Please note that this project adheres to the Contributor Covenant [code of conduct](https://github.com/rommapp/.github/blob/main/CODE_OF_CONDUCT.md). By participating in this project, you are expected to uphold this code.
 
 ## Setting up the linter
 
