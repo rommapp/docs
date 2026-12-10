@@ -74,6 +74,21 @@ Some games come as folders instead of single files, holding multiple discs, DLC,
 
 A file in one of the [patch formats](../using/rom-patcher.md#supported-patch-formats) counts as a patch in any of these folders, and a nested file in a folder not on this list counts as part of the game. The in-browser player and the multi-disc playlist use the base game's files, so a patch, hack or translation never boots in its place.
 
+### Multi-disc games and playlists
+
+Keep every disc of a multi-disc game in one game folder, with its `.m3u` playlist next to them if you have one:
+
+```text
+roms/psx/Example/
+├── Example.m3u
+├── Example (Disc 1).chd
+└── Example (Disc 2).chd
+```
+
+RomM scans that folder as one game with all its discs, and a download or a client import gets every disc. A folder game without a playlist gets one generated when it is downloaded.
+
+A standalone `.m3u` at the platform level that points at discs somewhere else, such as a hidden `.discs/` folder, is scanned as a single-file game holding only the playlist. Its discs aren't part of the game, so they don't show in its file list and aren't sent with a download or a client import. Move the playlist and its discs into one game folder instead.
+
 ## Visual reference
 
 <table>
