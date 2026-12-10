@@ -24,7 +24,7 @@ Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStati
 
 ## Required files
 
-Encrypted games need the console's key files, since the image ships rom-converto's keyless build. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/3ds/aes_keys.txt`. Only these platforms need them:
+Encrypted games need the console's key files. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/3ds/aes_keys.txt`. Only these platforms need them:
 
 | Platform | Files                                          | Needed for                                                  |
 | -------- | ---------------------------------------------- | ----------------------------------------------------------- |
