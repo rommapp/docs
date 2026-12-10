@@ -20,23 +20,21 @@ Set `ROM_CONVERTO_ENABLED=true` and restart the container. rom-converto is check
 | `ROM_CONVERTO_TIMEOUT`         | `600`   | Seconds each rom-converto operation may run. Raise it if large games time out. |
 | `ROM_CONVERTO_MAX_CONCURRENCY` | `2`     | Concurrent conversions per web or task worker                                  |
 
-Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Switch, Switch 2, Xbox and Xbox 360 games. Turn that off with [`converto.scan_metadata`](#configuration).
+Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Xbox and Xbox 360 games. Turn that off with [`converto.scan_metadata`](#configuration).
 
 ## Required files
 
-Encrypted games need the console's key files, since the image ships rom-converto's keyless build. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/switch/prod.keys`. Only these platforms need them:
+Encrypted games need the console's key files, since the image ships rom-converto's keyless build. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/3ds/aes_keys.txt`. Only these platforms need them:
 
-| Platform         | Files                                          | Needed for                                                  |
-| ---------------- | ---------------------------------------------- | ----------------------------------------------------------- |
-| Switch, Switch 2 | `prod.keys`                                    | Every conversion, and title IDs during scans                |
-| 3DS              | `aes_keys.txt`, and `seeddb.bin` (recommended) | Converting encrypted games, and title IDs of encrypted CIAs |
-| Wii              | `wii.keys` or `common-key.bin`                 | Converting to RVZ, and reading NKit images                  |
-| Wii U            | `wiiu.keys` and `wiiu_disc.keys`               | Title IDs of `.wud` and `.wux` images during scans          |
-| PSP              | `psp.keys`                                     | Converting PSN `.pbp` games to ISO                          |
+| Platform | Files                                          | Needed for                                                  |
+| -------- | ---------------------------------------------- | ----------------------------------------------------------- |
+| 3DS      | `aes_keys.txt`, and `seeddb.bin` (recommended) | Converting encrypted games, and title IDs of encrypted CIAs |
+| Wii      | `wii.keys` or `common-key.bin`                 | Converting to RVZ, and reading NKit images                  |
+| Wii U    | `wiiu.keys` and `wiiu_disc.keys`               | Title IDs of `.wud` and `.wux` images during scans          |
+| PSP      | `psp.keys`                                     | Converting PSN `.pbp` games to ISO                          |
 
 rom-converto's [key file docs](https://github.com/DevYukine/rom-converto/blob/main/docs/keys.md#files-by-console) explain what goes in each file and which other names work.
 
-- Switch 2 has its own firmware folder, so it needs its own copy of `prod.keys`.
 - `seeddb.bin` holds the seeds some newer 3DS games need for decryption.
 - Keys are only read from a firmware folder that exists inside the library and has no `.env` file in it or above it.
 
@@ -52,7 +50,6 @@ converto:
         ps2: chd
         ngc: rvz
         wii: rvz
-        switch: nsz
 ```
 
 | Key                           | Default | Description                                                                                                 |
@@ -82,7 +79,6 @@ Only lossless formats are offered, so a converted game holds the same data as th
 | PlayStation, Saturn, Sega CD, Dreamcast | `psx`, `saturn`, `segacd`, `dc` | `chd`               |               |
 | GameCube                                | `ngc`                           | `rvz`               | `iso`         |
 | Wii                                     | `wii`                           | `rvz`               | `iso`, `wbfs` |
-| Switch, Switch 2                        | `switch`, `switch-2`            | `nsz`, `xcz`        | `nsp`, `xci`  |
 | Xbox 360                                | `xbox360`                       | `zar`               |               |
 
 ### The Convert library task
