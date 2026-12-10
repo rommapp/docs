@@ -85,7 +85,7 @@ roms/psx/Example/
 └── Example (Disc 2).chd
 ```
 
-RomM scans that folder as one game with all its discs, and a download or a client import gets every disc. A folder game without a playlist gets one generated when it is downloaded.
+That folder is scanned as one game with all its discs, and a download or a client import gets every disc. A folder game without a playlist gets one generated when it is downloaded.
 
 A standalone `.m3u` at the platform level that points at discs somewhere else, such as a hidden `.discs/` folder, is scanned as a single-file game holding only the playlist. Its discs aren't part of the game, so they don't show in its file list and aren't sent with a download or a client import. Move the playlist and its discs into one game folder instead.
 
