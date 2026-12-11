@@ -26,16 +26,18 @@ Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStati
 
 Encrypted games need the console's key files. Put them in the platform's [firmware folder](firmware-management.md), such as `bios/3ds/aes_keys.txt`. Only these platforms need them:
 
-| Platform | Files                                          | Needed for                                                  |
-| -------- | ---------------------------------------------- | ----------------------------------------------------------- |
-| 3DS      | `aes_keys.txt`, and `seeddb.bin` (recommended) | Converting encrypted games, and title IDs of encrypted CIAs |
-| Wii      | `wii.keys` or `common-key.bin`                 | Converting to RVZ, and reading NKit images                  |
-| Wii U    | `wiiu.keys` and `wiiu_disc.keys`               | Title IDs of `.wud` and `.wux` images during scans          |
-| PSP      | `psp.keys`                                     | Converting PSN `.pbp` games to ISO                          |
+| Platform    | Files                                          | Needed for                                                                      |
+| ----------- | ---------------------------------------------- | ------------------------------------------------------------------------------- |
+| 3DS         | `aes_keys.txt`, and `seeddb.bin` (recommended) | Converting encrypted games, and title IDs of encrypted CIAs                     |
+| Wii         | `wii.keys` or `common-key.bin`                 | Converting to RVZ, and reading NKit images                                      |
+| Wii U       | `wiiu.keys` and `wiiu_disc.keys`               | Title IDs of `.wud` and `.wux` images during scans                              |
+| PSP         | `psp.keys`                                     | Converting PSN `.pbp` games to ISO                                              |
+| PlayStation | `psp.keys` with `psp_pops_multidisc_table`     | [Downloading a multi-disc game as one PSP EBOOT](#multi-disc-playstation-games) |
 
 rom-converto's [key file docs](https://github.com/DevYukine/rom-converto/blob/main/docs/keys.md#files-by-console) explain what goes in each file and which other names work.
 
 - `seeddb.bin` holds the seeds some newer 3DS games need for decryption.
+- The PlayStation `psp.keys` goes in `bios/psx`, not `bios/psp`, and needs only `psp_pops_multidisc_table`.
 - Keys are only read from a firmware folder that exists inside the library and has no `.env` file in it or above it.
 
 ## Configuration
@@ -119,6 +121,19 @@ The response is one of:
 - Any format rom-converto can make from the stored file is allowed, lossy ones included.
 - `download_formats` in a game's API response lists the formats the caller can request. It's empty for multi-file games, when conversion is off, and for callers who can't start a conversion. The web UI shows the same list on the game page (see [Downloads](../using/downloads.md#downloading-in-another-format)).
 - Only signed-in users can start a conversion. Visitors in [kiosk mode](authentication.md), and requests to the unauthenticated download endpoint (`DISABLE_DOWNLOAD_ENDPOINT_AUTH`), only get a cached copy or a `406`.
+- In a multi-file game, `file_ids` picks the one file to convert, such as a `.cue` sheet with its tracks beside it.
+
+### Multi-disc PlayStation games
+
+A PlayStation game's `.m3u` playlist converts to one PSP EBOOT that holds up to five discs and switches between them:
+
+```text
+GET /api/roms/{id}/content/{file_name}?format=pbp&file_ids={playlist file id}
+```
+
+- The playlist and its discs have to share the game's folder (see [Multi-disc games and playlists](../getting-started/folder-structure.md#multi-disc-games-and-playlists)). A standalone `.m3u` at the platform level is refused, and so is a playlist that lists a disc outside its folder.
+- `bios/psx/psp.keys` has to hold `psp_pops_multidisc_table` (see [Required files](#required-files)). Without it, the request gets a `406`. Once the file is added, the next request converts the game.
+- A single disc converts without a key file, from its own `.chd` or `.cue`.
 
 ### The conversion cache
 
