@@ -47,6 +47,12 @@ Install requests live in Valkey rather than the database, so they're lost if Val
 
 Apps that accept installs follow the request lifecycle and `/devices` socket events described in the [Device Sync Protocol](../developers/device-sync-protocol.md#installs-on-devices).
 
+## Consoles
+
+A PlayStation 3 running webMAN MOD or a PlayStation 4 running GoldHEN can sync its saves too. Use **Add console** on `/devices` and enter its IP address, FTP port and the user profile to sync, then **Sync now** or wait for the server's schedule. RomM reaches the console itself over FTP, so it only works once the server owner has turned on push-pull sync and allowed your console's address (see [Push-Pull Sync](../developers/ssh-sync.md#consoles)).
+
+Console saves only load on the console and profile that made them, so RomM only sends a console back its own saves, and a console that has synced can't be switched to another profile. Add a second console device for another profile.
+
 ## See also
 
 - [Saves & States](saves-and-states.md): how they sync
