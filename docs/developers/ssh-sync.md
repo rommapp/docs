@@ -29,7 +29,7 @@ Each save on the device is kept in a slot of its own, named after the save's fil
 - A newer server version is written to the device beside the save and then renamed over it, so a dropped connection never leaves a half-written save. An interrupted push is finished or undone on the next run.
 - When both sides changed, both are left alone and a conflict is reported to the owner.
 - A save whose files haven't changed since the last sync isn't downloaded again, and a save the game rewrites while RomM reads or replaces it is left for the next run.
-- A slot the device synced before and no longer has was deleted there, so it isn't pushed back.
+- A slot the device synced before and no longer has was deleted there, so it isn't pushed back until the server has a newer version of it, the same way [sync negotiation](device-sync-protocol.md#sync-negotiation) treats a save an app deleted.
 
 Each run is recorded as a sync session, so it shows in `GET /api/sync/sessions` like any other.
 
