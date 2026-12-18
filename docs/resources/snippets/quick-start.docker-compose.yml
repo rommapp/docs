@@ -29,7 +29,7 @@ services:
             - /path/to/config:/romm/config # Path where config.yml is stored
             # - /path/to/sync:/romm/sync # Required for ENABLE_SYNC_FOLDER_WATCHER and ENABLE_SYNC_PUSH_PULL
         ports:
-            - 80:8080
+            - 8080:8080
         depends_on:
             romm-db:
                 condition: service_healthy
