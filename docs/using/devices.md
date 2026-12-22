@@ -49,9 +49,9 @@ Apps that accept installs follow the request lifecycle and `/devices` socket eve
 
 ## Consoles
 
-A PlayStation 3 running webMAN MOD or a PlayStation 4 running GoldHEN can sync its saves too. Use **Add console** on `/devices` and enter its IP address, FTP port and the user profile to sync, then **Sync now** or wait for the server's schedule. RomM reaches the console itself over FTP, so it only works once the server owner has turned on push-pull sync and allowed your console's address (see [Push-Pull Sync](../developers/ssh-sync.md#consoles)).
+A PlayStation 3 running webMAN MOD or a PlayStation 4 running GoldHEN can sync its saves too. You add it at `/devices` with its IP address, FTP port and the user profile to sync. The server connects to the console over FTP, so the server owner has to allow the console's address first (see [Push-Pull Sync](../developers/ssh-sync.md#consoles)). You can sync a console on demand, and it also syncs on a schedule if the server owner has turned that on.
 
-Console saves only load on the console and profile that made them, so RomM only sends a console back its own saves, and a console that has synced can't be switched to another profile. Add a second console device for another profile.
+Console saves only load on the console and profile that made them, so a console is only sent its own saves. Once a console has synced saves, it can't be switched to another profile, so add it again as a second device to sync another one.
 
 ## See also
 
