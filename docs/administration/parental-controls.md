@@ -32,6 +32,7 @@ Each game stores one minimum age, the **strictest** age any of its ratings sets,
 | ScreenScraper                 | Every classification, from any board                                |
 | LaunchBox                     | The ESRB rating                                                     |
 | Steam                         | The required age, when the store sets one                           |
+| GOG                           | The ESRB, PEGI and USK ratings                                      |
 | Manual metadata (Edit dialog) | The game's own age rating list, which **replaces** all of the above |
 
 As on the game page, the manual list overrides the providers entirely, so you can loosen a rating as well as tighten it. Manual entries take the form `BOARD:RATING`, such as `ESRB:T` or `PEGI:12`.

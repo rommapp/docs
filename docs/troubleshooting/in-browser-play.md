@@ -30,7 +30,7 @@ Not sure which files you need? The error message usually names them, otherwise c
 ## Controls do nothing
 
 - **Browser needs focus.** Click the emulator canvas once (some cores need a button press to enumerate gamepads).
-- **Gamepad not detected.** Chrome sometimes requires a button press on the page before it registers a gamepad. Press something on the pad.
+- **Gamepad not detected.** Click the page and press a button on the pad. If that doesn't help, test the pad outside the game (see [Controllers](../using/controllers.md#troubleshooting)).
 - **Conflicting gamepad.** You have two gamepads plugged in and EmulatorJS is talking to the wrong one. Unplug the extras.
 - **Keyboard mapping overrides.** In-game Menu → **Controls** → **Reset to Defaults**
 

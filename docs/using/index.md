@@ -24,12 +24,15 @@ description: Browse, play, collect, patch, and share from the UI
 - **[Smart Collections](smart-collections.md)**
 - **[Virtual Collections](virtual-collections.md)**
 - **[Physical Games](physical-games.md)**
+- **[Locked Fields](locked-fields.md)**
+- **[Home Widgets](home-widgets.md)**
 - **[Recommendations](recommendations.md)**
 
 ## Personal data
 
 - **[Saves & States](saves-and-states.md)**
 - **[RetroAchievements](retroachievements.md)**
+- **[Notes](notes.md)**
 - **[Walkthroughs](walkthroughs.md)**
 - **[Account & Profile](account-and-profile.md)**
 
@@ -37,6 +40,7 @@ description: Browse, play, collect, patch, and share from the UI
 
 - **[ROM Patcher](rom-patcher.md)**
 - **[Netplay](netplay.md)**
+- **[Controllers](controllers.md)**
 
 ## Settings
 
