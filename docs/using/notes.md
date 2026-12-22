@@ -7,21 +7,17 @@ description: Write private or public notes on a game
 
 You can keep notes on any game, such as a password or the settings that made it run. Notes are written in Markdown, and a game can have as many as you want.
 
+Each note has a title of up to 400 characters, and two of your notes on the same game can't share one. In the web UI, a title is also refused when another user's public note on that game already has it.
+
 ## Private and public
 
-A note is private until you make it public. Public notes show up for everyone who can open the game, with your name on them. Only you can edit or delete your notes, whether they're private or public.
+A note is private until you make it public. Public notes show up for everyone who can open the game, with your name on them. Only you can edit or delete your notes.
 
-## Titles
-
-Each note has a title of up to 400 characters, and two of your notes on the same game can't share one. In the web UI, a title is also refused when another user's public note on that game already has it.
+Deleting a game or a [user account](account-and-profile.md#deleting-your-account) also deletes its notes, public ones included.
 
 ## Linking to a note
 
 Add `?note=<id>` to a game's URL to link straight to one of its notes. Other people can only open the link if the note is public.
-
-## When notes are deleted
-
-Notes belong to both the game and their author, so deleting either one deletes them, public notes included.
 
 ## API
 
@@ -38,4 +34,3 @@ A note takes a `title`, `content`, `is_public` and `tags`. Tags are a list of st
 ## Related
 
 - [Walkthroughs](walkthroughs.md): attach whole guides to a game and track your progress through them
-- [Account & Profile](account-and-profile.md#deleting-your-account): what happens to your data when your account is deleted

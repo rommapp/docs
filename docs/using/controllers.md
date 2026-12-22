@@ -7,7 +7,7 @@ description: Browse with a gamepad and test that it works
 
 The whole web UI can be used with a gamepad. Connect one, press any button to wake it up, and it works alongside your mouse, keyboard or touchscreen.
 
-## Buttons
+## Controller buttons
 
 | Button                 | Action                                  |
 | ---------------------- | --------------------------------------- |
@@ -29,7 +29,7 @@ Open `/controller-debug` on your server to see what the browser receives from yo
 
 Button actions are off on this page, so you can press everything without leaving it. To leave with the controller, hold B / ○ or Back / Share for a moment.
 
-## If something is wrong
+## Troubleshooting
 
 - **The controller isn't listed.** Browsers hide a controller until you press one of its buttons with the page in focus. Some browsers, such as Firefox, also only allow controllers on pages served over HTTPS. If neither helps, check that your operating system detects it.
 - **The wrong buttons light up.** The browser doesn't recognise the controller's layout. Each controller's entry says which mapping the browser reports, and anything other than `standard` can put buttons in the wrong place.

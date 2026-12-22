@@ -29,10 +29,7 @@ Matching a game to a provider entry doesn't lock anything, because those values 
 
 Unlock a field to let providers fill it again. The current value stays until the next scan or match that updates it.
 
-Some actions discard the value you chose, so they also unlock the field:
-
-- Removing the cover unlocks the cover.
-- Deleting the manual, or downloading the provider's copy again, unlocks the manual.
+Removing the cover, deleting the manual or downloading the provider's copy of the manual again also unlocks that field.
 
 ## Locking many games at once
 

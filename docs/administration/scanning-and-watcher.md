@@ -26,6 +26,8 @@ Every scan picks one mode. Modes differ in what they touch, so use the most-targ
 | **Hashes**        | Recalculates CRC/MD5/SHA1 hashes.                                          | After upgrading from a version that didn't hash or when you suspect file corruption.      |
 | **Complete**      | Full rescan, recalculating hashes and re-fetching metadata for everything. | Rarely, since it takes a long time.                                                       |
 
+No mode overwrites a [locked field](../using/locked-fields.md), so edits you've locked are safe even in a **Complete** scan.
+
 You can further scope a scan to specific platforms and specific metadata providers, which helps when only one provider has changed. For example, after enabling Hasheous, run an Unmatched scan on all platforms with only Hasheous selected.
 
 ## Manual scans

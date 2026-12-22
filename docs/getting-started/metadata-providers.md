@@ -187,9 +187,7 @@ Any other game on these platforms can still be matched to GOG by hand, by title 
 
 Games are matched by file name alone, which has to be the romset's MAME short name, such as `pacman.zip` or `sf2.zip`. A file named `Pac-Man (USA).zip` won't match. These platforms are covered: `arcade`, `mame`, `mame-advmame`, `fbneo`, `fba`, `atomiswave`, `gaelco`, `hikaru`, `model2`, `model3`, `namco2x6`, `naomi`, `naomi2`, `naomigd`, `neogeoaes`, `neogeomvs` and `stv`.
 
-The service runs on limited resources, so requests, including those for images, go out one at a time and at most once a second. Expect the first scan of a large romset collection to take a while.
-
-The service also has a bandwidth limit. When that limit is reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
+Requests are throttled to protect the service, so the first scan of a large romset collection takes a while. If the service's bandwidth limit is reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
 
 ### Demozoo, Pouët and CSDb
 
@@ -413,6 +411,6 @@ When multiple providers return different values for the same field, the winner i
 
 A provider that isn't enabled is skipped wherever it sits in the list, so leaving all of them in place costs nothing.
 
-A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one, and a name you typed yourself stays (see [Locked Fields](../using/locked-fields.md)).
+A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one. Locked fields ignore the order and keep their value, and most fields lock when you edit them by hand (see [Locked Fields](../using/locked-fields.md)).
 
 Reorder these lists to taste. For example, put `ss` first if you prefer ScreenScraper boxart, or move `hltb` up if you care about completion times more than descriptions (see the full [Configuration File reference](../reference/configuration-file.md) for everything `scan.priority` can do).
