@@ -167,6 +167,30 @@ scan:
             - steam # PC platforms only
 ```
 
+### GOG
+
+[GOG](https://www.gog.com/) is a metadata source for the `win`, `linux` and `mac` platforms. Enable it with `GOG_API_ENABLED=true`. It needs no API key or account. You get the title, description, cover, screenshots, genres, series, developers, publishers, release date, game modes, age ratings, critic score and DLC list. The game's logo is downloaded too when `logo` is listed in [`scan.media`](../reference/configuration-file.md#scanmedia).
+
+A scan only matches games it can tell came from GOG, trying these in order:
+
+1. A `(gog-xxxx)` [filename tag](#metadata-tags-in-filenames)
+2. The `goggame-<id>.info` file that GOG puts in the folder of an installed game
+3. An offline installer with the name GOG gave it, such as `setup_<game>_<version>.exe`, `gog_<game>_<version>.sh` or `<game>_<version>.dmg`
+
+With an installer, the store is searched for the name of your file or folder, and the result has to match that name or the installer's. A close but different title, such as a sequel, is left unmatched. Renaming an installer hides it from this search, so keep the original file name or add the tag.
+
+Any other game on these platforms can still be matched to GOG by hand, by title or by product ID.
+
+### Arcade Database
+
+[Arcade Database](https://adb.arcadeitalia.net/), by motoschifo, covers MAME romsets. Enable it with `ARCADEDB_API_ENABLED=true`. It needs no API key or account. You get the title, history, flyer, screenshots, genre, manufacturer, series and release year, plus arcade details: the number of players and buttons, the controls, the screen's orientation and resolution, and how well MAME emulates the game.
+
+Games are matched by file name alone, which has to be the romset's MAME short name, such as `pacman.zip` or `sf2.zip`. A file named `Pac-Man (USA).zip` won't match. These platforms are covered: `arcade`, `mame`, `mame-advmame`, `fbneo`, `fba`, `atomiswave`, `gaelco`, `hikaru`, `model2`, `model3`, `namco2x6`, `naomi`, `naomi2`, `naomigd`, `neogeoaes`, `neogeomvs` and `stv`.
+
+The service runs on limited resources, so requests go out one at a time and at most once a second, images included. The first scan of a large romset collection takes a while.
+
+It also has a bandwidth limit. When that's reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
+
 ### Demozoo, Pouët and CSDb
 
 These demoscene databases cover productions (demos, intros, cracktros, musicdisks) rather than commercial games. All three are off by default. Demozoo needs an API key, which you create at [demozoo.org/account/api_keys](https://demozoo.org/account/api_keys/), and Pouët and CSDb need none:
@@ -320,6 +344,7 @@ Scans parse custom metadata tags in the filename that match specific patterns an
 (launchbox-xxxx) for [Launchbox](https://gamesdb.launchbox-app.com/)
 (hltb-xxxx) for [HowLongToBeat](https://howlongtobeat.com/)
 (steam-xxxx) for [Steam](https://store.steampowered.com/)
+(gog-xxxx) for [GOG](https://www.gog.com/)
 (demozoo-xxxx) for [Demozoo](https://demozoo.org/)
 (pouet-xxxx) for [Pouët](https://www.pouet.net/)
 (csdb-xxxx) for [CSDb](https://csdb.dk/)
@@ -388,6 +413,6 @@ When multiple providers return different values for the same field, the winner i
 
 A provider that isn't enabled is skipped wherever it sits in the list, so leaving all of them in place costs nothing.
 
-A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one, and a name you typed yourself stays.
+A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one, and a name you typed yourself stays (see [Locked Fields](../using/locked-fields.md)).
 
 Reorder these lists to taste. For example, put `ss` first if you prefer ScreenScraper boxart, or move `hltb` up if you care about completion times more than descriptions (see the full [Configuration File reference](../reference/configuration-file.md) for everything `scan.priority` can do).

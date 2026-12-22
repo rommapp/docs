@@ -56,14 +56,14 @@ Client to server, both requiring the `tasks.run` scope:
 }
 ```
 
-| Field                      | Default                | Meaning                                                                                                                                                                                                       |
-| -------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `type`                     | `quick`                | One of `new_platforms`, `quick`, `update`, `unmatched`, `complete`, `hashes`                                                                                                                                  |
-| `platforms`                | `[]` (all)             | Platform ids to scan                                                                                                                                                                                          |
-| `platform_fs_slugs`        | `[]`                   | Platform folder names to scan                                                                                                                                                                                 |
-| `roms_ids`                 | `[]`                   | Scan only these ROMs. Such a scan may queue while a library scan runs, and goes ahead of any that's waiting                                                                                                   |
-| `apis`                     | every enabled provider | Metadata providers to use, by source key: `igdb`, `moby`, `ss`, `ra`, `launchbox`, `hasheous`, `tgdb`, `sgdb`, `flashpoint`, `hltb`, `demozoo`, `pouet`, `csdb`, `steam`, `gamelist`, `libretro`, `playmatch` |
-| `launchbox_remote_enabled` | `true`                 | Let LaunchBox use its remote API as well as the local metadata store                                                                                                                                          |
+| Field                      | Default                | Meaning                                                                                                                                                                                                                          |
+| -------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `type`                     | `quick`                | One of `new_platforms`, `quick`, `update`, `unmatched`, `complete`, `hashes`                                                                                                                                                     |
+| `platforms`                | `[]` (all)             | Platform ids to scan                                                                                                                                                                                                             |
+| `platform_fs_slugs`        | `[]`                   | Platform folder names to scan                                                                                                                                                                                                    |
+| `roms_ids`                 | `[]`                   | Scan only these ROMs. Such a scan may queue while a library scan runs, and goes ahead of any that's waiting                                                                                                                      |
+| `apis`                     | every enabled provider | Metadata providers to use, by source key: `igdb`, `moby`, `ss`, `ra`, `launchbox`, `hasheous`, `tgdb`, `sgdb`, `flashpoint`, `hltb`, `demozoo`, `pouet`, `csdb`, `steam`, `gog`, `arcadedb`, `gamelist`, `libretro`, `playmatch` |
+| `launchbox_remote_enabled` | `true`                 | Let LaunchBox use its remote API as well as the local metadata store                                                                                                                                                             |
 
 Server to client, broadcast to every signed-in socket:
 

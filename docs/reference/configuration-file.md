@@ -235,7 +235,7 @@ When the list changes, every game's sort key is recomputed on the next start (th
 
 Order metadata providers are queried during a scan. First match wins for descriptive fields (title, description, release date, etc.).
 
-**Default:** `["igdb", "moby", "ss", "ra", "launchbox", "gamelist", "hasheous", "tgdb", "flashpoint", "steam", "hltb", "demozoo", "pouet", "csdb"]`
+**Default:** `["igdb", "moby", "ss", "ra", "launchbox", "gamelist", "hasheous", "tgdb", "flashpoint", "steam", "gog", "hltb", "demozoo", "pouet", "csdb", "arcadedb"]`
 
 ```yaml
 scan:
@@ -260,10 +260,12 @@ Values are the provider slugs. Full list:
 | `playmatch`  | Playmatch                       |
 | `flashpoint` | Flashpoint                      |
 | `steam`      | Steam, on the PC platforms only |
+| `gog`        | GOG, on the PC platforms only   |
 | `hltb`       | HowLongToBeat                   |
 | `demozoo`    | Demozoo, demoscene productions  |
 | `pouet`      | Pouët, demoscene productions    |
 | `csdb`       | CSDb, C64 demoscene productions |
+| `arcadedb`   | Arcade Database, MAME romsets   |
 | `tgdb`       | TheGamesDB                      |
 | `sgdb`       | SteamGridDB, artwork only       |
 | `libretro`   | Libretro metadata, artwork only |
@@ -272,7 +274,7 @@ See [Metadata Providers](../getting-started/metadata-providers.md) for context o
 
 ### `scan.priority.artwork`
 
-Works like `scan.priority.metadata` but for cover art and screenshots, with its own default: `["sgdb", "igdb", "moby", "ss", "libretro", "ra", "launchbox", "gamelist", "hasheous", "tgdb", "flashpoint", "steam", "hltb", "demozoo", "pouet", "csdb"]`.
+Works like `scan.priority.metadata` but for cover art and screenshots, with its own default: `["sgdb", "igdb", "moby", "ss", "libretro", "ra", "launchbox", "gamelist", "hasheous", "tgdb", "flashpoint", "steam", "gog", "hltb", "demozoo", "pouet", "csdb", "arcadedb"]`.
 
 ```yaml
 scan:
