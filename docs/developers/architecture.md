@@ -5,7 +5,7 @@ description: High-level walkthrough of the codebase
 
 # Architecture
 
-This page covers what you need to know to find your way around `rommapp/romm` before you start changing things. The exhaustive deep-dives live alongside the code at [`docs/BACKEND_ARCHITECTURE.md`](https://github.com/rommapp/romm/blob/main/docs/BACKEND_ARCHITECTURE.md) and [`docs/FRONTEND_ARCHITECTURE.md`](https://github.com/rommapp/romm/blob/main/docs/FRONTEND_ARCHITECTURE.md).
+This page covers what you need to know to find your way around `rommapp/romm` before you start changing things. The detailed guides live alongside the code: [`backend-development`](https://github.com/rommapp/romm/tree/master/.claude/skills/backend-development) for the backend, and [`frontend/AGENTS.md`](https://github.com/rommapp/romm/blob/master/frontend/AGENTS.md) for the frontend.
 
 ## Repo layout
 
