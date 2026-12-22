@@ -101,7 +101,7 @@ search:
     - [Client API Tokens](developers/client-api-tokens.md)
     - [WebSockets](developers/websockets.md)
     - [Device Sync Protocol](developers/device-sync-protocol.md)
-    - [SSH Sync](developers/ssh-sync.md)
+    - [Push-Pull Sync](developers/ssh-sync.md)
     - [Consuming OpenAPI](developers/openapi.md)
     - [Development Setup](developers/development-setup.md)
     - [Architecture](developers/architecture.md)

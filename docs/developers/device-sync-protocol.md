@@ -5,7 +5,7 @@ description: Wire-level reference for save/state/play-session sync
 
 # Device Sync Protocol
 
-This page documents the protocol RomM uses for bidirectional sync with companion apps. The end-user view is in [Saves & States](../using/saves-and-states.md), and the operator-side SSH transport is in [SSH Sync](ssh-sync.md).
+This page documents the protocol RomM uses for bidirectional sync with companion apps. The end-user view is in [Saves & States](../using/saves-and-states.md), and sync that the server starts, over SSH or a console's FTP server, is in [Push-Pull Sync](ssh-sync.md).
 
 ## Primitives
 
@@ -428,5 +428,5 @@ The open socket also marks the device as online until the server drops it, which
 - [Client API Tokens](client-api-tokens.md): auth and pairing
 - [API Authentication](api-authentication.md): general auth primer
 - [API Reference](api-reference.md): full endpoint catalogue
-- [SSH Sync](ssh-sync.md): alternative transport
+- [Push-Pull Sync](ssh-sync.md): server-initiated sync over SSH or FTP
 - [Argosy](../ecosystem/first-party-apps.md#argosy-launcher), [Grout](../ecosystem/first-party-apps.md#grout): reference client implementations

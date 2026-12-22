@@ -12,4 +12,4 @@
 repo = "rommapp/romm"
 # Set to a tag (e.g. "v5.0.0") or a full SHA. Generators fetch raw files
 # from raw.githubusercontent.com/${repo}/${ref}/...
-ref = "573f9e66d2ed9fe8b473ef65dff408405ce6579a"
+ref = "295ca0d40043095bba6042246b702177b095f0cf"

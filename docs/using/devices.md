@@ -47,6 +47,12 @@ Install requests live in Valkey rather than the database, so they're lost if Val
 
 Apps that accept installs follow the request lifecycle and `/devices` socket events described in the [Device Sync Protocol](../developers/device-sync-protocol.md#installs-on-devices).
 
+## Consoles
+
+A PlayStation 3 running webMAN MOD or a PlayStation 4 running GoldHEN can sync its saves too. You add it at `/devices` with its IP address, FTP port and the user profile to sync. The server connects to the console over FTP, so the server owner has to allow the console's address first (see [Push-Pull Sync](../developers/ssh-sync.md#consoles)). You can sync a console on demand, and it also syncs on a schedule if the server owner has turned that on.
+
+Console saves only load on the console and profile that made them, so a console is only sent its own saves. Once a console has synced saves, it can't be switched to another profile, so add it again as a second device to sync another one.
+
 ## See also
 
 - [Saves & States](saves-and-states.md): how they sync
