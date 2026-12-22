@@ -23,9 +23,9 @@ Library stats also has an extended version, which adds saves, states, screenshot
 
 Some widgets only appear when they have something to show:
 
-- **Anniversaries** needs a game with a full release date that matches today, going by your browser's clock. Games released on 29 February show up on 28 February in other years. Nothing is shown on 1 January, because providers often use that date when they only know the year.
-- **Recent achievements** needs a linked [RetroAchievements](retroachievements.md) account with synced progress. Unlocks only count for games that are in your library.
-- **Playing now** needs someone to be playing. When several games are being played, it shows the one with the most players. Games that are hidden from you never appear.
+- **Anniversaries** needs a game with a full release date that matches today, going by your browser's clock. In years without a 29 February, games released on that date show up on 28 February. Nothing is shown on 1 January, because providers often use that date when they only know the year.
+- **Recent achievements** needs a linked [RetroAchievements](retroachievements.md) account with synced progress. Only unlocks from games in your library are shown.
+- **Playing now** needs someone to be playing. When several games are being played, the widget shows the one with the most players. Games that are hidden from you never appear.
 
 ## Related
 

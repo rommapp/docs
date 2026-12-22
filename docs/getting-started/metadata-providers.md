@@ -171,7 +171,7 @@ scan:
 
 [GOG](https://www.gog.com/) is a metadata source for the `win`, `linux` and `mac` platforms. Enable it with `GOG_API_ENABLED=true`. It needs no API key or account. You get the title, description, cover, screenshots, genres, series, developers, publishers, release date, game modes, age ratings, critic score and DLC list. The game's logo is downloaded too when `logo` is listed in [`scan.media`](../reference/configuration-file.md#scanmedia).
 
-A scan only matches games it can tell came from GOG, trying these in order:
+A scan only matches games that it can recognise as coming from GOG. It looks for these, in order:
 
 1. A `(gog-xxxx)` [filename tag](#metadata-tags-in-filenames)
 2. The `goggame-<id>.info` file that GOG puts in the folder of an installed game
@@ -187,9 +187,9 @@ Any other game on these platforms can still be matched to GOG by hand, by title 
 
 Games are matched by file name alone, which has to be the romset's MAME short name, such as `pacman.zip` or `sf2.zip`. A file named `Pac-Man (USA).zip` won't match. These platforms are covered: `arcade`, `mame`, `mame-advmame`, `fbneo`, `fba`, `atomiswave`, `gaelco`, `hikaru`, `model2`, `model3`, `namco2x6`, `naomi`, `naomi2`, `naomigd`, `neogeoaes`, `neogeomvs` and `stv`.
 
-The service runs on limited resources, so requests go out one at a time and at most once a second, images included. The first scan of a large romset collection takes a while.
+The service runs on limited resources, so requests, including those for images, go out one at a time and at most once a second. Expect the first scan of a large romset collection to take a while.
 
-It also has a bandwidth limit. When that's reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
+The service also has a bandwidth limit. When that limit is reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
 
 ### Demozoo, Pouët and CSDb
 

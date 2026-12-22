@@ -5,7 +5,7 @@ description: Keep your own edits when a game is scanned or rematched
 
 # Locked Fields
 
-A locked field keeps its value when the game is scanned, matched to a different provider entry or unmatched. This is what protects a title you corrected or a cover you picked from being replaced by a provider's.
+A locked field keeps its value when the game is scanned, matched to a different provider entry or unmatched. Lock a title you corrected or a cover you picked, and a provider's version won't replace it.
 
 Five fields can be locked:
 
@@ -29,14 +29,14 @@ Matching a game to a provider entry doesn't lock anything, because those values 
 
 Unlock a field to let providers fill it again. The current value stays until the next scan or match that updates it.
 
-Some actions unlock a field for you, since they give up the value you chose:
+Some actions discard the value you chose, so they also unlock the field:
 
 - Removing the cover unlocks the cover.
 - Deleting the manual, or downloading the provider's copy again, unlocks the manual.
 
 ## Locking many games at once
 
-Fields can be locked or unlocked on one game, on a selection of games, or on a whole platform. A platform-wide lock covers the games that are there at the time. Games added later start unlocked.
+Fields can be locked or unlocked on one game, on a selection of games, or on a whole platform. A platform-wide lock covers the games on the platform at that time, and games added later start unlocked.
 
 ## API
 
@@ -49,7 +49,7 @@ Fields can be locked or unlocked on one game, on a selection of games, or on a w
 
 <!-- prettier-ignore -->
 !!! warning
-    Always send `rom_ids` or a `platform_id` to `/roms/locks`. Without either, the change applies to every game in the library.
+    Always send `rom_ids` or a `platform_id` to `/roms/locks`. If you leave out both, the change applies to every game in the library.
 
 For a single game, `PUT /roms/{id}` takes `lock_fields` and `unlock_fields`, each a JSON array of field names. To change a value without locking it, name the field in `unlock_fields`. A game's current locks are returned as `locked_fields`.
 

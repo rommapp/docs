@@ -31,6 +31,6 @@ Button actions are off on this page, so you can press everything without leaving
 
 ## If something is wrong
 
-- **The controller isn't listed.** Browsers hide a controller until you press one of its buttons with the page in focus. Some, such as Firefox, also only allow controllers on pages served over HTTPS. If neither helps, check that your operating system detects it.
+- **The controller isn't listed.** Browsers hide a controller until you press one of its buttons with the page in focus. Some browsers, such as Firefox, also only allow controllers on pages served over HTTPS. If neither helps, check that your operating system detects it.
 - **The wrong buttons light up.** The browser doesn't recognise the controller's layout. Each controller's entry says which mapping the browser reports, and anything other than `standard` can put buttons in the wrong place.
-- **It works here but not in a game.** The connection is fine, so look at the player's own controls (see [In-Browser Play troubleshooting](../troubleshooting/in-browser-play.md#controls-do-nothing)).
+- **It works on the test page but not in a game.** The connection is fine, so look at the player's own controls (see [In-Browser Play troubleshooting](../troubleshooting/in-browser-play.md#controls-do-nothing)).

@@ -5,7 +5,7 @@ description: Write private or public notes on a game
 
 # Notes
 
-You can keep notes on any game: a password, a boss strategy, the settings that made it run. Notes are written in Markdown, and a game can have as many as you want.
+You can keep notes on any game, such as a password or the settings that made it run. Notes are written in Markdown, and a game can have as many as you want.
 
 ## Private and public
 
@@ -21,7 +21,7 @@ Add `?note=<id>` to a game's URL to link straight to one of its notes. Other peo
 
 ## When notes are deleted
 
-Notes belong to both the game and their author, so deleting either one deletes them. Public notes are no exception.
+Notes belong to both the game and their author, so deleting either one deletes them, public notes included.
 
 ## API
 
