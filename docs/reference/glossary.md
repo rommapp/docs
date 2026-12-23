@@ -49,7 +49,7 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 
 **Firmware**: BIOS or system firmware required for certain emulators (PS1, GBA, Saturn, etc.). Lives wherever the [`filesystem.structure.firmware`](configuration-file.md#filesystemstructure) template points, `bios/{platform}` by default. Uploaded via the UI and managed by admins and users with the `firmware.write` scope (see [Firmware Management](../administration/firmware-management.md)).
 
-**Full image**: the default container variant, bundling all five browser runtimes (EmulatorJS, EasyRPG, Ruffle, `js-dos`, FAKE-08). `rommapp/romm:X.Y.Z` (see [Image Variants](../install/image-variants.md)).
+**Full image**: the default container variant, bundling all six browser runtimes (EmulatorJS, EasyRPG, Ruffle, `js-dos`, FAKE-08, Parchment). `rommapp/romm:X.Y.Z` (see [Image Variants](../install/image-variants.md)).
 
 **Game Data tab**: the ROM detail page tab for saves, states, and screenshots. User-specific.
 
@@ -78,6 +78,8 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 **OIDC**: OpenID Connect. Supported SSO protocol for external auth (see [OIDC Setup](../administration/oidc/index.md)).
 
 **OpenTelemetry (OTEL)**: opt-in traces/metrics/logs export. `OTEL_ENABLED=true` (see [Observability](../administration/observability.md)).
+
+**Parchment**: the bundled in-browser player for interactive fiction, full image only (see [In-Browser Play → Parchment](../using/in-browser-play/parchment.md)).
 
 **Permission group**: a named template of capabilities (a grant matrix over entity types × `read`/`write`/`delete`) assigned to a User. One group is the server-wide default for new users. Admins bypass groups entirely (see [Users & Roles](../administration/users-and-roles.md#permission-groups)).
 

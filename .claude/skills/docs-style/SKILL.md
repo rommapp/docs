@@ -67,7 +67,7 @@ Don't repeat a rule, a default or a caveat that a reference page or another feat
 ## 9. Terms and facts
 
 - The embedded store is **Valkey**, not Redis.
-- The slim image fetches EmulatorJS and `js-dos` from a CDN at runtime, so it doesn't disable them. Ruffle, PICO-8 and EasyRPG ship only in the full image.
+- The slim image fetches EmulatorJS and `js-dos` from a CDN at runtime, so it doesn't disable them. Ruffle, PICO-8, EasyRPG and Parchment ship only in the full image.
 - Check behavior against the `rommapp/romm` source at the ref in `scripts/sources.toml`, not against changelogs or older pages, because both drift.
 
 ## 10. Links from the app

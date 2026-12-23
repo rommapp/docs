@@ -38,6 +38,7 @@ This stack depends on a large amount of open-source work. In rough order of "how
 - [`js-dos`](https://js-dos.com/)
 - [DOSBox-X](https://dosbox-x.com/)
 - [Ruffle](https://ruffle.rs/)
+- [Parchment](https://github.com/curiousdannii/parchment)
 - [dosbox-pure](https://github.com/schellingb/dosbox-pure)
 
 ### Metadata sources
@@ -54,6 +55,7 @@ This stack depends on a large amount of open-source work. In rough order of "how
 - [Flashpoint Archive](https://flashpointproject.github.io/flashpoint-database/)
 - [HowLongToBeat](https://howlongtobeat.com/)
 - [Libretro](https://www.libretro.com/)
+- [IFDB](https://ifdb.org/)
 
 ### Backend stack
 
