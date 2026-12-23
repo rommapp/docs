@@ -7,12 +7,12 @@ description: Play interactive fiction in the browser
 
 [Parchment](https://github.com/curiousdannii/parchment) is an open-source player for interactive fiction (text adventures), and its web build ships with the full container image. It plays games on these platforms:
 
-| Platform    | Story files                                      |
-| ----------- | ------------------------------------------------ |
-| `z-machine` | `.z1` to `.z8`, `.zlb`, `.zblorb`                |
-| `glulx`     | `.ulx`, `.glb`, `.gblorb`                        |
-| `hugo`      | `.hex`                                           |
-| `tads`      | `.gam`, `.t3`                                    |
+| Platform    | Story files                       |
+| ----------- | --------------------------------- |
+| `z-machine` | `.z1` to `.z8`, `.zlb`, `.zblorb` |
+| `glulx`     | `.ulx`, `.glb`, `.gblorb`         |
+| `hugo`      | `.hex`                            |
+| `tads`      | `.gam`, `.t3`                     |
 
 Generic Blorb files (`.blb` and `.blorb`) work too when they contain a Z-machine or Glulx story. Many only hold the pictures and sounds of the story file beside them.
 
