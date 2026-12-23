@@ -288,7 +288,7 @@ scan:
 
 ### `scan.priority.cover`, `scan.priority.screenshot`, `scan.priority.manual`
 
-Optional per-field overrides that let you prioritise sources differently for each artwork type. Any field you omit falls back to the shared [`scan.priority.artwork`](#scanpriorityartwork) order, so only set the ones you want to diverge.
+Optional per-field overrides that let you prioritise sources differently for each artwork type. Any field you omit falls back to the shared [`scan.priority.artwork`](#scanpriorityartwork) order, so only set the ones you want to diverge. `scan.priority.hero` does the same for hero banners, which only SteamGridDB and IGDB provide.
 
 ```yaml
 scan:
@@ -301,6 +301,9 @@ scan:
             - "igdb"
         manual: # Game manuals only
             - "launchbox"
+        hero: # Wide hero banners only
+            - "igdb"
+            - "sgdb"
 ```
 
 ### `scan.priority.region`
@@ -372,6 +375,7 @@ Which media types to fetch during a scan, primarily for ScreenScraper and the ga
 | `marquee`          | Transparent logo.                            |
 | `logo`             | Clear/wheel logo art.                        |
 | `fanart`           | Community-uploaded fan art.                  |
+| `hero`             | Wide hero banner (SteamGridDB and IGDB).     |
 | `bezel`            | EmulatorJS-compatible bezel.                 |
 | `manual`           | PDF manual. Enabled by default.              |
 | `video`            | Gameplay video (big files, watch your disk). |
