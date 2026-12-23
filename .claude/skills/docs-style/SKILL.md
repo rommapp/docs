@@ -1,6 +1,6 @@
 ---
 name: docs-style
-description: RomM's house style for docs pages, on top of writing:plain-prose and writing:humanizer. Use whenever you write, edit or review prose under docs/ in this repo, including new pages, release-notes passes and PR review. Covers "RomM" as a filler subject, the fragments the docs allow, cross-reference form, semicolons, where history belongs, UI walkthroughs, facts that belong on another page, front matter and warnings, and RomM's terms.
+description: RomM's house style for docs pages, on top of writing:plain-prose and writing:humanizer. Use whenever you write, edit or review prose under docs/ in this repo, including new pages, release-notes passes and PR review. Covers "RomM" as a filler subject, the fragments the docs allow, cross-reference form, semicolons, where history belongs, UI walkthroughs, facts that belong on another page, front matter and warnings, RomM's terms, and links from the app.
 ---
 
 # RomM docs style
@@ -69,6 +69,14 @@ Don't repeat a rule, a default or a caveat that a reference page or another feat
 - The embedded store is **Valkey**, not Redis.
 - The slim image fetches EmulatorJS and `js-dos` from a CDN at runtime, so it doesn't disable them. Ruffle, PICO-8 and EasyRPG ship only in the full image.
 - Check behavior against the `rommapp/romm` source at the ref in `scripts/sources.toml`, not against changelogs or older pages, because both drift.
+
+## 10. Links from the app
+
+RomM's UI has (?) icons that open pages and sections of these docs. The targets are listed in [`frontend/src/utils/docsLinks.ts`](https://github.com/rommapp/romm/blob/master/frontend/src/utils/docsLinks.ts) in `rommapp/romm`.
+
+- **A new page or section about a specific screen, setting or dialog should get an icon.** Once the docs PR is merged, open a RomM PR that adds the link (see "Docs links" in RomM's `frontend-components` skill). Install guides, general reference and troubleshooting don't need one.
+- **Renaming, moving or deleting a linked page or heading breaks its icon.** Search `docsLinks.ts` for the old path or anchor first, and update it in a RomM PR if it's there. RomM's `Docs Links` workflow checks the links weekly.
+- **The icons open `latest`**, so a new section has to be deployed by the time the RomM release that links to it is out.
 
 ## Before you finish
 
