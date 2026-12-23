@@ -189,6 +189,26 @@ Games are matched by file name alone, which has to be the romset's MAME short na
 
 Requests are throttled to protect the service, so the first scan of a large romset collection takes a while. If the service's bandwidth limit is reached, requests stop for an hour and the scan carries on without Arcade Database. Run an **Unmatched** scan later to pick up the games it missed.
 
+### IFDB
+
+The [Interactive Fiction Database](https://ifdb.org/) covers text adventures on the `z-machine`, `glulx`, `hugo` and `tads` platforms. Enable it with `IFDB_API_ENABLED=true`. It needs no API key or account. You get the title, description, cover, genres, authors, series, release date and average rating.
+
+A scan looks for these, in order:
+
+1. An `(ifdb-xxxx)` [filename tag](#metadata-tags-in-filenames), where `xxxx` is the ID at the end of the game's IFDB address
+2. The IFID (an identifier for each release of a game), which is read from Z-machine and Glulx story files, including those inside an archive
+3. The title, when exactly one game on IFDB has it
+
+Hugo and TADS games are matched by tag or title only. Many games share a title, such as "Adventure", so those are left unmatched. You can still match any game on these platforms by hand, by title or by IFDB ID.
+
+Requests are limited to one per second to protect the service, so the first scan of a large collection takes a while.
+
+<!-- prettier-ignore -->
+!!! note
+    When Demozoo, Pouët or CSDb matches a game, only those providers are used for it. If one of them wrongly matches a text adventure to a production with the same title, leave that provider out when you scan these platforms.
+
+These games can be played in the browser with [Parchment](../using/in-browser-play/parchment.md).
+
 ### Demozoo, Pouët and CSDb
 
 These demoscene databases cover productions (demos, intros, cracktros, musicdisks) rather than commercial games. All three are off by default. Demozoo needs an API key, which you create at [demozoo.org/account/api_keys](https://demozoo.org/account/api_keys/), and Pouët and CSDb need none:
@@ -346,6 +366,7 @@ Scans parse custom metadata tags in the filename that match specific patterns an
 (demozoo-xxxx) for [Demozoo](https://demozoo.org/)
 (pouet-xxxx) for [Pouët](https://www.pouet.net/)
 (csdb-xxxx) for [CSDb](https://csdb.dk/)
+(ifdb-xxxx) for [IFDB](https://ifdb.org/)
 
 Filenames will not be renamed to add tags, as they are a non-standard formatting system and could create conflicts with other software.
 

@@ -1,13 +1,13 @@
 ---
 title: In-Browser Play Troubleshooting
-description: Diagnose EmulatorJS, Ruffle and EasyRPG issues
+description: Diagnose EmulatorJS, Ruffle, EasyRPG and Parchment issues
 ---
 
 # In-Browser Play Troubleshooting
 
 ## EmulatorJS won't load at all
 
-- **On the slim image without internet?** The slim image fetches EmulatorJS cores from a CDN at runtime rather than bundling them, so without outbound network the browser can't load games. Either switch to the full image (cores bundled) or open outbound access (see [Image Variants](../install/image-variants.md)). Ruffle, PICO-8 and EasyRPG are full-image only.
+- **On the slim image without internet?** The slim image fetches EmulatorJS cores from a CDN at runtime rather than bundling them, so without outbound network the browser can't load games. Either switch to the full image (cores bundled) or open outbound access (see [Image Variants](../install/image-variants.md)). Ruffle, PICO-8, EasyRPG and Parchment are full-image only.
 - Check the **browser console** and look for 404s on `/assets/emulatorjs/...`, which indicate the EmulatorJS bundle didn't install correctly in the container. Check `docker logs romm` for entrypoint install-step failures.
 - **Browser compatibility**: EmulatorJS uses SharedArrayBuffer, which needs a modern Chrome/Firefox/Safari and an HTTPS-served instance (cross-origin isolation requires HTTPS). If you're still on plain HTTP, set up TLS first (see [Reverse Proxy](../install/reverse-proxy.md)).
 
@@ -62,3 +62,8 @@ For Netplay-specific issues: [Netplay Troubleshooting](netplay.md).
 
 - **No browser play offered?** The game has to be an extracted folder on the `rpg-maker` platform with `RPG_RT.ldb` at its top, since the web player can't read archives. `DISABLE_EASYRPG=true` also removes browser play, and so does the slim image, which doesn't bundle the player (see [EasyRPG](../using/in-browser-play/easyrpg.md)).
 - **Missing graphics or silent sounds**, mostly in battles, come from assets the bundled free RTP doesn't have yet. Copying the missing files from the original RTP into the game's own folder and rescanning it fills the gap, because a game's files win over the RTP's.
+
+## Text adventure won't start in Parchment
+
+- **No browser play offered?** The game has to be a supported story file, a folder with one at its top, or a `.zip`. `DISABLE_PARCHMENT=true` also removes browser play (see [Parchment](../using/in-browser-play/parchment.md)).
+- **No story file found?** The `.zip` or Blorb file you launched doesn't contain a Z-machine, Glulx, Hugo or TADS story. A Blorb often holds only pictures and sounds, so add the story file that goes with it.
