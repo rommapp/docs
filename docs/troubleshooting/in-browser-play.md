@@ -65,5 +65,5 @@ For Netplay-specific issues: [Netplay Troubleshooting](netplay.md).
 
 ## Text adventure won't start in Parchment
 
-- **No browser play offered?** The game needs a supported story file at the top of its folder, or to be a `.zip`. `DISABLE_PARCHMENT=true` also removes browser play (see [Parchment](../using/in-browser-play/parchment.md)).
+- **No browser play offered?** The game has to be a supported story file, a folder with one at its top, or a `.zip`. `DISABLE_PARCHMENT=true` also removes browser play (see [Parchment](../using/in-browser-play/parchment.md)).
 - **No story file found?** The `.zip` or Blorb file you launched doesn't contain a Z-machine, Glulx, Hugo or TADS story. A Blorb often holds only pictures and sounds, so add the story file that goes with it.

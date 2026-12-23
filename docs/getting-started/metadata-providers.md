@@ -196,16 +196,16 @@ The [Interactive Fiction Database](https://ifdb.org/) covers text adventures on 
 A scan looks for these, in order:
 
 1. An `(ifdb-xxxx)` [filename tag](#metadata-tags-in-filenames), where `xxxx` is the ID at the end of the game's IFDB address
-2. The IFID, an identifier for each release of a game, read from Z-machine and Glulx story files, including those inside an archive
+2. The IFID (an identifier for each release of a game), which is read from Z-machine and Glulx story files, including those inside an archive
 3. The title, when exactly one game on IFDB has it
 
-Hugo and TADS games are matched by tag or title only. Many games share a title such as "Adventure", and those are left unmatched rather than guessed at. You can still match any game on these platforms by hand, by title or by IFDB ID.
+Hugo and TADS games are matched by tag or title only. Many games share a title, such as "Adventure", so those are left unmatched. You can still match any game on these platforms by hand, by title or by IFDB ID.
 
-Requests are limited to one per second to go easy on the service, so the first scan of a large collection takes a while.
+Requests are limited to one per second to protect the service, so the first scan of a large collection takes a while.
 
 <!-- prettier-ignore -->
 !!! note
-    When Demozoo, Pouët or CSDb matches a game, only those providers are used for it. If one of them claims a text adventure with the same title, leave it out of the scan for these platforms.
+    When Demozoo, Pouët or CSDb matches a game, only those providers are used for it. If one of them wrongly matches a text adventure to a production with the same title, leave that provider out when you scan these platforms.
 
 These games can be played in the browser with [Parchment](../using/in-browser-play/parchment.md).
 
