@@ -46,6 +46,6 @@ To remove a save, delete it from the game's saves in RomM, and each browser drop
 
 ## Disabling it
 
-Set `DISABLE_PARCHMENT=true` to turn Parchment off for everyone, which keeps the games in your library and downloadable but without browser play.
+Set `DISABLE_PARCHMENT=true` to turn Parchment off for everyone. The games stay in your library and can still be downloaded, but they can't be played in the browser.
 
 For titles, descriptions and covers, enable the [IFDB](../../getting-started/metadata-providers.md#ifdb) metadata provider. If a game won't start, see [In-Browser Play Troubleshooting](../../troubleshooting/in-browser-play.md).
