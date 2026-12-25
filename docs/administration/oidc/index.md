@@ -101,7 +101,7 @@ environment:
     - OIDC_ROLE_ADMIN=romm-admin,platform-admins # group values → Admin
 ```
 
-On every login, the claim named by `OIDC_CLAIM_ROLES` is read (often `groups`, so check your provider's ID token or UserInfo response). It must be a top-level claim: a nested path such as `realm_access.roles` isn't followed. If a value matches `OIDC_ROLE_ADMIN`, the user becomes an Admin.
+On every login, the claim named by `OIDC_CLAIM_ROLES` is read. It is often `groups`, but check your provider's ID token or UserInfo response. It must be a top-level claim, because a nested path such as `realm_access.roles` isn't followed. If a value matches `OIDC_ROLE_ADMIN`, the user becomes an Admin.
 
 Roles are re-evaluated on every login, so demoting someone on the IdP side takes effect the next time they sign in.
 

@@ -36,7 +36,7 @@ The handshake is refused with `unauthorized` unless the token is live, bound to 
 
 ### Scans
 
-Client to server, both requiring the `tasks.run` or `platforms.write` scope:
+Client to server, both requiring either the `tasks.run` or the `platforms.write` scope:
 
 | Event       | Payload                                                            |
 | ----------- | ------------------------------------------------------------------ |
