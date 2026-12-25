@@ -79,7 +79,7 @@
 | `OIDC_SERVER_APPLICATION_URL` |                      |          | Absolute URL of the OIDC server application                                                                 |
 | `OIDC_SERVER_METADATA_URL`    |                      |          | URL to the OIDC provider metadata endpoint                                                                  |
 | `OIDC_CLAIM_ROLES`            |                      |          | OIDC claim containing user roles                                                                            |
-| `OIDC_ROLE_VIEWER`            |                      |          | Comma-separated role values mapping to viewer permissions (\* matches any role)                             |
+| `OIDC_ROLE_VIEWER`            |                      |          | Comma-separated role values mapping to viewer permissions (\* lets in every user)                           |
 | `OIDC_ROLE_EDITOR`            |                      |          | Comma-separated role values mapping to editor permissions                                                   |
 | `OIDC_ROLE_ADMIN`             |                      |          | Comma-separated role values mapping to admin permissions                                                    |
 | `OIDC_TLS_CACERTFILE`         |                      |          | CA bundle file (PEM, DER or .p7b) or directory, trusted alongside the system CAs                            |
