@@ -36,7 +36,7 @@ The handshake is refused with `unauthorized` unless the token is live, bound to 
 
 ### Scans
 
-Client to server, both requiring the `tasks.run` scope:
+Client to server, both requiring the `tasks.run` or `platforms.write` scope:
 
 | Event       | Payload                                                            |
 | ----------- | ------------------------------------------------------------------ |
@@ -75,7 +75,7 @@ Server to client, broadcast to every signed-in socket:
 | `scan:done`              | Final stats                                                                                                        |
 | `scan:done_ko`           | An error message string                                                                                            |
 
-`scan:done_ko` is also sent, only to the socket that asked, when a `scan` event couldn't start. That happens when the caller lacks `tasks.run`, when the payload fails validation (the message lists each invalid field), when no scan worker is running, or when a library scan is already queued or running.
+`scan:done_ko` is also sent, only to the socket that asked, when a `scan` event couldn't start. That happens when the caller has neither `tasks.run` nor `platforms.write`, when the payload fails validation (the message lists each invalid field), when no scan worker is running, or when a library scan is already queued or running.
 
 ### Notifications
 

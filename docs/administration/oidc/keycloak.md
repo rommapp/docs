@@ -78,8 +78,10 @@ By default, new OIDC users come in as regular Users. To let Keycloak promote som
 
 ```yaml
 environment:
-    - OIDC_CLAIM_ROLES=groups # or realm_access.roles, depending on your token
+    - OIDC_CLAIM_ROLES=groups # must be a top-level claim
     - OIDC_ROLE_ADMIN=romm-admin
 ```
 
-Configure Keycloak's client to include the role/group claim in the ID token (usually via a **Group Membership** or **Realm Role** client scope mapper). Values in the claim are compared against `OIDC_ROLE_ADMIN` on every login, so demoting in Keycloak takes effect on the user's next sign-in (see [OIDC Setup → Role mapping](index.md#role-mapping) for the generic version).
+Configure Keycloak's client to include the role/group claim in the ID token (usually via a **Group Membership** or **Realm Role** client scope mapper). Values in the claim are compared against `OIDC_ROLE_ADMIN` on every login, so demoting in Keycloak takes effect on the user's next sign-in (see [OIDC Setup → Role mapping](index.md#role-mapping) for the generic version). Keycloak's default `realm_access.roles` is nested and can't be read, so give a Realm Role mapper a top-level **Token Claim Name** such as `groups`.
+
+Keycloak leaves the claim out for a user in no group, and RomM refuses that login. Set `OIDC_ROLE_VIEWER=*` to let those users in.

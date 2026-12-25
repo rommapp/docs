@@ -80,7 +80,7 @@ The `OIDC_REDIRECT_URI` in the env doesn't **exactly** match what's registered a
 
 You configured `OIDC_CLAIM_ROLES` but it's not being honoured.
 
-1. **Is the claim actually sent?** Decode your IdP's ID token at [jwt.io](https://jwt.io), or check its UserInfo response, and verify the claim name (e.g. `groups`, `realm_access.roles`) is present and non-empty. RomM reads the ID token first and falls back to UserInfo for a claim it leaves out.
+1. **Is the claim actually sent?** Decode your IdP's ID token at [jwt.io](https://jwt.io), or check its UserInfo response, and verify the claim name (e.g. `groups`) is present, non-empty and at the top level of the token. RomM reads the ID token first and falls back to UserInfo for a claim it leaves out.
 2. **Does the value match?** `OIDC_ROLE_ADMIN=romm-admin` will only match if the claim contains exactly the string `romm-admin`, and it's case-sensitive.
 3. **Is the claim mapper on the IdP side configured to include the claim?** On Keycloak, for example, you need a Client Scope with a Group Membership mapper added to the client.
 
@@ -94,7 +94,7 @@ A newly created (non-admin) user logs in and is rejected with:
 { "detail": "User has not been granted any roles for this application." }
 ```
 
-You set `OIDC_CLAIM_ROLES`, which makes RomM require every user to match at least one mapped role group. Admins work because they match `OIDC_ROLE_ADMIN`, but users in no mapped group are turned away.
+You set `OIDC_CLAIM_ROLES`, which makes RomM require every user to match at least one mapped role group. Admins work because they match `OIDC_ROLE_ADMIN`, but users in no mapped group are turned away. So is a user whose token doesn't carry the claim at all, which is what Keycloak sends for someone in no group. If every user is refused, admins included, check that the claim name matches what your provider sends.
 
 Fix: map your non-admin group to the **User** role with `OIDC_ROLE_VIEWER` (or `OIDC_ROLE_EDITOR`), pointing at a group all your regular users belong to:
 

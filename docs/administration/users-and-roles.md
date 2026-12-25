@@ -22,7 +22,7 @@ Each User belongs to a **permission group**: a named template of capabilities th
 
 | Entity        | `read`                        | `write`                          | `delete`         |
 | ------------- | ----------------------------- | -------------------------------- | ---------------- |
-| `platforms`   | Browse platforms              | Edit/create platforms            | Delete platforms |
+| `platforms`   | Browse platforms              | Edit/create platforms, run scans | Delete platforms |
 | `roms`        | Browse ROMs                   | Edit ROM metadata                | Delete ROMs      |
 | `collections` | Browse collections            | Create/edit                      | Delete           |
 | `firmware`    | List firmware                 | Upload firmware                  | Delete firmware  |
@@ -42,10 +42,10 @@ Rules of the model:
 
 Two groups are seeded, which are also used by an upgrade from a release before permission groups to keep existing accounts working:
 
-| Group      | Grants                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------- |
-| **Viewer** | Read the library, and manage only your own collections, assets and devices              |
-| **Editor** | Viewer access plus library-wide create, edit and delete of ROMs, platforms and firmware |
+| Group      | Grants                                                                                                     |
+| ---------- | ---------------------------------------------------------------------------------------------------------- |
+| **Viewer** | Read the library, and manage only your own collections, assets and devices                                 |
+| **Editor** | Viewer access plus library-wide create, edit and delete of ROMs, platforms and firmware, and running scans |
 
 You can rename them, edit their grants or delete them like any other group, and the UI warns you first. In the API, `PermissionGroupSchema.system_key` marks them as `viewer` or `editor` whatever they're called, and is `null` on groups you created.
 
