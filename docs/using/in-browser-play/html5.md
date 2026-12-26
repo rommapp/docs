@@ -5,11 +5,11 @@ description: Play HTML5 games in the browser
 
 # HTML5
 
-HTML5 games are web pages, so your browser runs them directly, with no emulator to download. They're played from the `browser` and `flash` platforms, and they work with both container images.
+HTML5 games are web pages, so your browser runs them directly, without an emulator. They're played from the `browser` and `flash` platforms.
 
 <!-- prettier-ignore -->
 !!! important "Games must be extracted"
-    The browser fetches each file of a game as it needs it, so a `.zip`, `.7z` or other archive can't be played. Extract each game into its own folder.
+    Extract each game into its own folder. A `.zip`, `.7z` or other archive can't be played in the browser.
 
 ## Supported layouts
 
@@ -28,7 +28,7 @@ roms/browser/
 
 A game can be a single `.html` or `.htm` file, or a folder with one at its top. A folder starts from `index.html`, then `index.htm`, and if it has neither, from the first page in alphabetical order. If the only pages are in a subfolder, the game doesn't offer browser play.
 
-A page with a `.swf` file beside it counts as a Flash game and opens in [Ruffle](ruffle.md) instead. The API exposes the result as `is_html5_game` on every ROM.
+A page with a `.swf` file beside it counts as a Flash game and opens in [Ruffle](ruffle.md) instead. Every ROM in the API has an `is_html5_game` field, which is `false` for these Flash games.
 
 ## Saves
 
@@ -36,21 +36,23 @@ Whatever a game keeps in `localStorage` syncs with the server as one save throug
 
 ## Compatibility
 
-Games run in a sandbox that keeps them away from your account and from other sites. Most games don't notice, but some can't run in it:
+Games run in a sandbox that keeps them away from your account and from other sites. Most games are unaffected, but some features don't work:
 
 - **Online content**: scripts, fonts and other files on another server, such as a CDN, are blocked. Download them into the game's folder and point the game at the local copies.
 - **Unity**: builds with compressed files (`.gz` or `.br`) only start if they were exported with Unity's **Decompression Fallback** option.
 - **Web workers**: a game that starts a worker from one of its own files fails.
 - **Pop-ups**: a game can't open new tabs or windows.
 
-Controller support depends on the game.
+Controller support depends on the game. If a game won't start, see [In-Browser Play Troubleshooting](../../troubleshooting/in-browser-play.md).
 
 ## Disabling it
 
 Set `DISABLE_HTML5=true` to turn HTML5 play off for everyone. The games stay in your library and can still be downloaded, but they can't be played in the browser.
 
+## Metadata
+
+For descriptions and covers, keep the games on the `browser` platform and enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider, which doesn't cover `flash`.
+
 ## API
 
 `POST /api/roms/{id}/html5` (`roms.read`) starts a game and returns the `url` of its first page. The user also needs `read` access to emulation. The URL contains a token that stands in for a sign-in, so treat it as a secret. It gives access to that game's files only and expires after a day, or sooner if the user's password changes or they lose access to the game.
-
-For descriptions and covers, keep the games on the `browser` platform and enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider, which doesn't cover `flash`. If a game won't start, see [In-Browser Play Troubleshooting](../../troubleshooting/in-browser-play.md).
