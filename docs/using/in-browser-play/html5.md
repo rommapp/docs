@@ -53,4 +53,4 @@ Set `DISABLE_HTML5=true` to turn HTML5 play off for everyone. The games stay in 
 
 `POST /api/roms/{id}/html5` (`roms.read`) starts a game and returns the `url` of its first page. The user also needs `read` access to emulation. The URL contains a token that stands in for a sign-in, so treat it as a secret. It gives access to that game's files only and expires after a day, or sooner if the user's password changes or they lose access to the game.
 
-For descriptions and covers, enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider. If a game won't start, see [In-Browser Play Troubleshooting](../../troubleshooting/in-browser-play.md).
+For descriptions and covers, keep the games on the `browser` platform and enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider, which doesn't cover `flash`. If a game won't start, see [In-Browser Play Troubleshooting](../../troubleshooting/in-browser-play.md).
