@@ -14,9 +14,9 @@ The **ROM Patcher** applies a patch file (translation, hack, rebalance, no-intro
 ## How it works
 
 1. Open a game and switch to the **Patcher** tab.
-2. **Choose ROM**: pick the base game file. If the ROM has a single game file, it's selected for you.
+2. **Choose ROM**: pick the base game file. If the ROM has a single game file, it's selected for you. For a [compressed ROM](#compressed-roms) holding several files, also pick the one to patch.
 3. **Choose patch**: pick the patch file. The patch has to be in your library, so either select an existing one (search the library, or pick from files already attached to the ROM) or **drag & drop / browse** to add a patch file first. A file with a [supported extension](#supported-patch-formats) gets the `patch` category in any folder, including `translations/` and `hacks/`.
-4. Optionally set an **Output filename**. If left blank, RomM derives one as `<rom> (patched-<patch>)` with the ROM's original extension.
+4. Optionally set an **Output filename**. If left blank, RomM derives one as `<rom> (patched-<patch>)` with the ROM's original extension, or `.zip` for a [compressed ROM](#compressed-roms).
 5. Pick what to do with the result (see [Output options](#output-options)) and hit **Apply**.
 
 The patch's source checksum is validated against the ROM. If it doesn't match, RomM still returns a file but warns you that the patched output may be incorrect.
@@ -48,6 +48,22 @@ Uploading requires write access, and users without it only see the download opti
 
 If your patch has an unusual extension, try renaming to one of the above. Many are just different framings of the same underlying algorithm.
 
+## Compressed ROMs
+
+A compressed ROM is unpacked on the server, so you don't have to extract it first. These formats are accepted:
+
+- `.zip`
+- `.7z`
+- `.rar`
+- `.tar`, `.tar.gz` (`.tgz`), `.tar.bz2` (`.tbz2`) and `.tar.xz` (`.txz`)
+- `.gz`, `.bz2` and `.xz`
+
+The result is always a ZIP, whatever the format of the original. It holds every file from the archive, with the one you picked patched. Uploading the result to the library stores that ZIP.
+
+The files you can pick from are the ones recorded by the library scan. A multi-file archive with no recorded files can't be patched, which happens when hashing is disabled, the platform isn't hashed or the archive can't be read. Extract it and add the base file to your library instead.
+
+Password-protected archives aren't supported, and neither are tar archives that contain links. Patch files have to be uncompressed.
+
 ## Permissions
 
 | Action                    | Scope required |
@@ -57,7 +73,7 @@ If your patch has an unusual extension, try renaming to one of the above. Many a
 
 ## Limits
 
-- **File size**: the ROM and the patch must each stay under `ROM_PATCHER_MAX_FILE_SIZE_BYTES`. patcherjs loads the whole file into memory server-side, so oversized inputs are rejected with a `400`.
+- **File size**: the ROM and the patch must each stay under `ROM_PATCHER_MAX_FILE_SIZE_BYTES`. For a [compressed ROM](#compressed-roms), the limit also applies to the total unpacked size of its files. patcherjs loads the whole file into memory server-side, so oversized inputs are rejected with a `400`.
 - **Output size**: a patch can grow the ROM to twice its size, or by 64 MiB if that's larger, and a patch whose header declares a bigger output is rejected with a `400`.
 - **Time and concurrency**: `ROM_PATCHER_TIMEOUT` caps how long one patch runs, and `ROM_PATCHER_MAX_CONCURRENCY` caps how many run at once per API worker (see [Environment Variables](../reference/environment-variables.md)).
 - **Multi-file ROMs**: for multi-disc games, patch each ISO separately.
@@ -68,5 +84,5 @@ If your patch has an unusual extension, try renaming to one of the above. Many a
 
 - **"Unsupported patch format"**: the patch extension isn't in the [supported list](#supported-patch-formats), or the file is corrupted. Try re-downloading, or rename to the correct extension.
 - **"Patch source checksum did not match the ROM"**: the patch was built against a different ROM revision than yours, common with no-intro vs TOSEC dumps. The output may be wrong even though a file was produced.
-- **`400` on apply**: usually the ROM or patch exceeds `ROM_PATCHER_MAX_FILE_SIZE_BYTES`, or the patch declares an output larger than the [output size limit](#limits). Raise `ROM_PATCHER_MAX_FILE_SIZE_BYTES` or patch outside RomM.
+- **`400` on apply**: usually the ROM or patch exceeds `ROM_PATCHER_MAX_FILE_SIZE_BYTES`, or the patch declares an output larger than the [output size limit](#limits). Raise `ROM_PATCHER_MAX_FILE_SIZE_BYTES` or patch outside RomM. A [compressed ROM](#compressed-roms) that is damaged or password-protected also returns a `400`.
 - **Uploaded patched ROM stays unmatched**: expected until the automatic scan finishes matching it. Re-run a scan if it doesn't pick up.
