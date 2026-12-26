@@ -29,6 +29,8 @@ Paste in a GameFAQs URL and the title, author and body are extracted, and saved 
 
 This only works on the old-style text guides, the ones that render inside a `<pre>` block. If a guide is published as a proper HTML page there's no plain text to extract and the import fails, so save it yourself and upload it.
 
+If GameFAQs blocks the request, the guide's latest [Wayback Machine](https://web.archive.org/) snapshot is imported instead, and you're told the date it was captured.
+
 ## API
 
 | Method   | Path                                      | Description                                     |
