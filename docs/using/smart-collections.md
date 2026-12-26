@@ -65,10 +65,15 @@ Each takes one or more values. All (except `platform_ids`) also accept a `<field
 | `search_term`                                | Case-insensitive substring match against the title |
 | `collection_id`, `virtual_collection_id`     | Membership in one specific collection              |
 | `hltb_main_story_min`, `hltb_main_story_max` | A [game length](#game-length) range                |
+| `release_year_min`, `release_year_max`       | A [release year](#release-year) range              |
 
 ## Game length
 
 Lengths come from [HowLongToBeat](../getting-started/metadata-providers.md#howlongtobeat), so you need `HLTB_API_ENABLED=true` and a scan that matched the game. It's main story time, and you can set a floor, a ceiling, or both. The gallery sorts and filters by it too, without needing a collection. Games HowLongToBeat never matched have no length at all and drop out of a length filter entirely.
+
+## Release year
+
+Pick a decade in the gallery's filter drawer, or type the first and last year yourself. Use the same year for both to see a single year, or leave one empty to keep that end open. Both years are included in the range. Games without a release date are left out while a release year is set.
 
 ## Examples
 
