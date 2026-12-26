@@ -16,7 +16,7 @@ The **ROM Patcher** applies a patch file (translation, hack, rebalance, no-intro
 1. Open a game and switch to the **Patcher** tab.
 2. **Choose ROM**: pick the base game file. If the ROM has a single game file, it's selected for you. For a [compressed ROM](#compressed-roms) holding several files, also pick the one to patch.
 3. **Choose patch**: pick the patch file. The patch has to be in your library, so either select an existing one (search the library, or pick from files already attached to the ROM) or **drag & drop / browse** to add a patch file first. A file with a [supported extension](#supported-patch-formats) gets the `patch` category in any folder, including `translations/` and `hacks/`.
-4. Optionally set an **Output filename**. If left blank, RomM derives one as `<rom> (patched-<patch>)` with the ROM's original extension, or `.zip` for a [compressed ROM](#compressed-roms).
+4. Optionally set an **Output filename**. If left blank, it defaults to `<rom> (patched-<patch>)` with the ROM's original extension, or `.zip` for a [compressed ROM](#compressed-roms).
 5. Pick what to do with the result (see [Output options](#output-options)) and hit **Apply**.
 
 The patch's source checksum is validated against the ROM. If it doesn't match, RomM still returns a file but warns you that the patched output may be incorrect.
@@ -58,9 +58,9 @@ A compressed ROM is unpacked on the server, so you don't have to extract it firs
 - `.tar`, `.tar.gz` (`.tgz`), `.tar.bz2` (`.tbz2`) and `.tar.xz` (`.txz`)
 - `.gz`, `.bz2` and `.xz`
 
-The result is always a ZIP, whatever the format of the original. It holds every file from the archive, with the one you picked patched. Uploading the result to the library stores that ZIP.
+The result is always a ZIP, whatever the original format, and that ZIP is also what gets stored if you upload the result to the library. It holds every file from the archive, with the one you picked replaced by its patched version.
 
-The files you can pick from are the ones recorded by the library scan. A multi-file archive with no recorded files can't be patched, which happens when hashing is disabled, the platform isn't hashed or the archive can't be read. Extract it and add the base file to your library instead.
+The files you can pick from are recorded by the library scan. Nothing is recorded if [hashing is disabled](../reference/configuration-file.md#filesystemskip_hash_calculation), the platform isn't hashed, the archive is inside a game folder, or the archive can't be read. An archive holding several files can't be patched in those cases, so extract it and add the base file to your library instead.
 
 Password-protected archives aren't supported, and neither are tar archives that contain links. Patch files have to be uncompressed.
 
