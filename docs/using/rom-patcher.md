@@ -60,6 +60,8 @@ A compressed ROM is unpacked on the server, so you don't have to extract it firs
 
 The result is always a ZIP, whatever the format of the original. It holds every file from the archive, with the one you picked patched. Uploading the result to the library stores that ZIP.
 
+The files you can pick from are the ones recorded by the library scan. A multi-file archive with no recorded files can't be patched, which happens when hashing is disabled, the platform isn't hashed or the archive can't be read. Extract it and add the base file to your library instead.
+
 Password-protected archives aren't supported, and neither are tar archives that contain links. Patch files have to be uncompressed.
 
 ## Permissions
