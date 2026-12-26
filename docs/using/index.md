@@ -14,6 +14,7 @@ description: Browse, play, collect, patch, and share from the UI
 - **[Ruffle](in-browser-play/ruffle.md)**
 - **[EasyRPG](in-browser-play/easyrpg.md)**
 - **[Parchment](in-browser-play/parchment.md)**
+- **[HTML5](in-browser-play/html5.md)**
 - **[Emulator Streaming](emulator-streaming.md)**
 - **[Downloads](downloads.md)**
 - **[Uploads](uploads.md)**

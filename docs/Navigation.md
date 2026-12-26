@@ -66,6 +66,7 @@ search:
     - In-Browser Play
         - [EasyRPG](using/in-browser-play/easyrpg.md)
         - [EmulatorJS](using/in-browser-play/emulatorjs.md)
+        - [HTML5](using/in-browser-play/html5.md)
         - [`js-dos`](using/in-browser-play/js-dos.md)
         - [MS-DOS](using/in-browser-play/ms-dos.md)
         - [Parchment](using/in-browser-play/parchment.md)
