@@ -27,7 +27,7 @@ Don't use a standard collection for things that have better solutions:
 
 ## Collection size
 
-Each collection shows the total size of its games on the Collections page and at the top of its own page. In list view, you can also sort by size. Smart and virtual collections show their size too. The total only counts games you can see.
+Each collection shows the total size of its games on its card, wherever the card appears, and at the top of its own page. In the Collections page's list view, you can also sort by size. Smart and virtual collections show their size too. The total only counts games you can see.
 
 To fill a memory card, check how much space the collection leaves, then use the gallery's [rating](smart-collections.md#rating) and [file size](smart-collections.md#file-size) filters to find games that still fit.
 
