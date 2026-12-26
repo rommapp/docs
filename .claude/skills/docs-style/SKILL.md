@@ -11,6 +11,18 @@ They sit on top of two skills from the `rommapp-skills` marketplace ([rommapp/ag
 
 Every rule has the same limit: never drop or add a fact, and never change code, inline code, paths, env vars, link targets, anchors or table values. Each edit should read better _and_ say the same thing.
 
+## What to leave as written
+
+When you edit an existing page, rewrite only the paragraphs your change adds or touches. Within them, `writing:humanizer` would flag some things that have to stay:
+
+- **Heading text.** Pages link to the `#anchors` derived from it, and the docs use Title Case, so skip the humanizer's title case rule.
+- **Front matter.** `title`, `description` and `search` feed the nav and the search index. Change a `description` only to meet rule 8.
+- **MkDocs syntax.** Keep `!!!` and `???` admonition lines and their quoted titles, `===` tab labels, `--8<--` includes, `{ ... }` attribute lists, `/// caption` blocks, footnote markers and table structure. The prose inside them can be edited.
+- **UI labels, setting names and version numbers.** They have to match the app, even when another wording sounds more natural.
+- **Bold on UI labels and on lead-in sentences in lists.** Cut bold only where a new paragraph uses it for emphasis.
+
+Leave `docs/resources/snippets/` and `docs/Navigation.md` out of a cleanup pass. Snippets are included in several pages, so a rewrite there changes pages the diff doesn't show, and `Navigation.md` is the nav tree.
+
 ## 1. Don't use "RomM" as a filler subject
 
 Every page is about RomM, so `RomM <verbs> X` usually just names the obvious actor. Lead with the thing acted on, and use the passive if that's what it takes.
