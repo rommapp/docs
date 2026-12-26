@@ -25,10 +25,6 @@ Don't use a standard collection for things that have better solutions:
 - **Genre-based groupings**: use [Virtual Collections](virtual-collections.md), which populate automatically.
 - **"Backlogged games"**: use the Personal → Status flag, which you can filter on without a collection.
 
-## Collection size
-
-Each collection shows the total size of its games on its card, wherever the card appears, and at the top of its own page. In the Collections page's list view, you can also sort by size. Smart and virtual collections show their size too. The total only counts games you can see.
-
 ## Permissions
 
 | Action                                   | Scope required      |
