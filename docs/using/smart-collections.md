@@ -67,7 +67,6 @@ Each takes one or more values. All (except `platform_ids`) also accept a `<field
 | `hltb_main_story_min`, `hltb_main_story_max` | A [game length](#game-length) range                |
 | `release_year_min`, `release_year_max`       | A [release year](#release-year) range              |
 | `average_rating_min`, `average_rating_max`   | A [rating](#rating) range                          |
-| `fs_size_bytes_min`, `fs_size_bytes_max`     | A [file size](#file-size) range, in bytes          |
 
 ## Game length
 
@@ -80,12 +79,6 @@ Pick a decade in the gallery's filter drawer, or type the first and last year yo
 ## Rating
 
 Set a minimum, a maximum, or both in the gallery's filter drawer. The rating is the average across your metadata providers, on a scale of 0 to 100. Games without a rating are left out while a rating range is set.
-
-## File size
-
-Set a minimum, a maximum, or both in the gallery's filter drawer, and pick whether the numbers are in KB, MB or GB. The size is the total of all the game's files. Games without files, such as [physical games](physical-games.md), are left out while a size range is set.
-
-If the gallery groups versions of the same game, the range applies to each version. A game still shows up when only one of its versions fits.
 
 ## Examples
 
