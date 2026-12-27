@@ -36,7 +36,7 @@ Not sure which files you need? The error message usually names them, otherwise c
 
 ## Audio stutters/desyncs
 
-- **Underpowered device.** Cheap TV boxes and old phones struggle. Try a lighter core (e.g. `fceumm` instead of `nestopia`), or accept the stutter.
+- **Underpowered device.** Cheap TV boxes and old phones struggle. Try a lighter core (such as `fceumm` instead of `nestopia`), or accept the stutter.
 - **Tab is backgrounded.** Keep the play tab foregrounded as most browsers throttle background tabs.
 - **Other tabs eating CPU.** Close them.
 
@@ -53,7 +53,7 @@ See the [MS-DOS](../using/in-browser-play/ms-dos.md) page for DOS-specific notes
 
 - **Use Chrome on Android, Safari on iOS.** Other browsers are measurably slower for WASM.
 - **Close other tabs.**
-- **Try a lighter core.** `fceumm` over `nestopia`, `pcsx_rearmed` over `mednafen_psx_hw`, etc.
+- **Try a lighter core.** Use `fceumm` over `nestopia`, for example, or `pcsx_rearmed` over `mednafen_psx_hw`.
 - **Consider a native app.** [Argosy Launcher](../ecosystem/first-party-apps.md#argosy-launcher) on Android uses native emulators, which are orders of magnitude more efficient.
 
 For Netplay-specific issues: [Netplay Troubleshooting](netplay.md).

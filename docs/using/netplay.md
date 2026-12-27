@@ -11,7 +11,7 @@ Netplay lets you play [in-browser](in-browser-play/emulatorjs.md) games online w
 
 - Netplay enabled in `config.yml` by the server owner (see [Configuration File → `emulatorjs.netplay`](../reference/configuration-file.md#emulatorjsnetplay)).
 - The full image, because the netplay emulators aren't part of the slim one (see [Image Variants](../install/image-variants.md)).
-- An account for every player, with access to the game. Everyone loads the game from the server, so a room password doesn't replace an account.
+- An account for every player, with access to the game, because everyone loads it from the server.
 - A reverse proxy that forwards WebSocket upgrades, since netplay has no long-polling fallback (see [Reverse Proxy](../install/reverse-proxy.md)).
 
 ## Supported platforms
@@ -26,15 +26,15 @@ Netplay lets you play [in-browser](in-browser-play/emulatorjs.md) games online w
 | Nintendo 64              | 4                | Mupen64Plus-Next |
 | Game Boy, Game Boy Color | 2, by link cable | Gambatte         |
 
-These are the most players a room can hold. How many can take part also depends on the game. SNES and Sega multitaps aren't supported, and some Nintendo 64 games don't run on this emulator.
+These are the most players a room can hold, and how many can take part also depends on the game. SNES and Sega multitaps aren't supported, and some Nintendo 64 games don't run on this emulator.
 
-Games can be unpacked or in a `.zip`. Netplay can't open `.7z` and `.rar` archives.
+Games can be unpacked or in a `.zip`, but `.7z` and `.rar` archives can't be opened.
 
 ## Hosting and joining
 
 The host opens a room for a game, with an optional password, and becomes Player 1. Players who open the same game on the same instance can find the room and join it. The host starts the match once everyone is ready.
 
-Opening or joining a room needs the `roms.read` scope, permission to play in the browser, and access to the game. A game that's hidden from you, or above your [age limit](../administration/parental-controls.md), can't be hosted or joined, even with the room's password. All players need the same version of the game, except over a link cable.
+Opening or joining a room needs the `roms.read` scope, the `emulation.read` permission and access to the game. Opening one also needs `emulation.write`. A game that's hidden from you, or above your [age limit](../administration/parental-controls.md), can't be hosted or joined, even with the room's password. All players need the same version of the game, except over a link cable.
 
 Anyone in the room can pause and resume the match for everyone. A player who loses their connection has 30 seconds to come back to their seat. If someone leaves, the others can wait for a new player to take the seat or play on without them. A link cable match can't continue without both players.
 

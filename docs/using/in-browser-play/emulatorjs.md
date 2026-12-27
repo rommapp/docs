@@ -37,7 +37,7 @@ Multi-disc games hand EmulatorJS every disc at once, so you can change discs fro
 
 ## Netplay
 
-Some platforms can be played online with other users on your instance, including Game Boy games over a link cable. Netplay runs its own emulators instead of EmulatorJS, and keeps the controls and saves you use here (see [Netplay](../netplay.md)).
+Some platforms can be played online with other users on your instance, including Game Boy games over a link cable. Netplay runs its own emulators instead of EmulatorJS, but uses the same controls and saves (see [Netplay](../netplay.md)).
 
 ## Supported systems
 

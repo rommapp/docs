@@ -146,11 +146,11 @@ Sent to the user's tabs while an [emulator streaming](../using/emulator-streamin
 
 Netplay runs on its own endpoint, `/netplay/socket.io`, so a client there can never address the per-user or admin rooms of the main endpoint. RomM's player connects to it over the WebSocket transport only, because long polling breaks when gunicorn runs more than one worker.
 
-| Event                                                  | Who may send it                                                                                         |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
-| `open-room`                                            | A signed-in user with `roms.read` and emulation permission who can see the ROM named by `extra.game_id` |
-| `join-room`                                            | The same, plus the right password if the room has one                                                   |
-| `leave-room`, `webrtc-signal`, `data-message`, `input` | Players already in the room                                                                             |
+| Event                                                  | Who may send it                                                                                                         |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `open-room`                                            | A signed-in user with `roms.read`, `emulation.read` and `emulation.write` who can see the ROM named by `extra.game_id`  |
+| `join-room`                                            | A signed-in user with `roms.read` and `emulation.read` who can see the room's ROM and sends its password, if it has one |
+| `leave-room`, `webrtc-signal`, `data-message`, `input` | Players already in the room                                                                                             |
 
 Every player runs the game, so a password is an extra condition and never replaces access to the ROM. In a link cable room, each player must be able to see both games.
 
@@ -177,7 +177,7 @@ The room password travels as a top-level `password` field beside `extra`:
 
 `data-message` and `input` go to everyone else in the room, with the sender's player ID added as `from`, and a payload over 4 KB is dropped. `webrtc-signal` goes to the one socket named by `target`. When a socket drops, its seat is held for 30 seconds, and the same user gets it back by sending `join-room` again.
 
-Both events answer through the socket.io acknowledgement with an error string, such as `Not authorized to open a room for this game` or `Incorrect password`, when they fail. Over REST, `GET /api/netplay/list?game_id=<rom id>` lists the rooms a player of that game can join, including link cable rooms opened with another game. It requires `roms.read` and returns `404` for a ROM the caller can't see.
+`open-room` and `join-room` answer through the socket.io acknowledgement with an error string, such as `Not authorized to open a room for this game` or `Incorrect password`, when they fail. Over REST, `GET /api/netplay/list?game_id=<rom id>` lists the rooms a player of that game can join, including link cable rooms opened with another game. It requires `roms.read` and returns `404` for a ROM the caller can't see.
 
 ## Reverse-proxy requirements
 

@@ -15,14 +15,14 @@ Every player's browser runs the game and sends its button presses to the others 
 
 ## Can't see the room
 
-- **The other player opened a different game.** Rooms are listed under the game they were opened for. Link cable rooms are the exception, and show for every game that can connect to them.
+- **The other player opened a different game.** Rooms are listed under the game they were opened for, except link cable rooms, which show for every game that can connect to them.
 - **They can't see the game.** Rooms are only listed to players with `roms.read`, permission to play in the browser and access to the ROM. A game that's hidden from them or above their [age limit](../administration/parental-controls.md) shows no rooms. In a link cable room, this applies to both games.
 - **The room is full.** Full rooms aren't listed.
 - **The WebSocket connection is broken.** Your proxy may not be forwarding it (see ["The server didn't answer"](#the-server-didnt-answer)).
 
 ## "You can't join this room"
 
-The server's reply is `Not authorized to join this room`, or `Not authorized to open a room for this game` for a host. The account can't see the game, lacks the `roms.read` scope or isn't allowed to play in the browser. Check the user's permission group, [hidden entities](../administration/users-and-roles.md#hidden-entities) and age limit.
+The server's reply is `Not authorized to join this room`, or `Not authorized to open a room for this game` for a host. The account can't see the game, lacks the `roms.read` scope or lacks an `emulation` permission (`read` to join, `read` and `write` to host). Check the user's permission group, [hidden entities](../administration/users-and-roles.md#hidden-entities) and age limit.
 
 A room password doesn't get around this, because every player loads the game from the server.
 
@@ -51,11 +51,11 @@ Your browser guesses what the others are pressing and corrects itself when their
 
 ## The game runs slowly
 
-Corrections replay several frames at once, which takes more processing power than playing alone. The match runs at the pace of its slowest player. Nintendo 64 is the most demanding platform, so try it on a more powerful computer.
+Corrections replay several frames at once, which takes more processing power than playing alone, and the match runs at the pace of its slowest player. Nintendo 64 is the most demanding platform, so try it on a more powerful computer.
 
 ## The games drift apart
 
-The browsers regularly compare their games and bring them back in step when they differ. If that keeps failing, the match ends with a message. Reload both pages and open a new room. If the same game does it again, [report it](https://github.com/rommapp/romm/issues) with the game's name and platform.
+The browsers regularly compare their games and bring them back in step when they differ. If that keeps failing, the match ends with a message, so reload both pages and open a new room. If the same game does it again, [report it](https://github.com/rommapp/romm/issues) with the game's name and platform.
 
 ## Someone lost their connection
 
