@@ -52,9 +52,9 @@ Content-Type: application/json
 { "name": "Grout on RG35XX", "scopes": ["roms.read"], "enabled": false }
 ```
 
-RomM refuses a disabled token with `401`, as it does a revoked one, but you can enable it again later. Regenerating a disabled token leaves it disabled.
+RomM refuses a disabled token with `401`, as it does a revoked one, but you can enable it again later. Regenerating a disabled token leaves it disabled, and it can't be paired until you enable it.
 
-You can only add scopes that your own session or token holds, and you can't edit a token that has broader scopes than the credential you use. Changing a token's scopes or disabling it closes the sockets it opened, and an enabled device can reconnect with its new scopes.
+You can only add scopes that your own session or token holds, and you can't edit a token that has broader scopes than the credential you use. A [device-bound token](#device-bound-tokens) can't be given `users.read` or `users.write`. Changing a token's scopes or disabling it closes the sockets it opened, and an enabled device can reconnect with its new scopes.
 
 A token's expiry can't be changed after it is created.
 
