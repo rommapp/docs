@@ -41,6 +41,23 @@ A token can't hold more than the credential that makes it. `POST /api/client-tok
 
 Revoking takes `me.write`, except that a client token can always revoke itself with `DELETE /api/client-tokens/{id}`, which lets an app sign out without that scope.
 
+## Editing a token
+
+The token's owner can rename it, change its permissions, or disable it without touching the device that uses it, because the token itself stays the same. In the web UI, open **Client API Tokens** and use the pencil button or the **Enabled** switch. Over the API, send any of the three fields with a credential that holds `me.write`:
+
+```http
+PATCH /api/client-tokens/{id}
+Content-Type: application/json
+
+{ "name": "Grout on RG35XX", "scopes": ["roms.read"], "enabled": false }
+```
+
+RomM refuses a disabled token with `401`, as it does a revoked one, but you can enable it again later. Regenerating a disabled token leaves it disabled.
+
+You can only add scopes that your own session or token holds, and you can't edit a token that has broader scopes than the credential you use. Changing a token's scopes or disabling it closes the sockets it opened, and an enabled device can reconnect with its new scopes.
+
+A token's expiry can't be changed after it is created.
+
 ## Device pairing
 
 Typing a 68-character token with a handheld's thumbstick isn't realistic, so devices pair with a short code instead.
