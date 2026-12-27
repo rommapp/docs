@@ -12,7 +12,7 @@ description: Run RomM locally for development
 | Tool    | Needed for                                                   |
 | ------- | ------------------------------------------------------------ |
 | Python  | 3.14 or newer, pinned in `.python-version`                   |
-| Node.js | 24, with npm 11.10 or newer, per `frontend/package.json`     |
+| Node.js | 26, with npm 11.10 or newer, per `frontend/package.json`     |
 | uv      | Dependencies, and it fetches the Python in `.python-version` |
 | Docker  | For the database, Valkey, and the optional streaming stack   |
 
