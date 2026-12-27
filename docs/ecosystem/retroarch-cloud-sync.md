@@ -57,7 +57,7 @@ We also recommend turning on RetroArch's options to sort saves and states into p
 | `thumbnails/`    | Stored as-is, per user                                                                          |
 | `system/`        | Stored as-is, per user                                                                          |
 
-The `config`, `thumbnails` and `system` folders belong to no game, so RomM keeps them as opaque files under `/romm/retroarch_sync/users/<user>/` and hands them back unchanged to every RetroArch install signed in as that user. To RomM those installs are all one device, because RetroArch's requests don't say which install they come from. The first sync registers a single device named **RetroArch**, which shows up with the user's other [devices](../using/devices.md). RomM also ignores the `manifest.server` file RetroArch uploads and builds its own from the database on every sync, so RetroArch always compares against what RomM actually holds.
+The `config`, `thumbnails` and `system` folders belong to no game, so RomM keeps them as opaque files under `/romm/assets/users/<user>/retroarch/` and hands them back unchanged to every RetroArch install signed in as that user. To RomM those installs are all one device, because RetroArch's requests don't say which install they come from. The first sync registers a single device named **RetroArch**, which shows up with the user's other [devices](../using/devices.md). RomM also ignores the `manifest.server` file RetroArch uploads and builds its own from the database on every sync, so RetroArch always compares against what RomM actually holds.
 
 ### Saves
 
@@ -105,6 +105,8 @@ With saves and states sorted by core, RetroArch puts them in folders named after
 ### Files that never match
 
 Some cores keep one file for all games, such as YabaSanshiro's `backup.bin` or MAME's `default.cfg`. These name no ROM, so RomM refuses them with `409` and they stay on the device. The same happens to a save whose name differs from the ROM's, for example a translated, renamed or timestamped copy.
+
+Files nested deeper than `saves/<core folder>/<file>` or `states/<core folder>/<file>` are refused too, and no warning is logged for them. That covers cores that write a whole folder tree, such as Azahar's `saves/Azahar/Azahar/sdmc/` or Dolphin's `saves/dolphin-emu/User/`. [PSP saves](#psp-saves) are the exception.
 
 ## PSP saves
 
