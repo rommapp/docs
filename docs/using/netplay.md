@@ -5,53 +5,69 @@ description: Play games with friends in real time
 
 # Netplay
 
-<!-- prettier-ignore -->
-!!! warning "Intermittently broken on nightly EmulatorJS"
-    Netplay is currently unstable on the nightly EmulatorJS build and may not work. Expect failed connections, desyncs, or rooms that won't start until upstream fixes land.
-
-Netplay lets you play [in-browser](in-browser-play/emulatorjs.md) games with other users in real time over the internet, whether co-op, turn-based, or party games.
+Netplay lets you play [in-browser](in-browser-play/emulatorjs.md) games online with other users on your instance, whether you share one console or connect two Game Boys with a link cable. It's currently a **beta feature**, so some games may run slowly or drift apart.
 
 ## Prerequisites
 
-- EmulatorJS Netplay enabled in `config.yml` (server owner-level)
-- ICE servers configured (STUN + TURN). Without them, Netplay only works when all players are on the same LAN.
-- All players need access to your instance, as Netplay doesn't proxy the ROM to people without accounts.
-- A reverse proxy that forwards WebSocket upgrades, since Netplay connects over WebSockets only, with no long-polling fallback (see [Reverse Proxy](../install/reverse-proxy.md)).
+- Netplay enabled in `config.yml` by the server owner (see [Configuration File → `emulatorjs.netplay`](../reference/configuration-file.md#emulatorjsnetplay)).
+- The full image, because the netplay emulators aren't part of the slim one (see [Image Variants](../install/image-variants.md)).
+- An account for every player, with access to the game. Everyone loads the game from the server, so a room password doesn't replace an account.
+- A reverse proxy that forwards WebSocket upgrades, since netplay has no long-polling fallback (see [Reverse Proxy](../install/reverse-proxy.md)).
 
-See [Configuration File → `emulatorjs.netplay`](../reference/configuration-file.md#emulatorjsnetplay) for the server owner setup.
+## Supported platforms
+
+| Platform                 | Players          | Emulator         |
+| ------------------------ | ---------------- | ---------------- |
+| NES/Famicom              | 4                | FCEUmm           |
+| SNES/Super Famicom       | 2                | Snes9x           |
+| Sega Genesis/Mega Drive  | 2                | Genesis Plus GX  |
+| Sega Master System       | 2                | Genesis Plus GX  |
+| TurboGrafx-16/PC Engine  | 4                | Mednafen PCE     |
+| Nintendo 64              | 4                | Mupen64Plus-Next |
+| Game Boy, Game Boy Color | 2, by link cable | Gambatte         |
+
+These are the most players a room can hold. How many can take part also depends on the game. SNES and Sega multitaps aren't supported, and some Nintendo 64 games don't run on this emulator.
+
+Games can be unpacked or in a `.zip`. Netplay can't open `.7z` and `.rar` archives.
 
 ## Hosting and joining
 
-The host creates a room with an optional password from a supported game and becomes Player 1. Up to three more players can join as Players 2-4 (depending on the core, since some only support 2). Other players must be on the same instance, since Netplay doesn't federate across instances.
+The host opens a room for a game, with an optional password, and becomes Player 1. Players who open the same game on the same instance can find the room and join it. The host starts the match once everyone is ready.
 
-Opening a room needs the `roms.read` scope and access to the game, so a game that's hidden from you, or above your [age limit](../administration/parental-controls.md), can't be hosted. The same check applies to joining a room without a password, and only players who can see the game find its rooms in the list. A password-protected room admits anyone with the password instead.
+Opening or joining a room needs the `roms.read` scope, permission to play in the browser, and access to the game. A game that's hidden from you, or above your [age limit](../administration/parental-controls.md), can't be hosted or joined, even with the room's password. All players need the same version of the game, except over a link cable.
 
-## Controls
+Anyone in the room can pause and resume the match for everyone. A player who loses their connection has 30 seconds to come back to their seat. If someone leaves, the others can wait for a new player to take the seat or play on without them. A link cable match can't continue without both players.
 
-Every player controls their own gamepad/keyboard locally, and inputs are sent to the host, which runs the game and broadcasts video. Slight lag is expected over the internet (~50-150 ms typical), with higher latency on transatlantic hops or when using TURN servers.
+<!-- prettier-ignore -->
+!!! warning "Only play with people you trust"
+    The browsers in a room exchange emulator data directly, so a player with a modified client could crash your tab or, over a link cable, alter your save.
+
+## Link cable
+
+Game Boy and Game Boy Color rooms connect two consoles, so you can trade and battle. Each player brings their own game and save. The two games can differ, such as Pokémon Red and Pokémon Blue, but both players need access to both.
+
+## Saves
+
+- **Shared console**: the match starts from the save the host picked, and progress is stored to the host's account. The other players' saves aren't touched. If the host leaves, the others can play on, but their progress isn't stored.
+- **Link cable**: each player starts from their own save and keeps their own progress. It's stored only once both browsers agree on the result, so a trade isn't saved for one player alone. If you're warned that the other player didn't confirm your progress, compare both saves before trading again.
+
+The Game Boy's real-time clock isn't saved after a link session. Netplay starts from a save, never from a [save state](saves-and-states.md).
+
+## Controls and delay
+
+Every player's browser runs the game, and only button presses travel between them. Your own buttons respond as fast as when you play alone, whatever the connection. Other players' presses arrive a little later, so on a slow connection their characters can appear to jump as the game corrects itself.
+
+Netplay uses the controls you set for the game in the regular player, on keyboard, gamepad or touch.
 
 ## ICE servers (the NAT stuff)
 
-WebRTC, the protocol Netplay uses, needs help to punch through some consumer routers. That's what ICE (STUN + TURN) servers do:
+Browsers connect to each other directly over WebRTC when they can, which gives the lowest delay. ICE servers help them find each other across home routers:
 
-- **STUN**: helps two peers find each other's public IPs, and usually works unless one of you is behind symmetric NAT.
-- **TURN**: relays traffic when STUN can't, but is more resource-intensive, and most free TURN services have quotas.
+- **STUN**: tells each browser its public address. It's enough for most home connections.
+- **TURN**: relays traffic for connections STUN can't get through, such as symmetric NAT.
 
-## Limitations
-
-- **Not all cores support Netplay.** SNES9x, Mupen64Plus, Mednafen PSX, Genesis Plus GX are the most battle-tested.
-- **Frame-perfect fighting isn't realistic.** Netplay is meant for casual co-op. For tournament-level fighting games, use something like [FightCade](https://www.fightcade.com/).
-- **All players need an account.** Without a User account on your instance nobody can reach the player at all, and the account has to see the game unless the room has a password.
-- **RTC over TURN uses real bandwidth.** Hosting a 4-player N64 session over TURN can saturate a modest uplink.
-
-## Security
-
-Netplay room data is short-lived, with no persistent record beyond the [Netplay Cleanup scheduled task](../administration/scheduled-tasks.md) sweep. Passwords protect room access but aren't stored long-term.
+Neither is required. Without a direct path, button presses go through your RomM server, which works but adds the round trip to the server. A TURN server is worth adding only when it's closer to the players than RomM is.
 
 ## Troubleshooting
 
-- **Other players can't see my room**: either they're not on your instance (shouldn't happen if they have accounts) or the WebSocket connection is broken (see [WebSocket Troubleshooting](../troubleshooting/authentication.md#400-bad-request-on-the-websocket-endpoint)).
-- **Game plays fine locally but Netplay glitches**: network round-trip is too high. Test with players on the same LAN first, then add TURN and re-test from outside.
-- **Audio desync**: Try a different browser (Chrome should work well), or restart the session.
-
-More in [Netplay Troubleshooting](../troubleshooting/netplay.md).
+See [Netplay Troubleshooting](../troubleshooting/netplay.md).

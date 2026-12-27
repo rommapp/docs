@@ -37,13 +37,7 @@ Multi-disc games hand EmulatorJS every disc at once, so you can change discs fro
 
 ## Netplay
 
-Up to four players can join a room hosted on your instance, with inputs streamed to the host over WebRTC. It works best for co-op and turn-based games, since frame-perfect fighting isn't realistic over the internet.
-
-Server owner setup (ICE servers, enable flag) lives in [Configuration File → `emulatorjs.netplay`](../../reference/configuration-file.md#emulatorjsnetplay). End-user docs live in [Netplay](../netplay.md).
-
-<!-- prettier-ignore -->
-!!! note "Nightly CDN caveat"
-    Enabling Netplay switches some EmulatorJS assets to the nightly CDN. Occasional 404s or untranslated UI strings can show up, but usually self-heal on the next image update.
+Some platforms can be played online with other users on your instance, including Game Boy games over a link cable. Netplay runs its own emulators instead of EmulatorJS, and keeps the controls and saves you use here (see [Netplay](../netplay.md)).
 
 ## Supported systems
 
@@ -70,7 +64,7 @@ Server owner setup (ICE servers, enable flag) lives in [Configuration File → `
 | PSP                                         | `ppsspp`                                                                     |
 | Sega 32X/CD/Game Gear/Master System/Genesis | `picodrive`, `genesis_plus_gx`                                               |
 | Sega Saturn                                 | `mednafen_saturn`, `yabause`                                                 |
-| SNES/Super Famicom                          | `snes9x`, `bsnes`                                                            |
+| SNES/Super Famicom                          | `snes9x`                                                                     |
 | TurboGraphx-16/PC Engine                    | `mednafen_pce`                                                               |
 | Virtual Boy                                 | `mednafen_vb`                                                                |
 | WonderSwan/Color                            | `mednafen_wswan`                                                             |

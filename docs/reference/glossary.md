@@ -71,7 +71,7 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 
 **Metadata provider**: external source of game data, queried during a scan, with results merged. Configured via env vars + priority in `config.yml` (see [Metadata Providers](../getting-started/metadata-providers.md)).
 
-**Netplay**: EmulatorJS's multiplayer mode. Two or more players share a session across the internet. Open rooms are tracked and brokered via WebSocket. Needs STUN/TURN (ICE servers) configured in `config.yml` for reliable NAT traversal (see [Netplay](../using/netplay.md)).
+**Netplay**: online multiplayer for in-browser games. Every player's browser runs the game and exchanges button presses with the others, directly over WebRTC or through the server (see [Netplay](../using/netplay.md)).
 
 **Notification channel**: a per-user destination that notifications are forwarded to, such as a webhook, an email address or an Apprise service, filtered by level and topic (see [Notifications](../using/notifications.md)).
 

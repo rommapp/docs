@@ -146,29 +146,38 @@ Sent to the user's tabs while an [emulator streaming](../using/emulator-streamin
 
 Netplay runs on its own endpoint, `/netplay/socket.io`, so a client there can never address the per-user or admin rooms of the main endpoint. RomM's player connects to it over the WebSocket transport only, because long polling breaks when gunicorn runs more than one worker.
 
-| Event                                                              | Who may send it                                                                                              |
-| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `open-room`                                                        | A signed-in user with `roms.read` who can see the ROM named by `extra.game_id` (a ROM id)                    |
-| `join-room`                                                        | For a room with a password, anyone who sends the right one. For a room without, the same rule as `open-room` |
-| `leave-room`, `webrtc-signal`, `data-message`, `snapshot`, `input` | Players already in the room                                                                                  |
+| Event                                                  | Who may send it                                                                                         |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `open-room`                                            | A signed-in user with `roms.read` and emulation permission who can see the ROM named by `extra.game_id` |
+| `join-room`                                            | The same, plus the right password if the room has one                                                   |
+| `leave-room`, `webrtc-signal`, `data-message`, `input` | Players already in the room                                                                             |
 
-The room password travels as a top-level `password` field beside `extra`, which is where EmulatorJS sends it:
+Every player runs the game, so a password is an extra condition and never replaces access to the ROM. In a link cable room, each player must be able to see both games.
+
+The room password travels as a top-level `password` field beside `extra`:
 
 ```json
 {
     "extra": {
         "sessionid": "a1b2c3",
-        "userid": "player-1",
+        "playerId": "player-1",
         "room_name": "Friday co-op",
         "game_id": "123",
-        "player_name": "alice"
+        "player_name": "alice",
+        "core": "fceumm",
+        "build": "<sha-256 of the core's .wasm file>",
+        "link": false
     },
     "maxPlayers": 2,
     "password": "hunter2"
 }
 ```
 
-Both events answer through the socket.io acknowledgement with an error string, such as `Not authorized to open a room for this game` or `Incorrect password`, when they fail. Over REST, `GET /api/netplay/list?game_id=<rom id>` lists a game's open rooms, requiring `roms.read` and returning `404` for a ROM the caller can't see.
+`core` and `build` name the emulator the room runs, and a player whose values differ from the room's is refused. `link` opens a link cable room, which always holds two players.
+
+`data-message` and `input` go to everyone else in the room, with the sender's player ID added as `from`, and a payload over 4 KB is dropped. `webrtc-signal` goes to the one socket named by `target`. When a socket drops, its seat is held for 30 seconds, and the same user gets it back by sending `join-room` again.
+
+Both events answer through the socket.io acknowledgement with an error string, such as `Not authorized to open a room for this game` or `Incorrect password`, when they fail. Over REST, `GET /api/netplay/list?game_id=<rom id>` lists the rooms a player of that game can join, including link cable rooms opened with another game. It requires `roms.read` and returns `404` for a ROM the caller can't see.
 
 ## Reverse-proxy requirements
 

@@ -502,7 +502,7 @@ emulatorjs:
 
 ### `emulatorjs.netplay`
 
-Toggle Netplay and configure STUN/TURN servers. Google's public STUN servers are fine for most setups. Run your own [coturn](https://github.com/coturn/coturn) or use [Metered's free tier](https://www.metered.ca/stun-turn) if you need TURN (symmetric NAT).
+Toggle [Netplay](../using/netplay.md) and configure STUN and TURN servers, which help players' browsers connect directly. `ice_servers` is optional, because a match goes through your RomM server when there's no direct path. Google's public STUN servers are fine for most setups. For TURN (symmetric NAT), run your own [coturn](https://github.com/coturn/coturn) or use [Metered's free tier](https://www.metered.ca/stun-turn).
 
 ```yaml
 emulatorjs:
@@ -519,10 +519,6 @@ emulatorjs:
               username: "openrelayproject"
               credential: "openrelayproject"
 ```
-
-<!-- prettier-ignore -->
-!!! note "Nightly CDN caveat"
-    With Netplay enabled, EmulatorJS loads some assets (localisations included) from its nightly CDN (`https://cdn.emulatorjs.org/nightly/...`). Occasional 404s or untranslated strings can appear when the nightly has a transient mismatch, which usually self-heals by the next image update.
 
 ### `emulatorjs.settings`
 
