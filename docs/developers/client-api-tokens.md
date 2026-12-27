@@ -41,6 +41,23 @@ A token can't hold more than the credential that makes it. `POST /api/client-tok
 
 Revoking takes `me.write`, except that a client token can always revoke itself with `DELETE /api/client-tokens/{id}`, which lets an app sign out without that scope.
 
+## Editing a token
+
+A token's owner can rename it, change its permissions, or disable and re-enable it. The token itself stays the same, so the device that uses it doesn't need to be paired again. A token's expiry can't be changed.
+
+Over the API, send any of `name`, `scopes` and `enabled` with a credential that holds `me.write`. Fields left out of the request keep their current values.
+
+```http
+PATCH /api/client-tokens/{id}
+Content-Type: application/json
+
+{ "name": "Grout on RG35XX", "scopes": ["roms.read"], "enabled": false }
+```
+
+Requests made with a disabled token get a `401`, as they do with a revoked one. Regenerating a disabled token leaves it disabled, and it can't be paired until you enable it.
+
+You can only add scopes that your own session or token holds, and you can't edit a token that has broader scopes than the credential you use. A [device-bound token](#device-bound-tokens) can't be given `users.read` or `users.write`. Changing a token's scopes or disabling it closes the sockets it opened. If the token is still enabled, the device can reconnect with the new scopes.
+
 ## Device pairing
 
 Typing a 68-character token with a handheld's thumbstick isn't realistic, so devices pair with a short code instead.

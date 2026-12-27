@@ -31,6 +31,8 @@ Scans, tasks, role changes and other events leave a notification in your inbox. 
 
 These are long-lived API tokens for companion apps, scripts, and integrations. Each token is scoped to a subset of your user's scopes, and optionally expires.
 
+You can rename a token, change its permissions, or disable and re-enable it without pairing the device again (see [Editing a token](../developers/client-api-tokens.md#editing-a-token)).
+
 For handheld apps where typing a 68-character token isn't realistic, the server exposes a pairing flow: it issues a short numeric code (8 digits, valid for 5 minutes) that the device exchanges for the full token via the pairing API (see [Client API Tokens](../developers/client-api-tokens.md) for the full flow).
 
 ## Deleting your account
