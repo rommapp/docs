@@ -55,8 +55,6 @@ These are the terms the docs, UI, and API use consistently. Foundational concept
 
 **gamelist.xml**: ES-DE/Batocera-compatible metadata format. Importable as a metadata source and exportable.
 
-**HTML5 game**: a web page, or an extracted folder with one at its top, played in the browser without an emulator (see [In-Browser Play → HTML5](../using/in-browser-play/html5.md)).
-
 **Install request**: a game queued for download on one of your devices, which the device picks up the next time it's online (see [Devices](../using/devices.md)).
 
 **Invite link**: single-use URL that lets a new user register with a pre-assigned role (see [Invitations & Registration](../administration/invitations-and-registration.md)).

@@ -1,6 +1,6 @@
 ---
 title: In-Browser Play Troubleshooting
-description: Diagnose EmulatorJS, Ruffle, EasyRPG, Parchment and HTML5 issues
+description: Diagnose EmulatorJS, Ruffle, EasyRPG and Parchment issues
 ---
 
 # In-Browser Play Troubleshooting
@@ -67,9 +67,3 @@ For Netplay-specific issues: [Netplay Troubleshooting](netplay.md).
 
 - **No browser play offered?** The game has to be a supported story file, a folder with one at its top, or a `.zip`. `DISABLE_PARCHMENT=true` also removes browser play (see [Parchment](../using/in-browser-play/parchment.md)).
 - **No story file found?** The `.zip` or Blorb file you launched doesn't contain a Z-machine, Glulx, Hugo or TADS story. A Blorb often holds only pictures and sounds, so add the story file that goes with it.
-
-## HTML5 game won't start
-
-- **No browser play offered?** The game has to be an `.html` or `.htm` file, or an extracted folder with one at its top, on the `browser` or `flash` platform. `DISABLE_HTML5=true` also removes browser play (see [HTML5](../using/in-browser-play/html5.md)).
-- **Blank page or stuck loading?** Open the browser console. Messages about the Content Security Policy mean the game wants a file from another server, which is blocked. For other games that can't run, see [Compatibility](../using/in-browser-play/html5.md#compatibility).
-- **Stops after being open for a long time?** A launch lasts a day, so quit and start the game again.
