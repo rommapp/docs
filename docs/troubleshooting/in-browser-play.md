@@ -70,5 +70,5 @@ For Netplay-specific issues: [Netplay Troubleshooting](netplay.md).
 
 ## HTML5 game won't start
 
-- **No browser play offered?** HTML5 play is off until you set `ENABLE_HTML5=true`. The game also has to be an `.html` or `.htm` file, or an extracted folder with one at its top, on the `browser` or `flash` platform (see [HTML5](../using/in-browser-play/html5.md)).
+- **No browser play offered?** HTML5 play is off until you set `ENABLE_HTML5=true`. The game also has to be an `.html` or `.htm` file, or an extracted folder with one at its top, on the `browser` platform (see [HTML5](../using/in-browser-play/html5.md)).
 - **Blank page or stuck loading?** Open the browser console. Messages about the Content Security Policy mean the game wants a file from another server, which is blocked. For other games that can't run, see [Compatibility](../using/in-browser-play/html5.md#compatibility).

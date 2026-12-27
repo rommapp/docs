@@ -5,7 +5,7 @@ description: Play HTML5 games in the browser
 
 # HTML5
 
-HTML5 games are web pages, so your browser runs them directly, without an emulator. They're played from the `browser` and `flash` platforms.
+HTML5 games are web pages, so your browser runs them directly, without an emulator. They're played from the `browser` platform.
 
 <!-- prettier-ignore -->
 !!! important "Games must be extracted"
@@ -57,8 +57,10 @@ Controller support depends on the game. If a game won't start, see [In-Browser P
 
 ## Metadata
 
-For descriptions and covers, keep the games on the `browser` platform and enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider, which doesn't cover `flash`.
+For descriptions and covers, enable the [Flashpoint](../../getting-started/metadata-providers.md#flashpoint) metadata provider.
 
 ## API
 
-`GET /api/roms/{id}/html5/` (`roms.read`) returns the page that starts a game, and `GET /api/roms/{id}/html5/{path}` returns any other file in its folder. The user also needs `read` access to emulation. Both answer with a 404 while HTML5 play is off.
+`GET /api/roms/{id}/html5/` (`roms.read`) returns the page that starts a game, and `GET /api/roms/{id}/html5/{path}` returns any other file in its folder. The user also needs `read` access to emulation. Both answer with a 404 while HTML5 play is off, and for games on other platforms.
+
+Games only open in the player, so following a direct link to one of these URLs returns a 403. Browsers only send the header this relies on over HTTPS or on `localhost`, so direct links still open on a plain HTTP server.
