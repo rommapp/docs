@@ -56,7 +56,7 @@ From **Apps**, search `romm`, install the app labelled **OFFICIAL** (maintained 
 
 ![Official app](https://github.com/user-attachments/assets/57c4d47a-8604-4e8d-b05a-84dd68dda124)
 
-Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). Set the network type to `Custom: romm` here too.
+Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). Set the network type to `Custom: romm` here too. The reference compose selects PostgreSQL, so set `ROMM_DB_DRIVER=mariadb` and `DB_PORT=3306` for the MariaDB from step 1.
 
 ![Docker tab](https://github.com/user-attachments/assets/4c4210c2-ed00-4790-a945-65cbe33620b0)
 

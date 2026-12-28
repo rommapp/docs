@@ -70,6 +70,7 @@ services:
     romm:
         environment:
             - ROMM_DB_DRIVER=mariadb
+            - DB_PORT=3306
             - DB_HOST=romm-db
     romm-db:
         image: mariadb:11
