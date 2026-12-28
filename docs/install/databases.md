@@ -21,6 +21,8 @@ RomM uses SQLAlchemy + Alembic for persistence. Three drivers are supported, so 
 
 RomM needs **MariaDB 10.11** or newer, or **MySQL 8.0.17** or newer. On an older server it stops before running migrations and logs the version it found, so upgrade the database server and start RomM again. MariaDB 10.11 is the oldest LTS release still receiving fixes.
 
+For PostgreSQL, use **19** or newer, as the [reference Compose](../getting-started/quick-start.md) does. Older versions are not blocked.
+
 ## PostgreSQL
 
 This is what the [reference Compose](../getting-started/quick-start.md) sets up, and it needs no extra config beyond filling in the passwords.
