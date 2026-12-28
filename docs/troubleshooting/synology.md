@@ -39,7 +39,7 @@ The permission-mode string comes from [DrFrankenstein's Docker user guide](https
 
 ## DSM's built-in MariaDB conflicts
 
-Synology ships its own MariaDB on port `3306`. If you try to run RomM's MariaDB container on the same port, one of them won't bind. To fix, map MariaDB to a different host port in your compose file (the [Synology install guide](../install/synology.md) uses `3309:3306`).
+Synology ships its own MariaDB on port `3306`. If you try to run RomM's MariaDB container on the same port, one of them won't bind. To fix, map MariaDB to a different host port in your compose file such as `3309:3306`.
 
 ## "Page not found" on first open
 

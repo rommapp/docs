@@ -42,7 +42,7 @@ From **Apps** → search `mariadb`. Only the [official `mariadb`](https://hub.do
 
 ![community apps search results for MariaDB](https://github.com/user-attachments/assets/76f4b6ef-5b63-454f-9357-d2920b9afd0e)
 
-Fill in the env vars (names and sensible defaults are in the [reference `docker-compose.yml`](../getting-started/quick-start.md)). Set the network to **Custom: romm**.
+Fill in the env vars (see the [MariaDB compose](databases.md#mariadb)). Set the network to **Custom: romm**.
 
 ![MariaDB environment variables](https://github.com/user-attachments/assets/a11906c5-25b2-46f1-906b-451a9ee39dca)
 
@@ -89,7 +89,7 @@ Click the gear icon → **Edit Stack** → **Edit Compose**.
 
 ![Edit Stack](../resources/unraid/edit-stack.png)
 
-Paste the [reference `docker-compose.yml`](../getting-started/quick-start.md) and fill in your env vars (API keys, MariaDB creds, metadata providers). You can keep secrets in a separate `.env` file: edit the environment file via the gear icon.
+Paste the [reference `docker-compose.yml`](../getting-started/quick-start.md) and fill in your env vars (API keys, database creds, metadata providers). You can keep secrets in a separate `.env` file: edit the environment file via the gear icon.
 
 ![Edit Compose](../resources/unraid/unraid-compose.png)
 

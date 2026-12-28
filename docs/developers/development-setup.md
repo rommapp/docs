@@ -122,6 +122,8 @@ uv sync --all-extras --dev
 docker compose up -d
 ```
 
+The dev database is PostgreSQL. To develop against MariaDB instead, run your own server, set `ROMM_DB_DRIVER=mariadb`, `DB_HOST` and `DB_PORT=3306` in `.env`, and create the test database with `backend/romm_test/setup.sql`. Tests default to PostgreSQL whatever `.env` says, so run them with `ROMM_DB_DRIVER=mariadb DB_PORT=3306 uv run pytest`.
+
 Two optional stacks have their own compose files:
 
 ```sh
@@ -210,10 +212,10 @@ trunk check
 
 ## Test setup
 
-### Create the test user and database with root user
+### Create the test user and database
 
 ```sh
-docker exec -i romm-db-dev mariadb -uroot -p<root password> < backend/romm_test/setup.sql
+docker exec -i romm-db-dev sh -c 'psql -U "$POSTGRES_USER" -d postgres' < backend/romm_test/setup_postgresql.sql
 ```
 
 ### Run tests
@@ -228,4 +230,4 @@ uv run pytest [path/file]
 uv run pytest -n auto
 ```
 
-Each `-n` worker gets its own database (`romm_test_gw0`, `romm_test_gw1` and so on), created on demand, and `setup.sql` grants the test user the rights to create them. On MariaDB, a new worker database is copied from a `romm_test_template_<digest>` database that the run migrates once and keeps. The digest covers `alembic/`, `models/` and `utils/`, so editing any of them builds a new template. Drop `-n auto` when debugging with `--pdb` or `-s`, which don't work under parallel workers.
+Each `-n` worker gets its own database (`romm_test_gw0`, `romm_test_gw1` and so on), created on demand, and the setup script grants the test user the rights to create them. On MariaDB, a new worker database is copied from a `romm_test_template_<digest>` database that the run migrates once and keeps. The digest covers `alembic/`, `models/` and `utils/`, so editing any of them builds a new template. Drop `-n auto` when debugging with `--pdb` or `-s`, which don't work under parallel workers.

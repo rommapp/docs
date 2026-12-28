@@ -46,12 +46,12 @@ mkdir -p /volume1/data/media/games/config
 mkdir -p /volume1/docker/romm-project/
 mkdir -p /volume1/docker/romm/resources
 mkdir -p /volume1/docker/romm/redis-data
-mkdir -p /volume1/docker/mariadb-romm
+mkdir -p /volume1/docker/postgres-romm
 ```
 
 ## 2. Create a bridge network
 
-The app and MariaDB need to reach each other by container name. Create a Docker bridge named `rommbridge`: [guide here](https://drfrankenstein.co.uk/step-3-setting-up-a-docker-bridge-network-in-container-manager/).
+The app and database need to reach each other by container name. Create a Docker bridge named `rommbridge`: [guide here](https://drfrankenstein.co.uk/step-3-setting-up-a-docker-bridge-network-in-container-manager/).
 
 ## 3. Generate the auth secret
 
@@ -68,7 +68,7 @@ Set these up before the first scan (see [Metadata Providers](../getting-started/
 
 ## 5. Docker Compose
 
-This compose file is adapted for Synology. It exposes MariaDB on port `3309` (to avoid colliding with Synology's built-in MariaDB) and uses a simplified healthcheck:
+This compose file is adapted for Synology. The database is reachable only over `rommbridge`, so it doesn't collide with the database servers built into DSM:
 
 <!-- prettier-ignore -->
 ???+ example "docker-compose.yml"
@@ -78,6 +78,8 @@ This compose file is adapted for Synology. It exposes MariaDB on port `3309` (to
 
 Replace placeholder passwords, API keys, and `ROMM_AUTH_SECRET_KEY` with your own before starting.
 
+If you already run on MariaDB, keep your existing compose file, because the PostgreSQL database starts empty.
+
 ## 6. Launch
 
 From the directory holding your compose file:
@@ -86,7 +88,7 @@ From the directory holding your compose file:
 sudo docker compose up -d
 ```
 
-The first start takes a few minutes while MariaDB initialises, migrations run, and resources get seeded. Tail the logs:
+The first start takes a few minutes while the database initialises, migrations run, and resources get seeded. Tail the logs:
 
 ```bash
 sudo docker compose logs -f
@@ -105,7 +107,7 @@ Once startup reports it's listening, open `http://<nas-ip>:7676` in a browser. T
 Common Synology problems:
 
 - **"Page not found" on first open**: DSM hit it before first-run init finished. Wait until `docker compose logs -f` stops printing startup output.
-- **Database connection errors**: check the MariaDB container is healthy (`docker ps` → status `healthy`), and that `DB_HOST` matches the MariaDB service name in compose.
+- **Database connection errors**: check the database container is healthy (`docker ps` → status `healthy`), and that `DB_HOST` matches the database service name in compose.
 - **Permission errors on assets/resources folders**: verify the UID/GID in the compose matches the owner of those host paths on the NAS (`ls -la /volume1/data/media/games/`).
 
 More Synology-specific problems are covered in [Synology Troubleshooting](../troubleshooting/synology.md).
