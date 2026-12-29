@@ -79,7 +79,7 @@ Send it offsite however you already do (rclone to B2/S3, restic, borg). Remember
 ### Into an empty install
 
 1. Start a fresh stack with the same `ROMM_AUTH_SECRET_KEY` (if the secret changes, all sessions and invite links are invalidated).
-2. Wait for the first-run setup to finish, then stop the stack: `docker compose stop`.
+2. Wait for the first-run setup to finish, then stop the app and leave the database running: `docker compose stop romm`.
 3. Restore the DB:
 
 ```sh
