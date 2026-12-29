@@ -7,17 +7,23 @@ description: Supported database drivers
 
 RomM uses SQLAlchemy + Alembic for persistence. Three drivers are supported, so pick based on what you already run.
 
-| Driver                             | `ROMM_DB_DRIVER` | Image         | Default port | Notes                                          |
-| ---------------------------------- | ---------------- | ------------- | ------------ | ---------------------------------------------- |
-| **MariaDB** (default, recommended) | `mariadb`        | `mariadb:11`  | `3306`       | What the reference compose uses. Well-tested.  |
-| **MySQL**                          | `mysql`          | `mysql:8`     | `3306`       | Largely interchangeable with MariaDB for RomM. |
-| **PostgreSQL**                     | `postgresql`     | `postgres:16` | `5432`       | Use if you already run Postgres.               |
+| Driver                   | `ROMM_DB_DRIVER` | Image         | Default port | Notes                                          |
+| ------------------------ | ---------------- | ------------- | ------------ | ---------------------------------------------- |
+| **PostgreSQL** (default) | `postgresql`     | `postgres:19` | `5432`       | What the reference compose uses.               |
+| **MariaDB**              | `mariadb`        | `mariadb:11`  | `3306`       | Used when `ROMM_DB_DRIVER` is unset.           |
+| **MySQL**                | `mysql`          | `mysql:8`     | `3306`       | Largely interchangeable with MariaDB for RomM. |
+
+<!-- prettier-ignore -->
+!!! warning "Changing drivers starts an empty database"
+    If you already run on MariaDB or MySQL, keep your existing database service and settings, because data is not copied between database servers.
 
 ## Minimum versions
 
 RomM needs **MariaDB 10.11** or newer, or **MySQL 8.0.17** or newer. On an older server it stops before running migrations and logs the version it found, so upgrade the database server and start RomM again. MariaDB 10.11 is the oldest LTS release still receiving fixes.
 
-## MariaDB (default)
+**PostgreSQL 16** or newer is supported, and **19** is recommended. The PostgreSQL version isn't checked at startup, so an older server isn't rejected, but it is unsupported.
+
+## PostgreSQL
 
 This is what the [reference Compose](../getting-started/quick-start.md) sets up, and it needs no extra config beyond filling in the passwords.
 
@@ -25,7 +31,44 @@ This is what the [reference Compose](../getting-started/quick-start.md) sets up,
 services:
     romm:
         environment:
+            - ROMM_DB_DRIVER=postgresql
+            - DB_HOST=romm-db
+            - DB_PORT=5432
+    romm-db:
+        image: postgres:19
+        environment:
+            - POSTGRES_DB=romm
+            - POSTGRES_USER=romm-user
+            - POSTGRES_PASSWORD=<same-as-DB_PASSWD>
+        volumes:
+            - pg_data:/var/lib/postgresql
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "pg_isready",
+                    "-h",
+                    "127.0.0.1",
+                    "-U",
+                    "romm-user",
+                    "-d",
+                    "romm",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+```
+
+A new PostgreSQL major version can't open an older version's data directory, so don't change the image's major version on an existing install without migrating the data first.
+
+## MariaDB
+
+```yaml
+services:
+    romm:
+        environment:
             - ROMM_DB_DRIVER=mariadb
+            - DB_PORT=3306
             - DB_HOST=romm-db
     romm-db:
         image: mariadb:11
@@ -81,7 +124,7 @@ log_bin_trust_function_creators variable)
 ERROR:    [RomM][init] Failed to run database migrations
 ```
 
-This mainly affects external or managed database servers, where binary logging is commonly enabled on hardened or replicated instances. The `mariadb:11` container from the reference Compose is not affected out of the box, and neither is MySQL 8.0.22 or newer, which no longer requires `SUPER` for trigger DDL.
+This mainly affects external or managed database servers, where binary logging is commonly enabled on hardened or replicated instances. The `mariadb:11` container above is not affected out of the box, and neither is MySQL 8.0.22 or newer, which no longer requires `SUPER` for trigger DDL.
 
 Both fixes below have to be applied by an admin or root database user rather than the RomM user. The quickest one sets the global flag, though it is lost when the database restarts:
 
@@ -103,29 +146,6 @@ GRANT SUPER ON *.* TO 'romm-user'@'%';
 ```
 
 Restart RomM once the change is in place. A migration that failed this way is safe to re-run, and it picks up from wherever it stopped.
-
-## PostgreSQL
-
-```yaml
-services:
-    romm:
-        environment:
-            - ROMM_DB_DRIVER=postgresql
-            - DB_PORT=5432
-    romm-db:
-        image: postgres:16
-        environment:
-            - POSTGRES_DB=romm
-            - POSTGRES_USER=romm-user
-            - POSTGRES_PASSWORD=<same-as-DB_PASSWD>
-        volumes:
-            - pg_data:/var/lib/postgresql/data
-        healthcheck:
-            test: ["CMD-SHELL", "pg_isready -U romm-user -d romm"]
-            interval: 10s
-            timeout: 5s
-            retries: 5
-```
 
 ## Connection pooling
 

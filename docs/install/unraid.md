@@ -10,7 +10,7 @@ Unraid has two supported install paths:
 - **[Community Apps template](#community-apps-template)**: Install RomM and MariaDB as separate CA templates, which suits users who already manage containers one at a time
 - **[Docker Compose Manager](#docker-compose-manager)**: Drop in the standard `docker-compose.yml` and manage it with the Compose plugin. This path is recommended if you're comfortable editing Compose files and want parity with other deployments
 
-Both end up with the same running stack.
+The template path runs on MariaDB, and the Compose path runs on PostgreSQL.
 
 <!-- prettier-ignore -->
 !!! warning "Back up `appdata` before updates"
@@ -42,7 +42,7 @@ From **Apps** → search `mariadb`. Only the [official `mariadb`](https://hub.do
 
 ![community apps search results for MariaDB](https://github.com/user-attachments/assets/76f4b6ef-5b63-454f-9357-d2920b9afd0e)
 
-Fill in the env vars (names and sensible defaults are in the [reference `docker-compose.yml`](../getting-started/quick-start.md)). Set the network to **Custom: romm**.
+Fill in the env vars (see the [MariaDB compose](databases.md#mariadb)). Set the network to **Custom: romm**.
 
 ![MariaDB environment variables](https://github.com/user-attachments/assets/a11906c5-25b2-46f1-906b-451a9ee39dca)
 
@@ -56,7 +56,7 @@ From **Apps**, search `romm`, install the app labelled **OFFICIAL** (maintained 
 
 ![Official app](https://github.com/user-attachments/assets/57c4d47a-8604-4e8d-b05a-84dd68dda124)
 
-Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). Set the network type to `Custom: romm` here too.
+Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). It selects PostgreSQL, so set `ROMM_DB_DRIVER=mariadb` and `DB_PORT=3306` for the MariaDB from step 1. Set the network type to `Custom: romm` here too.
 
 ![Docker tab](https://github.com/user-attachments/assets/4c4210c2-ed00-4790-a945-65cbe33620b0)
 
@@ -89,7 +89,7 @@ Click the gear icon → **Edit Stack** → **Edit Compose**.
 
 ![Edit Stack](../resources/unraid/edit-stack.png)
 
-Paste the [reference `docker-compose.yml`](../getting-started/quick-start.md) and fill in your env vars (API keys, MariaDB creds, metadata providers). You can keep secrets in a separate `.env` file: edit the environment file via the gear icon.
+Paste the [reference `docker-compose.yml`](../getting-started/quick-start.md) and fill in your env vars (API keys, database creds, metadata providers). You can keep secrets in a separate `.env` file: edit the environment file via the gear icon.
 
 ![Edit Compose](../resources/unraid/unraid-compose.png)
 

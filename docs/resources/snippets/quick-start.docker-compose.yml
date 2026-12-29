@@ -1,7 +1,7 @@
 version: "3"
 
 volumes:
-    mysql_data:
+    pg_data:
     romm_resources:
     romm_redis_data:
 
@@ -11,10 +11,12 @@ services:
         container_name: romm
         restart: unless-stopped
         environment:
+            - ROMM_DB_DRIVER=postgresql
             - DB_HOST=romm-db
-            - DB_NAME=romm # Should match MARIADB_DATABASE in mariadb
-            - DB_USER=romm-user # Should match MARIADB_USER in mariadb
-            - DB_PASSWD= # Should match MARIADB_PASSWORD in mariadb
+            - DB_PORT=5432
+            - DB_NAME=romm # Should match POSTGRES_DB in romm-db
+            - DB_USER=romm-user # Should match POSTGRES_USER in romm-db
+            - DB_PASSWD= # Should match POSTGRES_PASSWORD in romm-db
             - ROMM_AUTH_SECRET_KEY= # Generate a key with `openssl rand -hex 32`
             - SCREENSCRAPER_USER= # These are the recommended metadata providers
             - SCREENSCRAPER_PASSWORD= # https://docs.romm.app/latest/getting-started/metadata-providers/#screenscraper
@@ -36,18 +38,17 @@ services:
                 restart: true
 
     romm-db:
-        image: mariadb:latest
+        image: postgres:19
         container_name: romm-db
         restart: unless-stopped
         environment:
-            - MARIADB_ROOT_PASSWORD= # Use a unique, secure password
-            - MARIADB_DATABASE=romm
-            - MARIADB_USER=romm-user
-            - MARIADB_PASSWORD=
+            - POSTGRES_DB=romm
+            - POSTGRES_USER=romm-user
+            - POSTGRES_PASSWORD= # Use a unique, secure password
         volumes:
-            - mysql_data:/var/lib/mysql
+            - pg_data:/var/lib/postgresql
         healthcheck:
-            test: [CMD, healthcheck.sh, --connect, --innodb_initialized]
+            test: [CMD, pg_isready, -h, 127.0.0.1, -U, romm-user, -d, romm]
             start_period: 30s
             start_interval: 10s
             interval: 10s

@@ -25,20 +25,20 @@ This page covers routine backups and restoring from them.
 !!! warning "Always stop the stack or use consistent snapshots"
     A live `cp -r` of the DB volume can copy an inconsistent state. Either bring the stack down briefly, or use `mysqldump`/`pg_dump` for a consistent logical dump.
 
+### DB dump (PostgreSQL)
+
+```sh
+docker exec romm-db pg_dump \
+  --username=romm-user --dbname=romm --clean --if-exists \
+  > romm-db-$(date +%F).sql
+```
+
 ### DB dump (MariaDB/MySQL)
 
 ```sh
 docker exec romm-db mariadb-dump \
   --user=romm-user --password=<DB_PASSWD> \
   --single-transaction --databases romm \
-  > romm-db-$(date +%F).sql
-```
-
-### DB dump (PostgreSQL)
-
-```sh
-docker exec romm-db pg_dump \
-  --username=romm-user --dbname=romm \
   > romm-db-$(date +%F).sql
 ```
 
@@ -61,8 +61,9 @@ set -euo pipefail
 STAMP=$(date +%F)
 DEST=/backup/romm
 
-docker exec romm-db mariadb-dump --user=romm-user --password=$DB_PASSWD \
-  --single-transaction --databases romm | gzip > "$DEST/db-$STAMP.sql.gz"
+# MariaDB or MySQL: use the mariadb-dump command above
+docker exec romm-db pg_dump --username=romm-user --dbname=romm \
+  --clean --if-exists | gzip > "$DEST/db-$STAMP.sql.gz"
 
 rsync -a --delete /srv/romm/assets/ "$DEST/assets/"
 rsync -a --delete /srv/romm/config/ "$DEST/config/"
@@ -78,13 +79,13 @@ Send it offsite however you already do (rclone to B2/S3, restic, borg). Remember
 ### Into an empty install
 
 1. Start a fresh stack with the same `ROMM_AUTH_SECRET_KEY` (if the secret changes, all sessions and invite links are invalidated).
-2. Wait for the first-run setup to finish, then stop the stack: `docker compose stop`.
+2. Wait for the first-run setup to finish, then stop the app and leave the database running: `docker compose stop romm`.
 3. Restore the DB:
 
 ```sh
-docker exec -i romm-db mariadb --user=root --password=<root-pw> romm < romm-db-2026-04-15.sql
-# or for Postgres:
 docker exec -i romm-db psql --username=romm-user --dbname=romm < romm-db-2026-04-15.sql
+# or for MariaDB:
+docker exec -i romm-db mariadb --user=root --password=<root-pw> romm < romm-db-2026-04-15.sql
 ```
 
 4. Restore `assets/`, `config/` and `resources/` to the mounted host paths.

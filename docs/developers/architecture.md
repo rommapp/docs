@@ -46,8 +46,8 @@ A running RomM container hosts several cooperating processes, each one an [s6-ov
 │  └───┬───┘          └──────────┘          └──────────┘  │ SQL
 │      │   static files (SPA, EmulatorJS, Ruffle)         ↓
 │      │                                           ┌──────────┐
-│      │                                           │ MariaDB  │
-│      ↓                                           │ (or PG/│
+│      │                                           │PostgreSQL│
+│      ↓                                           │(MariaDB, │
 │  /library /assets /resources                     │  MySQL)  │
 │  (host bind mounts)                              └──────────┘
 │                                                         │

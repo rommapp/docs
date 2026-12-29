@@ -33,8 +33,8 @@ You'll need:
 After a `nixos-rebuild switch`, RomM is up on that domain with a local PostgreSQL database and Redis instance (no credentials to manage) and an nginx virtual host serving the app. In-browser play, streamed downloads and RetroAchievements hashing work out of the box.
 
 <!-- prettier-ignore -->
-!!! note "PostgreSQL, not MariaDB"
-    The NixOS module uses PostgreSQL rather than the MariaDB default of the Docker setup. If you're migrating an existing instance from Docker, note that you can't reuse a MariaDB dump directly (see [Backup & Restore](backup-and-restore.md)).
+!!! note "Moving from a MariaDB install"
+    The NixOS module uses PostgreSQL, so you can't reuse a MariaDB dump directly (see [Backup & Restore](backup-and-restore.md)).
 
 Don't forget to open the firewall if the machine should be reachable from elsewhere:
 

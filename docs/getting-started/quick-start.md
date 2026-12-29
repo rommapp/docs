@@ -5,7 +5,7 @@ description: Get your instance running in about fifteen minutes
 
 # Quick Start
 
-This guide gets a RomM instance up and running with the default stack (MariaDB + Valkey) using Docker Compose. If you're on Unraid, Synology, TrueNAS, Kubernetes, or Railway, check out the [Install & Deploy](../install/index.md) section for platform-specific guides.
+This guide gets a RomM instance up and running with the default stack (PostgreSQL + Valkey) using Docker Compose. If you're on Unraid, Synology, TrueNAS, Kubernetes, or Railway, check out the [Install & Deploy](../install/index.md) section for platform-specific guides.
 
 ## Before you start
 
@@ -21,6 +21,10 @@ You'll need:
 
 ## 1. Write your `docker-compose.yml`
 
+<!-- prettier-ignore -->
+!!! warning "Already running on MariaDB?"
+    Keep your existing `docker-compose.yml` (see [Databases](../install/databases.md)).
+
 Start from the reference file shipped in the repo. A known-good, minimally edited version is included below. Save it as `docker-compose.yml` in an empty directory on your host.
 
 <!-- prettier-ignore -->
@@ -33,9 +37,8 @@ You'll want to edit the following values before launching:
 
 | Where     | Variable                  | What to put                                                                                          |
 | --------- | ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `romm-db` | `MARIADB_ROOT_PASSWORD`   | A long, randomly generated password.                                                                 |
-| `romm-db` | `MARIADB_PASSWORD`        | A separate long, randomly generated password.                                                        |
-| `romm`    | `DB_PASSWD`               | Must match `MARIADB_PASSWORD` above.                                                                 |
+| `romm-db` | `POSTGRES_PASSWORD`       | A long, randomly generated password.                                                                 |
+| `romm`    | `DB_PASSWD`               | Must match `POSTGRES_PASSWORD` above.                                                                |
 | `romm`    | `ROMM_AUTH_SECRET_KEY`    | Generate with `openssl rand -hex 32` and keep it secret.                                             |
 | `romm`    | Metadata provider creds   | Fill in only the providers you've registered with (see [Metadata Providers](metadata-providers.md)). |
 | `romm`    | `/path/to/library` volume | Host path to the directory containing your `roms/` folder.                                           |
@@ -64,7 +67,7 @@ From the directory containing your `docker-compose.yml`:
 docker compose up -d
 ```
 
-On the first run Docker will pull `rommapp/romm:latest` and `mariadb:latest`, bring up the database, wait for the healthcheck, then bring up the app. If you dropped the `romm-db` service and pointed RomM at a MariaDB or MySQL server you already run, read the [binary logging prerequisite](../install/databases.md#binary-logging-and-trigger-privileges) first, because migrations fail at startup without it. Verify everything is running:
+On the first run Docker will pull `rommapp/romm:latest` and `postgres:19`, bring up the database, wait for the healthcheck, then bring up the app. If you dropped the `romm-db` service and pointed RomM at a MariaDB or MySQL server you already run, set `ROMM_DB_DRIVER` and `DB_PORT` to match it (see [Databases](../install/databases.md)). Read the [binary logging prerequisite](../install/databases.md#binary-logging-and-trigger-privileges) first too, because migrations fail at startup without it. Verify everything is running:
 
 ```sh
 docker ps -f name=romm
