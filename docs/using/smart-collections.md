@@ -85,7 +85,7 @@ Set a minimum, a maximum, or both in the gallery's filter drawer. The rating is 
 
 ## Release types
 
-A release type says what kind of release a game is, when it isn't a standard retail one. Some types are read from the tags in the file name:
+Release types mark games that aren't standard retail releases. Some are read from the tags in the file name:
 
 | Type          | Read from                                                                         |
 | ------------- | --------------------------------------------------------------------------------- |

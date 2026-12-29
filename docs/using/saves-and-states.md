@@ -103,7 +103,7 @@ When you share a save or state with other users, they see its author but not its
 
 ## Downloading all your save data
 
-You can download every save, state, screenshot and memory card you own as one zip, for a backup or to move to another server. Files are grouped by platform and game. Saves and states of games that were removed from the library are in a `removed_games` folder, and `manifest.json` lists each file with its game's hashes.
+You can download every save, state, screenshot and memory card you own as one zip to keep as a backup. Files are grouped by platform and game. Saves and states of games that were removed from the library are in a `removed_games` folder, and `manifest.json` lists each file with its game's hashes.
 
 Over the API, it's `GET /api/export/save-data` with the `assets.read` scope.
 

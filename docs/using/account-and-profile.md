@@ -33,8 +33,6 @@ You can replace the default purple with one of six preset colors or one you choo
 
 ## Linked accounts
 
-You can link accounts from other services to your profile:
-
 - [RetroAchievements](retroachievements.md#linking-your-account): progress and unlocks for retro games
 - [Steam](steam-library.md): the games you own and their achievements
 
