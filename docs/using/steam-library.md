@@ -11,7 +11,7 @@ This is separate from the [Steam metadata source](../getting-started/metadata-pr
 
 ## Server setup
 
-The server owner sets a Steam Web API key, which you can create at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey), and the public address Steam returns to after sign-in:
+The server owner sets two things: a Steam Web API key, created at [steamcommunity.com/dev/apikey](https://steamcommunity.com/dev/apikey), and the public address that Steam returns to after sign-in.
 
 ```yaml
 environment:
@@ -20,13 +20,13 @@ environment:
     - ENABLE_SCHEDULED_STEAM_LIBRARY_SYNC=true # optional, syncs every linked account nightly
 ```
 
-One key covers every user, and the Steam options stay hidden until it's set. `SCHEDULED_STEAM_LIBRARY_SYNC_CRON` changes when the scheduled sync runs (see [Scheduled Tasks](../administration/scheduled-tasks.md)).
+One key covers every user, and Steam accounts can't be linked until it's set. `SCHEDULED_STEAM_LIBRARY_SYNC_CRON` changes when the scheduled sync runs (see [Scheduled Tasks](../administration/scheduled-tasks.md)).
 
-Turn on `STEAM_API_ENABLED` or another metadata source too, so imported games get covers and descriptions.
+Turn on `STEAM_API_ENABLED` or another metadata source too, so that imported games get covers and descriptions.
 
 ## Linking your account
 
-Sign in through Steam from your profile. Steam only confirms which account you own, so your Steam password is never shared with RomM. The first sync starts right away, and you can start another at any time.
+You link an account by signing in on Steam's own site. Steam only confirms which account is yours, so RomM never sees your Steam password. The first sync starts right away, and you can start another at any time.
 
 **Game details** must be set to **Public** in your Steam privacy settings, or the sync fails with a message that says so.
 
@@ -37,9 +37,7 @@ Sign in through Steam from your profile. Steam only confirms which account you o
 - If you later add the game's files and they match the same Steam ID, the next sync removes the metadata-only entry.
 - A game your account no longer owns stops counting as owned, but its entry stays in the library.
 
-<!-- prettier-ignore -->
-!!! warning "Imported games are shared"
-    Metadata-only entries join the shared library, so other users see them too. Only the record of who owns a game is kept per user.
+Imported games join the shared library, so other users see them too. Only the record of who owns a game is kept per user.
 
 ## Achievements
 
@@ -54,7 +52,7 @@ Two filters work in the gallery and in [smart collections](smart-collections.md)
 
 ## Unlinking
 
-Unlinking forgets which games your account owns and the achievements that were synced. The games it added stay in the library.
+Unlinking forgets which games your account owns and the achievements that were synced. Games that were imported from the account stay in the library.
 
 ## API
 

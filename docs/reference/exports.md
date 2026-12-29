@@ -123,7 +123,7 @@ Content-Type: application/json
 
 ## Artwork
 
-Both exports write the artwork shown in RomM for each game, so [custom artwork](../using/custom-artwork.md) comes first and any provider can fill the rest. The `<marquee>` tag in `gamelist.xml` takes the logo, or the marquee when there's no logo.
+Both exports write the same artwork that RomM shows for each game: your [custom artwork](../using/custom-artwork.md) where there is some, and a provider's otherwise. The `<marquee>` tag in `gamelist.xml` takes the logo, or the marquee when there's no logo.
 
 ## Re-running on changes
 
@@ -134,7 +134,7 @@ Exports don't rerun on every metadata edit. They run on:
 
 ## Save data
 
-Saves, states, screenshots and memory cards have an export of their own (see [Downloading all your save data](../using/saves-and-states.md#downloading-all-your-save-data)).
+Saves, states, screenshots and memory cards are exported separately (see [Downloading all your save data](../using/saves-and-states.md#downloading-all-your-save-data)).
 
 ## See also
 

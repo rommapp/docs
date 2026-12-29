@@ -29,7 +29,7 @@ Most platforms in the table below have more than one core available. RomM rememb
 
 ## Shaders
 
-Server owners can add their own shaders to the in-game Shaders menu and set a default for each core (see [Custom shaders](../../reference/configuration-file.md#custom-shaders)).
+Server owners can add their own shaders for players to choose from, and set a default for each core (see [Custom shaders](../../reference/configuration-file.md#custom-shaders)).
 
 ## Browser cache
 

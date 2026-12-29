@@ -49,7 +49,7 @@ RetroArch covers dozens of platforms from the one container. Out of the box the 
 
 ROMs are launched as plain files, so archives won't work and you need to extract them first.
 
-Firmware uploaded to a game's platform is sent along at launch, so you don't have to install it again inside the container (see [Firmware Management](../administration/firmware-management.md)). An older broker without this feature ignores it.
+Firmware uploaded to a game's platform is sent along at launch, so you don't have to install it again inside the container (see [Firmware Management](../administration/firmware-management.md)). Older brokers that don't support this ignore the firmware.
 
 ### Picking a RetroArch core
 
@@ -96,11 +96,11 @@ These are kept apart from the [saves and states](saves-and-states.md) that in-br
 
 This is the save data the game itself writes: NAND, battery saves, the emulated user profile. When a session ends, RomM zips the lot off the container and stores it as a single save, so it all stays together. On platforms with no save states, this is the only thing keeping your progress.
 
-These saves are filed in your [save channels](saves-and-states.md#channels-and-snapshots). A session starts from the channel with your newest current snapshot, or from the channel and snapshot you pick at launch, and its exit adds the next snapshot. If another device moved the channel on while you played, your exit is kept as a branch. Containers with `memory_card_sync` on don't use channels.
+These saves are filed in your [save channels](saves-and-states.md#channels-and-snapshots). A session starts from the channel with your newest current snapshot, or from the channel and snapshot you pick at launch, and adds the next snapshot when it ends. If another device added a snapshot to the channel while you played, yours is kept as a branch. Containers with `memory_card_sync` on don't use channels.
 
-Resuming a save state also restores the in-game saves filed at the same exit, so an older state isn't loaded under a newer save.
+Resuming a save state also restores the in-game saves that were stored at the same exit, so an older state isn't loaded under a newer save.
 
-Picking an older save only works when the broker clears the container's own saves before restoring. The emulators known to do that offer the picker by default, and [`clears_stale_saves`](../reference/configuration-file.md#streamingcontainers) overrides it.
+Picking an older save only works when the broker clears the container's own saves before restoring. The save picker is offered by default for emulators whose brokers are known to do that, and [`clears_stale_saves`](../reference/configuration-file.md#streamingcontainers) overrides the default.
 
 ### Memory cards
 
@@ -141,16 +141,16 @@ The host can switch to another game without ending the session, so guests stay c
 
 This needs a `protocol: webstation` container with romm-broker v0.17.0 or newer. A game can't be picked when:
 
-- it's the one already running
-- the container doesn't serve its platform
-- a player in the session isn't allowed to see it
-- its emulator can't switch games
+- the game is already running
+- the container doesn't serve the game's platform
+- a player in the session isn't allowed to see the game
+- the game's emulator doesn't support switching
 
 API clients list the games with `GET /api/streaming/sessions/{platform}/swap-candidates?collection_id=` and switch with `POST /api/streaming/sessions/{platform}/swap-game`. Follow the [`streaming:swap-phase`](../developers/websockets.md#emulator-streaming) event rather than waiting for the response, because a slow launch can outlast a proxy's timeout.
 
 ## Losing access
 
-If a player loses the streaming permission, or can no longer see the game, their session is saved and then ended.
+If a player loses the streaming permission, or loses access to the game, their session is saved and then ended.
 
 ## Administration
 

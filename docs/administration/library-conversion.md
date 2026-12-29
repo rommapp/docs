@@ -40,13 +40,13 @@ rom-converto's [key file docs](https://github.com/DevYukine/rom-converto/blob/ma
 
 ## Games in archives
 
-Games in `.zip`, `.7z`, `.rar`, `.tar`, `.tar.gz` and `.tgz` archives work too:
+Games in `.zip`, `.7z`, `.rar`, `.tar`, `.tar.gz` and `.tgz` archives are supported, with some limits:
 
 - **Scans** read title IDs from them.
 - **Downloads** can be converted when the archive holds exactly one image.
 - **Convert library** replaces an archive only when it holds nothing but the image, or a `.cue` sheet and its tracks, and hasn't changed since the last scan.
 
-Archives are unpacked to `/tmp`, or to `ROMM_TMP_PATH` when it's set. Switch, Wii U, PS3 and Xbox 360 archives only get their title IDs read, because converting needs details that a scan doesn't record for those platforms.
+Archives are unpacked to `/tmp`, or to `ROMM_TMP_PATH` when it's set. Switch, Wii U, PS3 and Xbox 360 archives can't be converted, because scans don't record what's inside archives on those platforms. Their title IDs are still read.
 
 ## Configuration
 

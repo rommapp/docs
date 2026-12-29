@@ -21,7 +21,7 @@ A device registered with `sync_mode: "push_pull"` doesn't call the sync API. Ins
 
 Device owners choose where their device syncs, so each transport has an admin-controlled allowlist: `known_hosts` for SSH and `SYNC_CONSOLE_HOSTS` for consoles. A destination that isn't listed is refused before any connection is opened.
 
-Push-pull syncs run on their own `sync` queue. The Docker image starts a worker for it when `ENABLE_SYNC_PUSH_PULL` is on. If you run your own RQ workers, add one for that queue, or scheduled syncs never run.
+Push-pull syncs run on their own `sync` queue. The Docker image starts a worker for it when `ENABLE_SYNC_PUSH_PULL` is on. If you run your own RQ workers, add one for that queue. Scheduled syncs don't run without it.
 
 ## What syncs
 
@@ -95,7 +95,7 @@ A PlayStation 3 running [webMAN MOD](https://github.com/aldostools/webMAN-MOD) o
 - **FTP port**: defaults to `21` on a PS3 and `2121` on a PS4.
 - **User profile**: the profile whose saves sync, given as its folder name under `/dev_hdd0/home` on a PS3 or `/user/home` on a PS4.
 
-`POST /api/devices/console-probe` checks that a console's FTP server answers and lists its user profiles. It needs `devices.write`, and the address has to be in `SYNC_CONSOLE_HOSTS`.
+`POST /api/devices/console-probe` checks that a console's FTP server answers and lists its user profiles. It requires the `devices.write` scope, and the console's address has to be in `SYNC_CONSOLE_HOSTS`.
 
 Each save folder in the profile's `savedata/` is a slot, matched to a ROM by the title ID its name starts with. If no ROM has that title ID, the game's title is matched against ROM names instead. The title comes from the save's `PARAM.SFO` on a PS3, and from the installed game's metadata on a PS4, because PS4 saves are encrypted. An incomplete save folder is left for the next run.
 

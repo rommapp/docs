@@ -8,7 +8,7 @@ description: Logs, error tracking and telemetry
 These tools show what RomM is doing, which helps most when debugging a scan or task. The observability stack includes:
 
 - **Container logs**: always available, the first stop
-- **`/api/heartbeat/live`** endpoint: a cheap check that the server is up, for uptime monitors
+- **`/api/heartbeat/live`** endpoint: a lightweight check that the server is up, for uptime monitors
 - **`/api/heartbeat`** endpoint: config summary and provider health
 - **Sentry**: opt-in error tracking with stack traces
 - **OpenTelemetry**: opt-in distributed tracing + metrics
@@ -61,7 +61,7 @@ The [audit log](audit-log.md) records what users did, such as who downloaded or 
 
 ## `/api/heartbeat/live`
 
-Point your uptime monitor here. It returns `200` with `{"status": "ok"}` when the API process is up, without signing in. It doesn't touch the database, Valkey or the disk, so it's cheap to poll, but it also stays up when one of those is down.
+Point your uptime monitor at this endpoint. It needs no login, and returns `200` with `{"status": "ok"}` while the API process is running. The database, Valkey and the disk aren't checked, so polling it often costs little, but it still returns `200` when one of them is down.
 
 ```bash
 curl -fsS https://demo.romm.app/api/heartbeat/live > /dev/null \
@@ -69,7 +69,7 @@ curl -fsS https://demo.romm.app/api/heartbeat/live > /dev/null \
   || echo "down"
 ```
 
-The Docker image uses it as its `HEALTHCHECK`, so `docker ps` shows whether the container is healthy, and Compose services can wait for it with `condition: service_healthy`. The check allows 5 minutes for database migrations at startup before it counts failures. On Kubernetes, use it as the liveness probe.
+The Docker image uses this endpoint as its `HEALTHCHECK`, so `docker ps` shows whether the container is healthy, and Compose services can wait for it with `condition: service_healthy`. The check allows 5 minutes for database migrations at startup before it counts failures. On Kubernetes, use the endpoint as the liveness probe.
 
 ## `/api/heartbeat`
 
@@ -79,7 +79,7 @@ This single-request endpoint returns health and config information. It works whe
 GET /api/heartbeat
 ```
 
-It lists the platform folders on disk for callers who may see them, so use [`/api/heartbeat/live`](#apiheartbeatlive) for frequent polling.
+The response lists the platform folders on disk for callers who may see them, which means reading the disk on each request. Use [`/api/heartbeat/live`](#apiheartbeatlive) for frequent polling instead.
 
 Per-metadata provider health:
 

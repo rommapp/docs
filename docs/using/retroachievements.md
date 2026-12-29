@@ -19,11 +19,11 @@ A play session on a game matched to RetroAchievements also queues a sync for tha
 
 ## Earning achievements in streamed games
 
-Games played through [Emulator Streaming](emulator-streaming.md) can unlock achievements once you sign in to RetroAchievements with your username and password from your profile. The password is used once and isn't stored. An encrypted login token is kept instead, and it's sent to the streaming container when you launch a game.
+Games played through [Emulator Streaming](emulator-streaming.md) can unlock achievements once you've linked your RetroAchievements username and password. The password is used once and isn't stored. An encrypted login token is kept instead, and it's sent to the streaming container when you launch a game.
 
-The token lapses after a year without use, and linking again renews it. Changing or clearing your RetroAchievements username removes it.
+The token expires after a year without use, and linking again gives you a new one. Changing or clearing your RetroAchievements username removes it.
 
-Over the API, `POST /api/users/{id}/ra/login` links the login and `DELETE` on the same path removes it. Both need `me.write` and only work on your own account. Linking is limited to 5 attempts a minute.
+Over the API, `POST /api/users/{id}/ra/login` links the login and `DELETE` on the same path removes it. Both require the `me.write` scope and only work on your own account. Linking is limited to 5 attempts a minute.
 
 ## Hardcore mode
 

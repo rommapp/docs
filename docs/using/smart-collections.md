@@ -95,7 +95,7 @@ A release type says what kind of release a game is, when it isn't a standard ret
 | `homebrew`    | `(Homebrew)`                                                                      |
 | `unlicensed`  | `(Unl)`                                                                           |
 
-The rest are only set by hand: `color_patch`, `fan_game`, `total_conversion`, `randomizer`, `demake`, `port`, `utility` and `tech_demo`. A list you set yourself replaces the types read from the file name. Over the API, it's `release_types` in `raw_manual_metadata` on `PUT /api/roms/{id}`.
+The other types can only be set by hand: `color_patch`, `fan_game`, `total_conversion`, `randomizer`, `demake`, `port`, `utility` and `tech_demo`. A list you set yourself replaces the types read from the file name. Over the API, set `release_types` in `raw_manual_metadata` on `PUT /api/roms/{id}`.
 
 ## Examples
 

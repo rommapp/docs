@@ -223,7 +223,7 @@ This records the device's sync baseline for the save. `content_hash` is optional
 
 ### Linking a save to app data
 
-A save that only loads with a certain console identity can record which one it was made with. Send the MD5 of the [app data](app-data.md#linking-a-save-to-a-value) value as `appdata_hash` when you upload or update the save, and the save returns it.
+A save that only loads with a certain console identity can record which identity it was made with. Send the MD5 of the [app data](app-data.md#linking-a-save-to-a-value) value as `appdata_hash` when you upload or update the save, and the save's API responses include it.
 
 ### Converting saves
 

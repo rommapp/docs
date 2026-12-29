@@ -16,9 +16,9 @@ RomM uses socket.io for real-time communication over two endpoints:
 
 The default namespace on `/ws/socket.io` and the netplay endpoint authenticate with the browser's session cookie, and the handshake binds the socket to the login session in `romm_session`. A socket without a valid session still connects, but it joins no room, so it never receives events addressed to a user or the scan broadcasts, and the events that act on a user's behalf (`scan`, `activity:*`) are rejected or ignored.
 
-Both endpoints only accept a browser whose `Origin` is the instance's own address or is listed in `ROMM_CORS_ALLOWED_ORIGINS` (see [Forward the host and scheme](../install/reverse-proxy.md#forward-the-host-and-scheme)). Clients that send no `Origin`, such as native apps, aren't affected.
+Both endpoints only accept browser connections whose `Origin` is the instance's own address or is listed in `ROMM_CORS_ALLOWED_ORIGINS` (see [Forward the host and scheme](../install/reverse-proxy.md#forward-the-host-and-scheme)). Clients that send no `Origin`, such as native apps, aren't affected.
 
-The netplay endpoint also accepts a [Client API Token](client-api-tokens.md) when there is no session cookie, in the handshake's `auth` payload or an `Authorization: Bearer` header. The token's scopes are checked on every room event, and revoking it closes the socket.
+Without a session cookie, the netplay endpoint accepts a [Client API Token](client-api-tokens.md), sent in the handshake's `auth` payload or an `Authorization: Bearer` header. The token's scopes are checked on every room event, and revoking the token closes the socket.
 
 Signing out, or revoking a session, disconnects every socket that session opened, on both endpoints and on every worker, and the client has to sign in again before it reconnects.
 
@@ -36,7 +36,7 @@ const socket = io("https://demo.romm.app/devices", {
 
 The handshake is refused with `unauthorized` unless the token is live, bound to a device, and holds `devices.read` (as does its owner), and with `disabled` when `DEVICE_INSTALL_ENABLED=false`. While connected, the device counts as online for `GET /api/devices/online`, until the socket closes because the token expired or was revoked, or the device was deleted.
 
-A device also receives its owner's events, as long as its token holds the scope they need:
+A device also receives its owner's events, as long as its token holds the scope each one requires:
 
 | Events                                                                      | Scope            |
 | --------------------------------------------------------------------------- | ---------------- |

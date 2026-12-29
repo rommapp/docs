@@ -44,13 +44,13 @@ The values for the gallery's filter dropdowns come from `GET /api/roms/filter-va
 | `fs_size_bytes`, `hltb_main_story`        | Size or length ranges                                           |
 | `rating`, `difficulty`                    | Each value                                                      |
 
-Games without a value are grouped under `Unknown`. Send `with_char_index=false` when you don't need the groups, because counting them takes time.
+Games without a value are grouped under `Unknown`. Send `with_char_index=false` when you don't need the groups, because working them out takes time.
 
 A search that takes longer than 15 seconds returns `503`. Ask for a more specific term rather than retrying the same one.
 
 ## Listing media files
 
-`GET /api/roms/media` lists the media files stored for up to 500 `rom_ids`, a `platform_id`, or both. It needs `roms.read`. Each file has its type, size, format and modification time, so a client can work out what to download without a request per file. Only the copy shown for each type is listed, unless you send `include_shadowed=true`.
+`GET /api/roms/media` lists the media files stored for up to 500 `rom_ids`, a `platform_id`, or both, and requires the `roms.read` scope. Each file is listed with its type, size, format and modification time, so a client can work out what to download without a request per file. Only the copy shown for each type is listed, unless you send `include_shadowed=true`.
 
 ## Request limits
 
@@ -61,7 +61,7 @@ A search that takes longer than 15 seconds returns `503`. Ask for a more specifi
 | ROM IDs in a bulk action's body             | 50,000                 | `422`          |
 | Most other lists, such as a filter's values | 1,000                  | `422`          |
 
-File uploads have limits of their own (see [Uploads](../using/uploads.md)). A `422` response lists at most 20 errors and doesn't repeat the values you sent.
+File uploads have separate limits (see [Uploads](../using/uploads.md)). A `422` response lists at most 20 errors and doesn't repeat the values you sent.
 
 ## Starting a scan
 

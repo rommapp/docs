@@ -7,7 +7,7 @@ description: Upload your own box art, logos, bezels and videos
 
 You can upload, replace or remove a game's artwork, and your files take priority over anything a [metadata provider](../getting-started/metadata-providers.md) supplies. This needs the `roms.write` permission.
 
-Covers, manuals and screenshots have uploads of their own (see [Uploads](uploads.md)). This page is about every other kind.
+Covers, manuals and screenshots are uploaded separately (see [Uploads](uploads.md)).
 
 ## Where files are stored
 
@@ -34,11 +34,11 @@ Renaming a game renames its media files too. Two games in the same folder whose 
 
 ## Adding files by hand
 
-You can also copy files into these folders yourself. Every scan type picks them up for all of the platform's games. A file identical to artwork already downloaded from a provider is skipped, so exported artwork doesn't turn into custom artwork.
+You can also copy files into these folders yourself, and any type of scan finds them for all of the platform's games. A file identical to artwork already downloaded from a provider is skipped, so exported artwork doesn't turn into custom artwork.
 
 ## Removing artwork
 
-Removing your file deletes it from the media folder, and the provider's artwork shows again. Artwork from a provider can't be removed this way, only replaced.
+Removing your file deletes it from the media folder, and the provider's artwork shows again. Artwork from a provider can only be replaced, not removed.
 
 ## Limits
 
@@ -46,7 +46,7 @@ Each file can be up to [`MAX_ASSET_UPLOAD_SIZE_BYTES`](../reference/environment-
 
 ## API
 
-`PUT /api/roms/{id}?media_type=bezel` takes the file as `media_file`. `remove_media` takes a list of types to delete.
+To upload a file, send it as `media_file` to `PUT /api/roms/{id}` with its type in the query, such as `?media_type=bezel`. To delete files, send a list of types as `remove_media`.
 
 To read artwork back:
 

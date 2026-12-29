@@ -22,7 +22,7 @@ For third-party clients, see the [Community section in the README](https://githu
 
 Desktop apps can register the `romm://` link scheme, so that a game's page can open the game in the app. The link is `romm://play/<rom id>`. It carries no server address or token, because the app uses the server it's already paired with.
 
-The action is off by default. Each user turns it on under **Open in an installed app** in the user interface settings, separately in every browser. It isn't offered for games with no file on disk.
+The action is opt-in, and each user turns it on separately in every browser. Games with no file on disk don't have it.
 
 ## Argosy Launcher
 
