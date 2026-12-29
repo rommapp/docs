@@ -121,12 +121,20 @@ Content-Type: application/json
 }
 ```
 
+## Artwork
+
+Both exports write the artwork shown in RomM for each game, so [custom artwork](../using/custom-artwork.md) comes first and any provider can fill the rest. The `<marquee>` tag in `gamelist.xml` takes the logo, or the marquee when there's no logo.
+
 ## Re-running on changes
 
 Exports don't rerun on every metadata edit. They run on:
 
 - **Next scan**: when enabled, exports run as part of scan completion.
 - **Manual trigger** via the API above
+
+## Save data
+
+Saves, states, screenshots and memory cards have an export of their own (see [Downloading all your save data](../using/saves-and-states.md#downloading-all-your-save-data)).
 
 ## See also
 

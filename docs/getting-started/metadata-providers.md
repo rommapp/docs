@@ -158,7 +158,7 @@ Game completion times will be added to a new tab on the details page for support
 
 ### Steam
 
-[Steam](https://store.steampowered.com/) is a metadata source for the `win`, `linux` and `mac` platforms. Enable it with `STEAM_API_ENABLED=true`. It needs no API key, no account, and no rate-limit sign-up. You get the title, description, capsule art, screenshots, genres, developers, publishers, release date, game modes and the Metacritic score.
+[Steam](https://store.steampowered.com/) is a metadata source for the `win`, `linux` and `mac` platforms. Enable it with `STEAM_API_ENABLED=true`. It needs no API key, no account, and no rate-limit sign-up. `STEAM_API_KEY` is only for importing the games each user owns (see [Steam Library](../using/steam-library.md)). You get the title, description, capsule art, screenshots, genres, developers, publishers, release date, game modes and the Metacritic score.
 
 ```yaml
 scan:
@@ -432,6 +432,6 @@ When multiple providers return different values for the same field, the winner i
 
 A provider that isn't enabled is skipped wherever it sits in the list, so leaving all of them in place costs nothing.
 
-A game's name, cover and screenshots follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one. Locked fields ignore the order and keep their value, and most fields lock when you edit them by hand (see [Locked Fields](../using/locked-fields.md)).
+A game's name, cover, screenshots and genres follow that order however many scans it took to match them, so an **Unmatched** or **Update** scan that adds a lower-ranked provider doesn't override a higher-ranked one. After you reorder the list, genres change on the next **Update** or **Complete** scan. Locked fields ignore the order and keep their value, and most fields lock when you edit them by hand (see [Locked Fields](../using/locked-fields.md)).
 
 Reorder these lists to taste. For example, put `ss` first if you prefer ScreenScraper boxart, or move `hltb` up if you care about completion times more than descriptions (see the full [Configuration File reference](../reference/configuration-file.md) for everything `scan.priority` can do).

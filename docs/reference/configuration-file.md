@@ -373,7 +373,7 @@ Which media types to fetch during a scan, primarily for ScreenScraper and the ga
 | `logo`             | Clear/wheel logo art.                        |
 | `fanart`           | Community-uploaded fan art.                  |
 | `bezel`            | EmulatorJS-compatible bezel.                 |
-| `manual`           | PDF manual. Enabled by default.              |
+| `manual`           | Game manual. Enabled by default.             |
 | `video`            | Gameplay video (big files, watch your disk). |
 | `video_normalized` | Loudness-normalised gameplay video.          |
 
@@ -541,6 +541,24 @@ emulatorjs:
 
 Core names must match the EmulatorJS core identifier exactly. To discover core names and per-core option keys, turn on `debug: true`, load a game in that core, open the browser console, filter for "option", and copy the keys you care about. The upstream reference is [EmulatorJS core options](https://emulatorjs.org/docs4devs/settings/).
 
+#### Custom shaders
+
+Put `.glslp` presets in a `shaders` folder next to `config.yml` (`/romm/config/shaders`), along with the files they use. Each preset is added to the in-game Shaders menu, and subfolders work too. Use the preset's path in that folder to make it a core's default:
+
+```yaml
+emulatorjs:
+    settings:
+        snes9x:
+            shader: crt/crt-geom.glslp
+        default:
+            shader: crt-easymode # one that ships with EmulatorJS
+```
+
+- Only GLSL shaders (`.glsl`, `.glslp`) and images (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.tga`) work.
+- A file can be up to 512 KB, and all shaders together up to 5 MB.
+- A preset that uses a missing, unsupported or oversized file, or one outside the folder, is skipped with a warning in the log.
+- An unknown shader name turns the shader off.
+
 ### `emulatorjs.controls`
 
 Map keyboard and controller buttons per core, per player.
@@ -609,20 +627,21 @@ streaming:
 
 Add one entry per container, not per platform. A container serves every platform listed in its `platforms` map, and its own keys are the defaults for all of them.
 
-| Key                  | Required | Purpose                                                                                                                                                                               |
-| -------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `host`               | Yes      | Browser-facing Selkies web UI, served over **HTTPS**, or a path when reverse proxied onto RomM's own origin                                                                           |
-| `platforms`          | Yes      | Map of [platform slug](../platforms/supported-platforms.md) to the emulator serving it, or to an override block                                                                       |
-| `protocol`           | No       | `webstation`. When omitted, the entry is read as a deprecated per-emulator broker mod                                                                                                 |
-| `label`              | No       | Name for the container, shown in the fleet view. The play action is named after the emulator instead                                                                                  |
-| `subfolder`          | No       | URL prefix the broker is served under, matching the container's `SUBFOLDER`                                                                                                           |
-| `broker_host`        | No       | Server-to-broker API base. Derived from `host` when omitted, and **required** when `host` is a path                                                                                   |
-| `broker_secret`      | No       | Secret for this container. Overrides the `STREAMING_BROKER_SECRET` env var, which covers containers that set none                                                                     |
-| `library_path`       | No       | In-container path to the RomM library, if it is mounted somewhere other than the default `/romm/library`                                                                              |
-| `emulator`           | No       | Lowercased name grouping states and memory cards. Ignored when `platforms` is used, since each platform's own emulator names them                                                     |
-| `memory_card_sync`   | No       | Sync the whole memory card to the RomM library. Ignored only on platforms known to have no card (`wii`, `psx`, `ps3`, `ps4`, `xbox`, `xbox360`, `wiiu`, `3ds`, `switch`)              |
-| `core`               | No       | RetroArch only, set on a platform: the libretro core to boot instead of the broker's default. See [Picking a RetroArch core](../using/emulator-streaming.md#picking-a-retroarch-core) |
-| `experimental_cores` | No       | `true` lets a `core` the broker lists as known broken launch anyway. Set on the container or a platform block, where the platform wins                                                |
+| Key                  | Required | Purpose                                                                                                                                                                                                         |
+| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `host`               | Yes      | Browser-facing Selkies web UI, served over **HTTPS**, or a path when reverse proxied onto RomM's own origin                                                                                                     |
+| `platforms`          | Yes      | Map of [platform slug](../platforms/supported-platforms.md) to the emulator serving it, or to an override block                                                                                                 |
+| `protocol`           | No       | `webstation`. When omitted, the entry is read as a deprecated per-emulator broker mod                                                                                                                           |
+| `label`              | No       | Name for the container, shown in the fleet view. The play action is named after the emulator instead                                                                                                            |
+| `subfolder`          | No       | URL prefix the broker is served under, matching the container's `SUBFOLDER`                                                                                                                                     |
+| `broker_host`        | No       | Server-to-broker API base. Derived from `host` when omitted, and **required** when `host` is a path                                                                                                             |
+| `broker_secret`      | No       | Secret for this container. Overrides the `STREAMING_BROKER_SECRET` env var, which covers containers that set none                                                                                               |
+| `library_path`       | No       | In-container path to the RomM library, if it is mounted somewhere other than the default `/romm/library`                                                                                                        |
+| `emulator`           | No       | Lowercased name grouping states and memory cards. Ignored when `platforms` is used, since each platform's own emulator names them                                                                               |
+| `memory_card_sync`   | No       | Sync the whole memory card to the RomM library. Ignored only on platforms known to have no card (`wii`, `psx`, `ps3`, `ps4`, `xbox`, `xbox360`, `wiiu`, `3ds`, `switch`)                                        |
+| `core`               | No       | RetroArch only, set on a platform: the libretro core to boot instead of the broker's default. See [Picking a RetroArch core](../using/emulator-streaming.md#picking-a-retroarch-core)                           |
+| `experimental_cores` | No       | `true` lets a `core` the broker lists as known broken launch anyway. Set on the container or a platform block, where the platform wins                                                                          |
+| `clears_stale_saves` | No       | Whether the broker clears the container's own saves before restoring one, which lets players pick an older save. On by default for the emulators known to do it. Set it to `false` for a broker that keeps them |
 
 Each `platforms` value is either the emulator name on its own, `retroarch:<core>` to pick a RetroArch core, or a block overriding `emulator`, `label`, `memory_card_sync`, `core` and `experimental_cores` for that platform.
 

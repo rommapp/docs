@@ -67,7 +67,7 @@ The server also caps each slot's own version history at `MAX_SAVES_PER_SLOT` (`0
 
 ## Converting saves for another emulator
 
-A save can be downloaded already converted for the emulator that will load it, so a client without [sigil](https://github.com/rommapp/argosy-sigil) (the library RomM uses for this) still gets a file its core reads. A save pushed from melonDS, for example, downloads as a `.dsv` that DeSmuME loads, and a Genesis Plus GX save comes back sized and padded the way PicoDrive expects. Nintendo DS, Game Boy Advance, Mega Drive, 32X, Master System and Game Gear saves convert this way, along with memory-card platforms such as PlayStation, PlayStation 2 and GameCube, where only the game's own saves on a shared card are touched.
+A save can be downloaded already converted for the emulator that will load it, so a client without [sigil](https://github.com/rommapp/argosy-sigil) (the library RomM uses for this) still gets a file its core reads. A save pushed from melonDS, for example, downloads as a `.dsv` that DeSmuME loads, and a Genesis Plus GX save comes back sized and padded the way PicoDrive expects. Nintendo DS, Game Boy Advance, Mega Drive, 32X, Master System and Game Gear saves convert this way, along with memory-card platforms such as PlayStation, PlayStation 2 and GameCube, where only the game's own saves on a shared card are touched. Xbox 360 saves can be converted for Xenia, and Xbox saves for xemu and X1 BOX, where the game's saves are merged into the emulator's drive image. Gopher64 and redream are supported too.
 
 Conversion reads the hashes and [title IDs](../administration/scanning-and-watcher.md#title-ids-read-from-the-binary) a scan stores for each game, so run a **Hashes** [scan](../administration/scanning-and-watcher.md#scan-modes) once on a platform whose games were scanned before those were recorded.
 
@@ -100,6 +100,12 @@ Saves and states written in the browser are named after the game and the local t
 A new version of a save uploaded by a device or RetroArch is tagged with the server's time instead, which follows the container's time zone: UTC unless you set `TZ` (for example `TZ=America/New_York`) in RomM's environment.
 
 When you share a save or state with other users, they see its author but not its favorite flag or labels, which stay yours.
+
+## Downloading all your save data
+
+You can download every save, state, screenshot and memory card you own as one zip, for a backup or to move to another server. Files are grouped by platform and game. Saves and states of games that were removed from the library are in a `removed_games` folder, and `manifest.json` lists each file with its game's hashes.
+
+Over the API, it's `GET /api/export/save-data` with the `assets.read` scope.
 
 ## Format/core compatibility
 

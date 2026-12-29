@@ -16,6 +16,10 @@ RomM uses socket.io for real-time communication over two endpoints:
 
 The default namespace on `/ws/socket.io` and the netplay endpoint authenticate with the browser's session cookie, and the handshake binds the socket to the login session in `romm_session`. A socket without a valid session still connects, but it joins no room, so it never receives events addressed to a user or the scan broadcasts, and the events that act on a user's behalf (`scan`, `activity:*`) are rejected or ignored.
 
+Both endpoints only accept a browser whose `Origin` is the instance's own address or is listed in `ROMM_CORS_ALLOWED_ORIGINS` (see [Forward the host and scheme](../install/reverse-proxy.md#forward-the-host-and-scheme)). Clients that send no `Origin`, such as native apps, aren't affected.
+
+The netplay endpoint also accepts a [Client API Token](client-api-tokens.md) when there is no session cookie, in the handshake's `auth` payload or an `Authorization: Bearer` header. The token's scopes are checked on every room event, and revoking it closes the socket.
+
 Signing out, or revoking a session, disconnects every socket that session opened, on both endpoints and on every worker, and the client has to sign in again before it reconnects.
 
 ### The `/devices` namespace
@@ -31,6 +35,15 @@ const socket = io("https://demo.romm.app/devices", {
 ```
 
 The handshake is refused with `unauthorized` unless the token is live, bound to a device, and holds `devices.read` (as does its owner), and with `disabled` when `DEVICE_INSTALL_ENABLED=false`. While connected, the device counts as online for `GET /api/devices/online`, until the socket closes because the token expired or was revoked, or the device was deleted.
+
+A device also receives its owner's events, as long as its token holds the scope they need:
+
+| Events                                                                      | Scope            |
+| --------------------------------------------------------------------------- | ---------------- |
+| [`notifications:*`](#notifications)                                         | `me.read`        |
+| [`activity:update`, `activity:clear`](#activity)                            | `roms.user.read` |
+| [`sync:*`](#device-sync)                                                    | `assets.read`    |
+| [`install:updated`](#device-installs), [`streaming:*`](#emulator-streaming) | `roms.read`      |
 
 ## Events
 
@@ -135,12 +148,13 @@ Sent to the user's tabs while a device syncs (see [Device Sync Protocol](device-
 
 Sent to the user's tabs while an [emulator streaming](../using/emulator-streaming.md) session runs. Each payload names the `platform`, the `container`, and the `claimed_at` timestamp of the claim it belongs to, so a tab can ignore events meant for an older claim of the same container:
 
-| Event                     | Extra fields                                                                                         |
-| ------------------------- | ---------------------------------------------------------------------------------------------------- |
-| `streaming:launch-phase`  | `phase`, the broker's extraction phase                                                               |
-| `streaming:launch-ready`  | `host`, `resume`, and the RetroArch `core` and `core_tier` the session booted                        |
-| `streaming:launch-failed` | `detail`, plus `refusals` and `refusals_truncated` when the broker refused an imported save or state |
-| `streaming:session-ended` | `ended_by`, `reason`, `ended_at`, `rom_id`, `rom_name` and `desktop`                                 |
+| Event                     | Extra fields                                                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `streaming:launch-phase`  | `phase`, the broker's extraction phase                                                                                                                                   |
+| `streaming:launch-ready`  | `host`, `resume`, and the RetroArch `core` and `core_tier` the session booted                                                                                            |
+| `streaming:launch-failed` | `detail`, plus `refusals` and `refusals_truncated` when the broker refused an imported save or state                                                                     |
+| `streaming:swap-phase`    | `phase` (`saving`, `launching`, `ready` or `failed`), `rom_id`, `rom_name` and `detail`, while the host [switches games](../using/emulator-streaming.md#switching-games) |
+| `streaming:session-ended` | `ended_by`, `reason`, `ended_at`, `rom_id`, `rom_name` and `desktop`                                                                                                     |
 
 ### Netplay
 
@@ -148,7 +162,7 @@ Netplay runs on its own endpoint, `/netplay/socket.io`, so a client there can ne
 
 | Event                                                              | Who may send it                                                                                              |
 | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `open-room`                                                        | A signed-in user with `roms.read` who can see the ROM named by `extra.game_id` (a ROM id)                    |
+| `open-room`                                                        | A user or client token with `roms.read` who can see the ROM named by `extra.game_id` (a ROM id)              |
 | `join-room`                                                        | For a room with a password, anyone who sends the right one. For a room without, the same rule as `open-room` |
 | `leave-room`, `webrtc-signal`, `data-message`, `snapshot`, `input` | Players already in the room                                                                                  |
 

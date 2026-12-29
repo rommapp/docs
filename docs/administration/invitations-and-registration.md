@@ -41,6 +41,10 @@ Invite tokens are single-use and time-limited. Defaults:
 
 Expired links return a clear error on the `/register` page. Generate a new one from the Users panel.
 
+Over the API, `POST /api/users/invite-link` takes an `expiration` in seconds. It can be up to 30 days, or `INVITE_TOKEN_EXPIRY_SECONDS` when that's longer.
+
+A link stops working when the person who made it can no longer invite users, for example after losing the permission or having their account disabled.
+
 ## Role assignment at sign-up
 
 | Sign-up method          | Role assigned                                                                    |

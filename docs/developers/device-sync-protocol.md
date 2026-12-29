@@ -221,6 +221,10 @@ Content-Type: application/json
 
 This records the device's sync baseline for the save. `content_hash` is optional: send the MD5 of the file as written. The server keeps it when an optimistic download already recorded which version it served, or when it matches the save's current hash. Otherwise it drops it.
 
+### Linking a save to app data
+
+A save that only loads with a certain console identity can record which one it was made with. Send the MD5 of the [app data](app-data.md#linking-a-save-to-a-value) value as `appdata_hash` when you upload or update the save, and the save returns it.
+
 ### Converting saves
 
 A client that can't convert saves itself can ask for one already in the layout its emulator reads, by adding conversion parameters to the download:

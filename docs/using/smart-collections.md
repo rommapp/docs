@@ -11,62 +11,65 @@ For hand-curated collections, see [Collections](collections.md), and for auto-ge
 
 ## How filters work
 
-A smart collection holds a fixed set of filter fields (it isn't a generic rule engine). Each field accepts one or more values, and multi-value fields take a `<field>_logic` companion that picks `any` (OR) or `all` (AND) within that field. Different fields are always combined with AND.
+A smart collection holds a fixed set of filter fields (it isn't a generic rule engine). Each field accepts one or more values, and multi-value fields take a `<field>_logic` companion that picks `any` (OR), `all` (AND) or `none` (NOT) within that field. Different fields are always combined with AND.
 
 This model has some limits:
 
 - **No top-level OR.** You can't express "Franchise = Zelda OR Title contains 'zelda'". Different fields always AND.
-- **Negation only for platforms.** `platforms_logic: none` leaves out the listed platforms, and every other filter is inclusion-only, so there's no "Status is not Complete" or "exclude Genre RPG".
+- **One operator per field.** You can leave out the RPG genre with `genres_logic: none`, but you can't ask for one genre and leave out another in the same collection.
 - **No nesting.** A smart collection can't filter on another smart collection.
 
 ## Supported fields
 
 ### Multi-value
 
-Each takes one or more values. All (except `platform_ids`) also accept a `<field>_logic` companion of `any` (OR, the default) or `all` (AND). `platform_ids` takes `platforms_logic` instead, either `any` (the default) or `none` to match every platform except the listed ones.
+Each takes one or more values. All (except `platform_ids`) also accept a `<field>_logic` companion of `any` (OR, the default), `all` (AND) or `none` to leave out games with any of the listed values. `platform_ids` takes `platforms_logic` instead, which accepts `any` (the default) and `none`.
 
-| Field                | Matches                                      |
-| -------------------- | -------------------------------------------- |
-| `platform_ids`       | One or more platforms                        |
-| `genres`             | Game genres                                  |
-| `franchises`         | Franchises                                   |
-| `collections`        | Membership in named collections              |
-| `companies`          | The combined company credit                  |
-| `publishers`         | Publishers specifically                      |
-| `developers`         | Developers specifically                      |
-| `age_ratings`        | ESRB / PEGI categorical labels               |
-| `regions`            | Region tags                                  |
-| `languages`          | Language tags                                |
-| `tags`               | Arbitrary filename tags                      |
-| `statuses`           | Your play status (backlogged, playing, etc.) |
-| `player_counts`      | Supported player counts                      |
-| `metadata_providers` | Which provider matched the game              |
+| Field                | Matches                                                |
+| -------------------- | ------------------------------------------------------ |
+| `platform_ids`       | One or more platforms                                  |
+| `genres`             | Game genres                                            |
+| `franchises`         | Franchises                                             |
+| `collections`        | Membership in named collections                        |
+| `companies`          | The combined company credit                            |
+| `publishers`         | Publishers specifically                                |
+| `developers`         | Developers specifically                                |
+| `age_ratings`        | ESRB / PEGI categorical labels                         |
+| `regions`            | Region tags                                            |
+| `languages`          | Language tags                                          |
+| `tags`               | Arbitrary filename tags                                |
+| `release_types`      | [Release types](#release-types)                        |
+| `statuses`           | Your play status, or `no_status` for games without one |
+| `player_counts`      | Supported player counts                                |
+| `metadata_providers` | Which provider matched the game                        |
 
 ### Boolean
 
-| Field            | Matches                                                           |
-| ---------------- | ----------------------------------------------------------------- |
-| `matched`        | Games a metadata provider matched                                 |
-| `verified`       | Games with a verified match                                       |
-| `favorite`       | Your favourites                                                   |
-| `duplicate`      | Games with more than one version                                  |
-| `playable`       | Platforms with a browser player                                   |
-| `has_ra`         | Games with a [RetroAchievements](retroachievements.md) set        |
-| `has_saves`      | Games you have a save for                                         |
-| `has_states`     | Games you have a state for                                        |
-| `has_soundtrack` | Games with tracks in the [Jukebox](jukebox.md)                    |
-| `missing`        | Games flagged missing from the filesystem                         |
-| `physical`       | [Physical games](physical-games.md), entries with no file on disk |
+| Field            | Matches                                                                        |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `matched`        | Games a metadata provider matched                                              |
+| `verified`       | Games with a verified match                                                    |
+| `favorite`       | Your favourites                                                                |
+| `duplicate`      | Games with more than one version                                               |
+| `playable`       | Platforms with a browser player                                                |
+| `has_ra`         | Games with a [RetroAchievements](retroachievements.md) set                     |
+| `has_saves`      | Games you have a save for                                                      |
+| `has_states`     | Games you have a state for                                                     |
+| `has_soundtrack` | Games with tracks in the [Jukebox](jukebox.md)                                 |
+| `missing`        | Games flagged missing from the filesystem                                      |
+| `physical`       | [Physical games](physical-games.md), entries with no file on disk              |
+| `metadata_only`  | Games with no file that were imported from a [Steam library](steam-library.md) |
+| `owned_on_steam` | Games your linked [Steam account](steam-library.md) owns                       |
 
 ### Single-value
 
-| Field                                        | Matches                                            |
-| -------------------------------------------- | -------------------------------------------------- |
-| `search_term`                                | Case-insensitive substring match against the title |
-| `collection_id`, `virtual_collection_id`     | Membership in one specific collection              |
-| `hltb_main_story_min`, `hltb_main_story_max` | A [game length](#game-length) range                |
-| `release_year_min`, `release_year_max`       | A [release year](#release-year) range              |
-| `average_rating_min`, `average_rating_max`   | A [rating](#rating) range                          |
+| Field                                        | Matches                                         |
+| -------------------------------------------- | ----------------------------------------------- |
+| `search_term`                                | A [search](index.md#search) of the game's names |
+| `collection_id`, `virtual_collection_id`     | Membership in one specific collection           |
+| `hltb_main_story_min`, `hltb_main_story_max` | A [game length](#game-length) range             |
+| `release_year_min`, `release_year_max`       | A [release year](#release-year) range           |
+| `average_rating_min`, `average_rating_max`   | A [rating](#rating) range                       |
 
 ## Game length
 
@@ -80,6 +83,20 @@ Pick a decade in the gallery's filter drawer, or type the first and last year yo
 
 Set a minimum, a maximum, or both in the gallery's filter drawer. The rating is the average across your metadata providers, on a scale of 0 to 100. Games without a rating are left out while a rating range is set.
 
+## Release types
+
+A release type says what kind of release a game is, when it isn't a standard retail one. Some types are read from the tags in the file name:
+
+| Type          | Read from                                                                         |
+| ------------- | --------------------------------------------------------------------------------- |
+| `hack`        | `(Hack)`, `[h1]`                                                                  |
+| `translation` | [Fan translation](../getting-started/metadata-providers.md#fan-translations) tags |
+| `prototype`   | `(Proto)`, `(Beta)`, `(Alpha)`                                                    |
+| `homebrew`    | `(Homebrew)`                                                                      |
+| `unlicensed`  | `(Unl)`                                                                           |
+
+The rest are only set by hand: `color_patch`, `fan_game`, `total_conversion`, `randomizer`, `demake`, `port`, `utility` and `tech_demo`. A list you set yourself replaces the types read from the file name. Over the API, it's `release_types` in `raw_manual_metadata` on `PUT /api/roms/{id}`.
+
 ## Examples
 
 ### "SNES RPGs I'm playing or haven't started"
@@ -87,10 +104,10 @@ Set a minimum, a maximum, or both in the gallery's filter drawer. The rating is 
 ```text
 Platform: snes
 Genre: RPG
-Status: Never Played, Playing
+Status: Now Playing, No status
 ```
 
-Filters are inclusion-only, so list the statuses you want and leave out the rest.
+`No status` matches games you haven't given a status.
 
 ### "Arcade games playable in browser"
 
@@ -103,7 +120,7 @@ Playable in browser: yes
 
 ```text
 Physical: yes
-Status: Never Played
+Status: No status
 Main story: up to 8 hours
 ```
 
@@ -113,13 +130,13 @@ Main story: up to 8 hours
 Franchise: The Legend of Zelda
 ```
 
-To match by title substring instead, use `Title: zelda`. You can't OR the two together in one collection (different fields always AND).
+To match by title instead, use `Title: zelda`. You can't OR the two together in one collection (different fields always AND).
 
 ## Public / private
 
 Smart collections use the same visibility model as standard collections:
 
-- **Private**: only you see it. Personal-data fields (Status) only make sense here.
+- **Private**: only you see it. Personal-data fields (Status, Owned on Steam) only make sense here.
 - **Public**: everyone on the instance sees it. _Your_ personal-data filters still apply, so a public smart collection filtering on Status will reflect _your_ statuses for every viewer.
 
 ## Refresh behaviour

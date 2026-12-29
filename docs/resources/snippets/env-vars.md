@@ -13,17 +13,16 @@
 
 ### Database
 
-| Variable                  | Default   | Required | Description                                                                                                 |
-| ------------------------- | --------- | :------: | ----------------------------------------------------------------------------------------------------------- |
-| `ROMM_DB_DRIVER`          | `mariadb` |          | Database driver to use (mariadb, mysql, postgresql)                                                         |
-| `DB_HOST`                 |           |   `✓`    | Host name of the database instance                                                                          |
-| `DB_PORT`                 | `3306`    |          | Port number of the database instance                                                                        |
-| `DB_NAME`                 | `romm`    |          | Database name (should match MYSQL_DATABASE in MariaDB)                                                      |
-| `DB_USER`                 |           |   `✓`    | Database username (should match MARIADB_USER in MariaDB)                                                    |
-| `DB_PASSWD`               |           |   `✓`    | Database password (should match MARIADB_PASSWORD in MariaDB)                                                |
-| `DB_ROOT_PASSWD`          |           |          | Database root user password (only used by the bundled MariaDB container)                                    |
-| `DB_QUERY_JSON`           |           |          | Extra query parameters for the database connection, as JSON in single quotes                                |
-| `DB_POOL_RECYCLE_SECONDS` | `300`     |          | Retire a pooled connection after this long, before the server drops it for being idle (-1 to never recycle) |
+| Variable                  | Default      | Required | Description                                                                                                 |
+| ------------------------- | ------------ | :------: | ----------------------------------------------------------------------------------------------------------- |
+| `ROMM_DB_DRIVER`          | `postgresql` |          | Database driver to use (postgresql, mariadb, mysql); mariadb when unset                                     |
+| `DB_HOST`                 |              |   `✓`    | Host name of the database instance                                                                          |
+| `DB_PORT`                 | `5432`       |          | Port number of the database instance (5432 for PostgreSQL, 3306 for MariaDB/MySQL)                          |
+| `DB_NAME`                 | `romm`       |          | Database name (should match the database server's)                                                          |
+| `DB_USER`                 |              |   `✓`    | Database username (should match the database server's)                                                      |
+| `DB_PASSWD`               |              |   `✓`    | Database password (should match the database server's)                                                      |
+| `DB_QUERY_JSON`           |              |          | Extra query parameters for the database connection, as JSON in single quotes                                |
+| `DB_POOL_RECYCLE_SECONDS` | `300`        |          | Retire a pooled connection after this long, before the server drops it for being idle (-1 to never recycle) |
 
 ### Redis/Valkey
 
@@ -39,20 +38,20 @@
 
 ### Authentication
 
-| Variable                             | Default   | Required | Description                                                                                                          |
-| ------------------------------------ | --------- | :------: | -------------------------------------------------------------------------------------------------------------------- |
-| `ROMM_AUTH_SECRET_KEY`               |           |   `✓`    | App secret, generate with `openssl rand -hex 32`                                                                     |
-| `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS`  | `1800`    |          | Access token lifetime in seconds                                                                                     |
-| `OAUTH_REFRESH_TOKEN_EXPIRE_SECONDS` | `604800`  |          | Refresh token lifetime in seconds                                                                                    |
-| `SESSION_MAX_AGE_SECONDS`            | `1209600` |          | Maximum age of a session in seconds                                                                                  |
-| `INVITE_TOKEN_EXPIRY_SECONDS`        | `600`     |          | Invite token lifetime in seconds                                                                                     |
-| `DISABLE_DOWNLOAD_ENDPOINT_AUTH`     | `false`   |          | Disable auth on the download endpoint for WebRcade/Tinfoil                                                           |
-| `DISABLE_CSRF_PROTECTION`            | `false`   |          | Disable CSRF protection (not recommended)                                                                            |
-| `DISABLE_USERPASS_LOGIN`             | `false`   |          | Disable username/password login when using OIDC                                                                      |
-| `DISABLE_SETUP_WIZARD`               | `false`   |          | Skip the first-boot setup wizard                                                                                     |
-| `DISABLE_LOGS_VIEWER`                | `false`   |          | Disable the backend logs viewer                                                                                      |
-| `ROMM_CORS_ALLOWED_ORIGINS`          |           |          | Comma-separated list of allowed CORS origins (empty allows none; a wildcard allows any origin but never credentials) |
-| `ROMM_SESSION_SECURE_COOKIE`         | `false`   |          | Mark session and CSRF cookies Secure (enable when served over HTTPS)                                                 |
+| Variable                             | Default   | Required | Description                                                                                                                                                                                                      |
+| ------------------------------------ | --------- | :------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ROMM_AUTH_SECRET_KEY`               |           |   `✓`    | App secret, generate with `openssl rand -hex 32`                                                                                                                                                                 |
+| `OAUTH_ACCESS_TOKEN_EXPIRE_SECONDS`  | `1800`    |          | Access token lifetime in seconds                                                                                                                                                                                 |
+| `OAUTH_REFRESH_TOKEN_EXPIRE_SECONDS` | `604800`  |          | Refresh token lifetime in seconds                                                                                                                                                                                |
+| `SESSION_MAX_AGE_SECONDS`            | `1209600` |          | Maximum age of a session in seconds                                                                                                                                                                              |
+| `INVITE_TOKEN_EXPIRY_SECONDS`        | `600`     |          | Invite token lifetime in seconds                                                                                                                                                                                 |
+| `DISABLE_DOWNLOAD_ENDPOINT_AUTH`     | `false`   |          | Disable auth on the download endpoint for WebRcade/Tinfoil                                                                                                                                                       |
+| `DISABLE_CSRF_PROTECTION`            | `false`   |          | Disable CSRF protection (not recommended)                                                                                                                                                                        |
+| `DISABLE_USERPASS_LOGIN`             | `false`   |          | Disable username/password login when using OIDC                                                                                                                                                                  |
+| `DISABLE_SETUP_WIZARD`               | `false`   |          | Skip the first-boot setup wizard                                                                                                                                                                                 |
+| `DISABLE_LOGS_VIEWER`                | `false`   |          | Disable the backend logs viewer                                                                                                                                                                                  |
+| `ROMM_CORS_ALLOWED_ORIGINS`          |           |          | Comma-separated list of allowed CORS origins, also accepted on socket handshakes. Empty allows none. A wildcard allows any origin: the API then sends no credentials, but sockets still carry the session cookie |
+| `ROMM_SESSION_SECURE_COOKIE`         | `false`   |          | Mark session and CSRF cookies Secure (enable when served over HTTPS)                                                                                                                                             |
 
 ### Email, for notification channels and password reset links (off unless SMTP_HOST and SMTP_FROM are set)
 
@@ -78,7 +77,7 @@
 | `OIDC_REDIRECT_URI`           |                      |          | Absolute redirect URI for OIDC authentication                                                               |
 | `OIDC_SERVER_APPLICATION_URL` |                      |          | Absolute URL of the OIDC server application                                                                 |
 | `OIDC_SERVER_METADATA_URL`    |                      |          | URL to the OIDC provider metadata endpoint                                                                  |
-| `OIDC_CLAIM_ROLES`            |                      |          | OIDC claim containing user roles                                                                            |
+| `OIDC_CLAIM_ROLES`            |                      |          | OIDC claim containing user roles; once set, users without a mapped role are refused                         |
 | `OIDC_ROLE_VIEWER`            |                      |          | Comma-separated role values mapping to viewer permissions (\* lets in every user)                           |
 | `OIDC_ROLE_EDITOR`            |                      |          | Comma-separated role values mapping to editor permissions                                                   |
 | `OIDC_ROLE_ADMIN`             |                      |          | Comma-separated role values mapping to admin permissions                                                    |
@@ -90,29 +89,30 @@
 
 ### Metadata Providers
 
-| Variable                               | Default | Required | Description                                                                       |
-| -------------------------------------- | ------- | :------: | --------------------------------------------------------------------------------- |
-| `IGDB_CLIENT_ID`                       |         |          | Client ID for the IGDB API                                                        |
-| `IGDB_CLIENT_SECRET`                   |         |          | Client secret for the IGDB API                                                    |
-| `MOBYGAMES_API_KEY`                    |         |          | MobyGames secret API key                                                          |
-| `SCREENSCRAPER_USER`                   |         |          | Screenscraper username                                                            |
-| `SCREENSCRAPER_PASSWORD`               |         |          | Screenscraper password                                                            |
-| `STEAMGRIDDB_API_KEY`                  |         |          | SteamGridDB secret API key                                                        |
-| `RETROACHIEVEMENTS_API_KEY`            |         |          | RetroAchievements secret API key                                                  |
-| `REFRESH_RETROACHIEVEMENTS_CACHE_DAYS` | `30`    |          | RetroAchievements metadata cache refresh interval in days                         |
-| `PLAYMATCH_API_ENABLED`                | `false` |          | Enable PlayMatch API integration                                                  |
-| `LAUNCHBOX_API_ENABLED`                | `false` |          | Enable LaunchBox API integration                                                  |
-| `HASHEOUS_API_ENABLED`                 | `false` |          | Enable Hasheous API integration                                                   |
-| `FLASHPOINT_API_ENABLED`               | `false` |          | Enable Flashpoint API integration                                                 |
-| `HLTB_API_ENABLED`                     | `false` |          | Enable HowLongToBeat API integration                                              |
-| `DEMOZOO_API_KEY`                      |         |          | Setting it enables Demozoo (filename tags (demozoo-N) or a pasted ID)             |
-| `POUET_API_ENABLED`                    | `false` |          | Enable Pouët (filename tags (pouet-N) / paste ID; no API key)                     |
-| `CSDB_API_ENABLED`                     | `false` |          | Enable CSDb (filename tags (csdb-N) / paste ID / Demozoo CsdbRelease; no API key) |
-| `STEAM_API_ENABLED`                    | `false` |          | Enable Steam API integration (PC platforms only)                                  |
-| `GOG_API_ENABLED`                      | `false` |          | Enable GOG API integration (PC platforms only)                                    |
-| `STEAM_API_KEY`                        |         |          | Steam Web API key, for importing users' Steam libraries and achievements          |
-| `ARCADEDB_API_ENABLED`                 | `false` |          | Enable Arcade Database by motoschifo (arcade platforms only; no API key)          |
-| `TGDB_API_ENABLED`                     | `false` |          | Enable TheGamesDB API integration                                                 |
+| Variable                               | Default | Required | Description                                                                                          |
+| -------------------------------------- | ------- | :------: | ---------------------------------------------------------------------------------------------------- |
+| `IGDB_CLIENT_ID`                       |         |          | Client ID for the IGDB API                                                                           |
+| `IGDB_CLIENT_SECRET`                   |         |          | Client secret for the IGDB API                                                                       |
+| `MOBYGAMES_API_KEY`                    |         |          | MobyGames secret API key                                                                             |
+| `SCREENSCRAPER_USER`                   |         |          | Screenscraper username                                                                               |
+| `SCREENSCRAPER_PASSWORD`               |         |          | Screenscraper password                                                                               |
+| `STEAMGRIDDB_API_KEY`                  |         |          | SteamGridDB secret API key                                                                           |
+| `RETROACHIEVEMENTS_API_KEY`            |         |          | RetroAchievements secret API key                                                                     |
+| `REFRESH_RETROACHIEVEMENTS_CACHE_DAYS` | `30`    |          | RetroAchievements metadata cache refresh interval in days                                            |
+| `PLAYMATCH_API_ENABLED`                | `false` |          | Enable PlayMatch API integration                                                                     |
+| `LAUNCHBOX_API_ENABLED`                | `false` |          | Enable LaunchBox API integration                                                                     |
+| `HASHEOUS_API_ENABLED`                 | `false` |          | Enable Hasheous API integration                                                                      |
+| `FLASHPOINT_API_ENABLED`               | `false` |          | Enable Flashpoint API integration                                                                    |
+| `HLTB_API_ENABLED`                     | `false` |          | Enable HowLongToBeat API integration                                                                 |
+| `DEMOZOO_API_KEY`                      |         |          | Setting it enables Demozoo (filename tags (demozoo-N) or a pasted ID)                                |
+| `POUET_API_ENABLED`                    | `false` |          | Enable Pouët (filename tags (pouet-N) / paste ID; no API key)                                        |
+| `CSDB_API_ENABLED`                     | `false` |          | Enable CSDb (filename tags (csdb-N) / paste ID / Demozoo CsdbRelease; no API key)                    |
+| `STEAM_API_ENABLED`                    | `false` |          | Enable Steam API integration (PC platforms only)                                                     |
+| `GOG_API_ENABLED`                      | `false` |          | Enable GOG API integration (PC platforms only)                                                       |
+| `STEAM_API_KEY`                        |         |          | Steam Web API key, for importing users' Steam libraries and achievements                             |
+| `ARCADEDB_API_ENABLED`                 | `false` |          | Enable Arcade Database by motoschifo (arcade platforms only; no API key)                             |
+| `IFDB_API_ENABLED`                     | `false` |          | Enable the Interactive Fiction Database (Z-machine, Glulx, Hugo and TADS platforms only; no API key) |
+| `TGDB_API_ENABLED`                     | `false` |          | Enable TheGamesDB API integration                                                                    |
 
 ### Physical Games
 
@@ -192,13 +192,14 @@
 
 ### Emulation
 
-| Variable              | Default | Required | Description                                                 |
-| --------------------- | ------- | :------: | ----------------------------------------------------------- |
-| `DISABLE_EMULATOR_JS` | `false` |          | Disable in-browser play via EmulatorJS                      |
-| `DISABLE_RUFFLE_RS`   | `false` |          | Disable in-browser Flash playback via RuffleRS              |
-| `DISABLE_JSDOS`       | `false` |          | Disable in-browser Win3.x and Win9.x playback via js-dos    |
-| `DISABLE_PICO8`       | `false` |          | Disable in-browser PICO-8 playback via FAKE-08              |
-| `DISABLE_EASYRPG`     | `false` |          | Disable in-browser RPG Maker 2000/2003 playback via EasyRPG |
+| Variable              | Default | Required | Description                                                   |
+| --------------------- | ------- | :------: | ------------------------------------------------------------- |
+| `DISABLE_EMULATOR_JS` | `false` |          | Disable in-browser play via EmulatorJS                        |
+| `DISABLE_RUFFLE_RS`   | `false` |          | Disable in-browser Flash playback via RuffleRS                |
+| `DISABLE_JSDOS`       | `false` |          | Disable in-browser Win3.x and Win9.x playback via js-dos      |
+| `DISABLE_PICO8`       | `false` |          | Disable in-browser PICO-8 playback via FAKE-08                |
+| `DISABLE_EASYRPG`     | `false` |          | Disable in-browser RPG Maker 2000/2003 playback via EasyRPG   |
+| `DISABLE_PARCHMENT`   | `false` |          | Disable in-browser interactive fiction playback via Parchment |
 
 ### ROM conversion
 
@@ -220,9 +221,10 @@
 | Variable                        | Default     | Required | Description                                                                                                        |
 | ------------------------------- | ----------- | :------: | ------------------------------------------------------------------------------------------------------------------ |
 | `MAX_ASSET_UPLOAD_SIZE_BYTES`   | `536870912` |          | Max size of a save/state/screenshot upload request in bytes (0 disables the limit)                                 |
+| `APPDATA_MAX_USER_BYTES`        | `16777216`  |          | Max total size in bytes of one user's app data                                                                     |
 | `MAX_AUTOCLEANUP_LIMIT`         | `100`       |          | Max number of saves a client can keep per slot when autocleanup is on (minimum 1)                                  |
 | `MAX_SAVES_PER_SLOT`            | `50`        |          | Versions the server keeps per save slot, newest first, on every slotted upload (0 disables)                        |
-| `SNAPSHOT_RETENTION`            | `10`        |          | Snapshots each save sync channel keeps, newest first; its current and pinned snapshots always stay                 |
+| `SNAPSHOT_RETENTION`            | `10`        |          | Snapshots each user keeps in a save sync channel, newest first; its current and pinned snapshots always stay       |
 | `SNAPSHOT_BRANCH_LIFETIME_DAYS` | `30`        |          | Days a save sync branch (a push that lost a race) is kept before the hourly prune removes it; pinned branches stay |
 
 ### Logging
