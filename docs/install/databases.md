@@ -15,13 +15,13 @@ RomM uses SQLAlchemy + Alembic for persistence. Three drivers are supported, so 
 
 <!-- prettier-ignore -->
 !!! warning "Changing drivers starts an empty database"
-    Data is not copied between database servers. If you already run on MariaDB or MySQL, keep your existing database service and settings.
+    If you already run on MariaDB or MySQL, keep your existing database service and settings, because data is not copied between database servers.
 
 ## Minimum versions
 
 RomM needs **MariaDB 10.11** or newer, or **MySQL 8.0.17** or newer. On an older server it stops before running migrations and logs the version it found, so upgrade the database server and start RomM again. MariaDB 10.11 is the oldest LTS release still receiving fixes.
 
-The oldest supported PostgreSQL is **16**, and **19** is recommended, as in the [reference Compose](../getting-started/quick-start.md). There is no startup check for PostgreSQL, so an older server is not stopped but is unsupported.
+**PostgreSQL 16** or newer is supported, and **19** is recommended. The PostgreSQL version isn't checked at startup, so an older server isn't rejected, but it is unsupported.
 
 ## PostgreSQL
 
@@ -62,8 +62,6 @@ services:
 A new PostgreSQL major version can't open an older version's data directory, so don't change the image's major version on an existing install without migrating the data first.
 
 ## MariaDB
-
-An unset `ROMM_DB_DRIVER` selects MariaDB.
 
 ```yaml
 services:

@@ -51,7 +51,7 @@ mkdir -p /volume1/docker/postgres-romm
 
 ## 2. Create a bridge network
 
-The app and database need to reach each other by container name. Create a Docker bridge named `rommbridge`: [guide here](https://drfrankenstein.co.uk/step-3-setting-up-a-docker-bridge-network-in-container-manager/).
+The app and the database need to reach each other by container name. Create a Docker bridge named `rommbridge`: [guide here](https://drfrankenstein.co.uk/step-3-setting-up-a-docker-bridge-network-in-container-manager/).
 
 ## 3. Generate the auth secret
 
@@ -78,7 +78,7 @@ This compose file is adapted for Synology. The database is reachable only over `
 
 Replace placeholder passwords, API keys, and `ROMM_AUTH_SECRET_KEY` with your own before starting.
 
-If you already run on MariaDB, keep your existing compose file, because the PostgreSQL database starts empty.
+If you already run on MariaDB, keep your existing compose file (see [Databases](databases.md)).
 
 ## 6. Launch
 

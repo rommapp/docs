@@ -23,7 +23,7 @@ You'll need:
 
 <!-- prettier-ignore -->
 !!! warning "Already running on MariaDB?"
-    Keep your existing `docker-compose.yml`. The PostgreSQL database below starts empty, and your data is not copied into it.
+    Keep your existing `docker-compose.yml` (see [Databases](../install/databases.md)).
 
 Start from the reference file shipped in the repo. A known-good, minimally edited version is included below. Save it as `docker-compose.yml` in an empty directory on your host.
 
@@ -67,7 +67,7 @@ From the directory containing your `docker-compose.yml`:
 docker compose up -d
 ```
 
-On the first run Docker will pull `rommapp/romm:latest` and `postgres:19`, bring up the database, wait for the healthcheck, then bring up the app. If you dropped the `romm-db` service and pointed RomM at a MariaDB or MySQL server you already run, set `ROMM_DB_DRIVER` and `DB_PORT` to match it (see [Databases](../install/databases.md)) and read the [binary logging prerequisite](../install/databases.md#binary-logging-and-trigger-privileges) first, because migrations fail at startup without it. Verify everything is running:
+On the first run Docker will pull `rommapp/romm:latest` and `postgres:19`, bring up the database, wait for the healthcheck, then bring up the app. If you dropped the `romm-db` service and pointed RomM at a MariaDB or MySQL server you already run, set `ROMM_DB_DRIVER` and `DB_PORT` to match it (see [Databases](../install/databases.md)). Read the [binary logging prerequisite](../install/databases.md#binary-logging-and-trigger-privileges) first too, because migrations fail at startup without it. Verify everything is running:
 
 ```sh
 docker ps -f name=romm

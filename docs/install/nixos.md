@@ -34,7 +34,7 @@ After a `nixos-rebuild switch`, RomM is up on that domain with a local PostgreSQ
 
 <!-- prettier-ignore -->
 !!! note "Moving from a MariaDB install"
-    The NixOS module uses PostgreSQL. If you're migrating an existing instance from MariaDB, note that you can't reuse a MariaDB dump directly (see [Backup & Restore](backup-and-restore.md)).
+    The NixOS module uses PostgreSQL, so you can't reuse a MariaDB dump directly (see [Backup & Restore](backup-and-restore.md)).
 
 Don't forget to open the firewall if the machine should be reachable from elsewhere:
 

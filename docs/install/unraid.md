@@ -10,7 +10,7 @@ Unraid has two supported install paths:
 - **[Community Apps template](#community-apps-template)**: Install RomM and MariaDB as separate CA templates, which suits users who already manage containers one at a time
 - **[Docker Compose Manager](#docker-compose-manager)**: Drop in the standard `docker-compose.yml` and manage it with the Compose plugin. This path is recommended if you're comfortable editing Compose files and want parity with other deployments
 
-Both end up with the same running stack.
+The template path runs on MariaDB, and the Compose path runs on PostgreSQL.
 
 <!-- prettier-ignore -->
 !!! warning "Back up `appdata` before updates"
@@ -56,7 +56,7 @@ From **Apps**, search `romm`, install the app labelled **OFFICIAL** (maintained 
 
 ![Official app](https://github.com/user-attachments/assets/57c4d47a-8604-4e8d-b05a-84dd68dda124)
 
-Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). Set the network type to `Custom: romm` here too. The reference compose selects PostgreSQL, so set `ROMM_DB_DRIVER=mariadb` and `DB_PORT=3306` for the MariaDB from step 1.
+Fill in env vars, ports, and paths per the [reference compose](../getting-started/quick-start.md). It selects PostgreSQL, so set `ROMM_DB_DRIVER=mariadb` and `DB_PORT=3306` for the MariaDB from step 1. Set the network type to `Custom: romm` here too.
 
 ![Docker tab](https://github.com/user-attachments/assets/4c4210c2-ed00-4790-a945-65cbe33620b0)
 
