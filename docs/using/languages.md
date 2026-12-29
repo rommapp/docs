@@ -33,6 +33,8 @@ Picking a specific language overrides Auto. The choice is stored server-side wit
 | `tr_TR` | Turkish                          |
 | `sv_SE` | Swedish                          |
 | `uk_UA` | Ukrainian                        |
+| `fa_IR` | Persian                          |
+| `vi_VN` | Vietnamese                       |
 
 ## What gets translated
 

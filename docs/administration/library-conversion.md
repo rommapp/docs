@@ -14,11 +14,11 @@ Disc and cartridge images can be converted between formats with [rom-converto](h
 
 Set `ROM_CONVERTO_ENABLED=true` and restart the container. rom-converto is checked the first time it's needed. If that check fails, a warning is logged and conversion stays off until the next restart.
 
-| Variable                       | Default | Description                                                                    |
-| ------------------------------ | ------- | ------------------------------------------------------------------------------ |
-| `ROM_CONVERTO_ENABLED`         | `false` | Enable the Convert library task and `?format=` download conversions            |
-| `ROM_CONVERTO_TIMEOUT`         | `600`   | Seconds each rom-converto operation may run. Raise it if large games time out. |
-| `ROM_CONVERTO_MAX_CONCURRENCY` | `2`     | Concurrent conversions per web or task worker                                  |
+| Variable                       | Default | Description                                                                      |
+| ------------------------------ | ------- | -------------------------------------------------------------------------------- |
+| `ROM_CONVERTO_ENABLED`         | `false` | Enable the Convert library task and `?format=` download conversions              |
+| `ROM_CONVERTO_TIMEOUT`         | `600`   | Seconds each rom-converto operation may run. Raise it if large games time out.   |
+| `ROM_CONVERTO_MAX_CONCURRENCY` | `2`     | Concurrent conversions per web or task worker, and archives a scan reads at once |
 
 Scans then also read title IDs and serials from 3DS, DS, PSP, PS Vita, PlayStation, PS2, PS3, GameCube, Wii, Wii U, Xbox and Xbox 360 games. Turn that off with [`converto.scan_metadata`](#configuration).
 
@@ -37,6 +37,16 @@ rom-converto's [key file docs](https://github.com/DevYukine/rom-converto/blob/ma
 
 - `seeddb.bin` holds the seeds some newer 3DS games need for decryption.
 - Keys are only read from a firmware folder that exists inside the library and has no `.env` file in it or above it.
+
+## Games in archives
+
+Games in `.zip`, `.7z`, `.rar`, `.tar`, `.tar.gz` and `.tgz` archives are supported, with some limits:
+
+- **Scans** read title IDs from them.
+- **Downloads** can be converted when the archive holds exactly one image.
+- **Convert library** replaces an archive only when it holds nothing but the image, or a `.cue` sheet and its tracks, and hasn't changed since the last scan.
+
+Archives are unpacked to `/tmp`, or to `ROMM_TMP_PATH` when it's set. Switch, Wii U, PS3 and Xbox 360 archives can't be converted, because scans don't record what's inside archives on those platforms. Their title IDs are still read.
 
 ## Configuration
 

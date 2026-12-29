@@ -27,6 +27,10 @@ RomM's EmulatorJS integration automates save-file and save-state handling: if a 
 
 Most platforms in the table below have more than one core available. RomM remembers which one you launched a game with and uses it again next time, which matters because changing cores leaves your save states unloadable. Server owners can set the starting core per platform with [`emulatorjs.default_cores`](../../reference/configuration-file.md#emulatorjsdefault_cores), but anyone who has already picked a core will keep using it on subsequent launches.
 
+## Shaders
+
+Server owners can add their own shaders for players to choose from, and set a default for each core (see [Custom shaders](../../reference/configuration-file.md#custom-shaders)).
+
 ## Browser cache
 
 EmulatorJS caches ROMs, BIOS files and cores in the browser's IndexedDB, so a second launch skips the download. Server owners can turn the cache off or cap the file size it keeps with [`emulatorjs.cache`](../../reference/configuration-file.md#emulatorjs), and save states are stored there either way.

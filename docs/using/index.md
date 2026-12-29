@@ -25,7 +25,9 @@ description: Browse, play, collect, patch, and share from the UI
 - **[Smart Collections](smart-collections.md)**
 - **[Virtual Collections](virtual-collections.md)**
 - **[Physical Games](physical-games.md)**
+- **[Steam Library](steam-library.md)**
 - **[Locked Fields](locked-fields.md)**
+- **[Custom Artwork](custom-artwork.md)**
 - **[Home Widgets](home-widgets.md)**
 - **[Recommendations](recommendations.md)**
 
@@ -55,6 +57,7 @@ You can also set a game's alternative titles yourself in its manual metadata, fo
 
 A few more things a search understands:
 
+- **The start of a word**: every word you type has to start a word in one of the game's names, so `poke` finds Pokémon but `ke` doesn't, and case, accents and punctuation don't matter. Chinese, Japanese, Thai and other scripts written without spaces match anywhere in a name.
 - **Several searches at once**: separate them with `|`, as in `zelda | metroid`, to match either.
 - **Hashes**: a CRC32, MD5, SHA-1 or RetroAchievements hash finds the game whose file has it, including a CHD's uncompressed SHA-1 as DAT files list it.
 

@@ -18,6 +18,7 @@ This section covers building on top of RomM (third-party apps, scripts, integrat
 
 - **[Client API Tokens](client-api-tokens.md)**: how companion apps authenticate, including the device-pairing flow
 - **[Device Sync Protocol](device-sync-protocol.md)**: wire-level reference for save/state/play-session sync
+- **[App Data](app-data.md)**: private per-user storage for an app's own files
 - **[Argosy](../ecosystem/first-party-apps.md#argosy-launcher), [Grout](../ecosystem/first-party-apps.md#grout)**: reference implementations to crib from
 
 ## Contributing to RomM itself

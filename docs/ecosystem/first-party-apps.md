@@ -18,6 +18,12 @@ The team builds and maintains only these clients. Pick the ones that match your 
 
 For third-party clients, see the [Community section in the README](https://github.com/rommapp/romm/#community).
 
+## Opening games from the browser
+
+Desktop apps can register the `romm://` link scheme, so that a game's page can open the game in the app. The link is `romm://play/<rom id>`. It carries no server address or token, because the app uses the server it's already paired with.
+
+The action is opt-in, and each user turns it on separately in every browser. Games with no file on disk don't have it.
+
 ## Argosy Launcher
 
 **Argosy Launcher** is our first-party Android app: browse your library, download ROMs on the fly, and launch into RetroArch or your emulator of choice.

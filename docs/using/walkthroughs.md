@@ -21,7 +21,7 @@ roms/snes/chrono trigger/
    └─ boss-faq.md
 ```
 
-If the game is a single file on disk, uploading a walkthrough converts it to a folder first so there's somewhere to put the document. Accepted formats: `.pdf`, `.md`, `.txt`, `.html`, `.htm`. HTML files get sanitised on upload and served under a sandboxing CSP when displayed, to prevent XSS attacks.
+If the game is a single file on disk, uploading a walkthrough converts it to a folder first so there's somewhere to put the document. Accepted formats: `.pdf`, `.md`, `.txt`, `.html`, `.htm`, `.cbz` and `.cbr`. Comic book archives (`.cbz` and `.cbr`) can't be read in the browser, so they're offered as a download. HTML files get sanitised on upload and served under a sandboxing CSP when displayed, to prevent XSS attacks.
 
 ## Importing from GameFAQs
 

@@ -8,7 +8,8 @@ description: Logs, error tracking and telemetry
 These tools show what RomM is doing, which helps most when debugging a scan or task. The observability stack includes:
 
 - **Container logs**: always available, the first stop
-- **`/api/heartbeat`** endpoint: health + config summary for uptime monitors
+- **`/api/heartbeat/live`** endpoint: a lightweight check that the server is up, for uptime monitors
+- **`/api/heartbeat`** endpoint: config summary and provider health
 - **Sentry**: opt-in error tracking with stack traces
 - **OpenTelemetry**: opt-in distributed tracing + metrics
 
@@ -58,6 +59,18 @@ This also disables the `GET /api/logs` endpoint that backs it. The container log
 
 The [audit log](audit-log.md) records what users did, such as who downloaded or played what, who changed the library, and who signed in or failed to. It's stored in the database rather than the container log, so it survives restarts, and admins can read it even with `DISABLE_LOGS_VIEWER=true`.
 
+## `/api/heartbeat/live`
+
+Point your uptime monitor at this endpoint. It needs no login, and returns `200` with `{"status": "ok"}` while the API process is running. The database, Valkey and the disk aren't checked, so polling it often costs little, but it still returns `200` when one of them is down.
+
+```bash
+curl -fsS https://demo.romm.app/api/heartbeat/live > /dev/null \
+  && echo "up" \
+  || echo "down"
+```
+
+The Docker image uses this endpoint as its `HEALTHCHECK`, so `docker ps` shows whether the container is healthy, and Compose services can wait for it with `condition: service_healthy`. The check allows 5 minutes for database migrations at startup before it counts failures. On Kubernetes, use the endpoint as the liveness probe.
+
 ## `/api/heartbeat`
 
 This single-request endpoint returns health and config information. It works when not logged in, though some fields only appear for authenticated callers.
@@ -66,14 +79,7 @@ This single-request endpoint returns health and config information. It works whe
 GET /api/heartbeat
 ```
 
-Wire this to your uptime monitor. A failure here means that the process is down or the DB/Valkey is unreachable.
-
-```bash
-# Basic uptime check
-curl -fsS https://demo.romm.app/api/heartbeat > /dev/null \
-  && echo "up" \
-  || echo "down"
-```
+The response lists the platform folders on disk for callers who may see them, which means reading the disk on each request. Use [`/api/heartbeat/live`](#apiheartbeatlive) for frequent polling instead.
 
 Per-metadata provider health:
 
@@ -145,4 +151,4 @@ It returns an array of every scheduled/manual/watcher task with current status (
 ## Minimum recommended stack
 
 - Default `INFO` logs into the container logs, forwarded to Loki/Promtail/whatever you already run
-- `/api/heartbeat` hit every 60 seconds from Uptime Kuma/Gatus
+- `/api/heartbeat/live` hit every 60 seconds from Uptime Kuma/Gatus

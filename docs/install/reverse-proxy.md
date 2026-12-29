@@ -274,6 +274,15 @@ The value is a comma-separated list of addresses and CIDR ranges. To find the ad
 !!! note "What trusting a range means"
     When every address in the header is trusted, gunicorn takes the leftmost one, which the client wrote itself. With the default list, a client connecting from your own private network can therefore choose the address recorded for it. Clients connecting from the internet through a trusted proxy can't, because their real address is the first untrusted hop. If you don't trust your LAN, narrow the list to your proxy's own address.
 
+## Forward the host and scheme
+
+Live updates and netplay use WebSockets, which only accept browser connections made from the instance's own address. That address is worked out from the request, so your proxy has to pass on the host and scheme the visitor used:
+
+- **Host**: keep the original `Host` header, or send it as `X-Forwarded-Host`. If the instance is on a port other than 80 or 443, the header has to include the port, so use `$http_host` instead of `$host` in nginx.
+- **Scheme**: send `X-Forwarded-Proto` when the proxy terminates HTTPS.
+
+The recipes on this page already forward both. If you can't change the proxy, add your public address to [`ROMM_CORS_ALLOWED_ORIGINS`](#harden-cookies-and-cors-behind-https) instead. When the address doesn't match, pages still load, but scan progress, notifications and netplay stop working (see [Authentication Troubleshooting](../troubleshooting/authentication.md#live-updates-and-netplay-dont-connect)).
+
 ## Set `ROMM_BASE_URL` behind HTTPS
 
 Once you're proxying through HTTPS, set `ROMM_BASE_URL` in the container's environment so generated links (QR codes, invite links, OIDC redirects) use the public URL:
@@ -296,7 +305,7 @@ environment:
 ```
 
 - `ROMM_SESSION_SECURE_COOKIE` marks the session and CSRF cookies `Secure` so browsers only send them over HTTPS. Leave it `false` if you still reach the instance over plain HTTP, or logins will silently fail.
-- `ROMM_CORS_ALLOWED_ORIGINS` is a comma-separated list of origins allowed to call the API from a browser. It's empty by default, which denies every other origin, and most deployments can leave it that way because the UI and the API share an origin. Add an entry only for another browser app that calls this instance, written as scheme, host and port with no trailing slash. `*` answers any origin, but then no response carries `Access-Control-Allow-Credentials`, even for origins also listed by name, so browsers won't send the session cookie and only endpoints that don't need a login work.
+- `ROMM_CORS_ALLOWED_ORIGINS` is a comma-separated list of origins allowed to call the API and open WebSockets from a browser. It's empty by default, which denies every other origin, and most deployments can leave it that way because the UI and the API share an origin. Add an entry only for another browser app that calls this instance, written as scheme, host and port with no trailing slash. `*` answers any origin, but then no response carries `Access-Control-Allow-Credentials`, even for origins also listed by name, so browsers won't send the session cookie and only endpoints that don't need a login work. WebSockets still carry the cookie, so with `*` another app on the same domain, such as one on a different port or subdomain, can open a connection as the signed-in user.
 
 Native apps and scripts don't send an `Origin` header, so CORS doesn't affect them. Before 5.4, an empty list allowed every origin.
 

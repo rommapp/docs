@@ -27,6 +27,19 @@ The sign-in page can send you a password reset link, valid for 10 minutes. If th
 
 Scans, tasks, role changes and other events leave a notification in your inbox. You can forward them to a webhook, an email address or (for admins) chat services like Discord and Telegram (see [Notifications](notifications.md)).
 
+## Accent color
+
+You can replace the default purple with one of six preset colors or one you choose. The logo, the default avatar and generated covers use the color too. The choice is saved to your account, so it applies on every device.
+
+## Linked accounts
+
+- [RetroAchievements](retroachievements.md#linking-your-account): progress and unlocks for retro games
+- [Steam](steam-library.md): the games you own and their achievements
+
+## App data
+
+Third-party apps can store small files on your account, such as a console identity or an emulator config, and fetch them on your other devices. You can view, download, replace and delete these files yourself (see [App Data](../developers/app-data.md)).
+
 ## Client API tokens
 
 These are long-lived API tokens for companion apps, scripts, and integrations. Each token is scoped to a subset of your user's scopes, and optionally expires.

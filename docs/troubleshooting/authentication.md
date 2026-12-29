@@ -65,6 +65,12 @@ You set `DISABLE_USERPASS_LOGIN=true` and now OIDC isn't working.
 
 This is the reason [OIDC Setup](../administration/oidc/index.md) tells you to verify OIDC before turning off local login.
 
+## Live updates and netplay don't connect
+
+Pages load, but scan progress, notifications and netplay don't work, and the browser console shows refused `/ws/socket.io` or `/netplay/socket.io` requests. The address in your browser doesn't match the host and scheme that reached RomM, usually because the reverse proxy rewrites `Host` or terminates HTTPS without sending `X-Forwarded-Proto`.
+
+Have the proxy forward the host and the scheme, or add your public address to `ROMM_CORS_ALLOWED_ORIGINS` (see [Forward the host and scheme](../install/reverse-proxy.md#forward-the-host-and-scheme)).
+
 ## OIDC
 
 ### `redirect_uri_mismatch`

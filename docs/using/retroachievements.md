@@ -9,13 +9,21 @@ description: Link your account to surface progression and browse unlocks
 
 <!-- prettier-ignore -->
 !!! warning "Achievements can't be earned in the EmulatorJS player"
-    The bundled in-browser player doesn't unlock achievements. RomM displays your existing progression synced from RetroAchievements, but new unlocks have to come from a RetroAchievements-capable standalone emulator.
+    The bundled in-browser player doesn't unlock achievements. RomM displays your existing progression synced from RetroAchievements, but new unlocks have to come from a RetroAchievements-capable standalone emulator or a [streamed game](#earning-achievements-in-streamed-games).
 
 ## Linking your account
 
 Enter your RetroAchievements username into your profile and hit Apply → Sync. Subsequent syncs run automatically through the nightly RetroAchievements Sync scheduled task (see [Scheduled Tasks](../administration/scheduled-tasks.md)), but on-demand syncs are also available.
 
 A play session on a game matched to RetroAchievements also queues a sync for that player, whether it comes from the in-browser player, [Emulator Streaming](emulator-streaming.md) or a [device](devices.md), so achievements earned in that session show up without waiting for the nightly run.
+
+## Earning achievements in streamed games
+
+Games played through [Emulator Streaming](emulator-streaming.md) can unlock achievements once you've linked your RetroAchievements username and password. The password is used once and isn't stored. An encrypted login token is kept instead, and it's sent to the streaming container when you launch a game.
+
+The token expires after a year without use, and linking again gives you a new one. Changing or clearing your RetroAchievements username removes it.
+
+Over the API, `POST /api/users/{id}/ra/login` links the login and `DELETE` on the same path removes it. Both require the `me.write` scope and only work on your own account. Linking is limited to 5 attempts a minute.
 
 ## Hardcore mode
 

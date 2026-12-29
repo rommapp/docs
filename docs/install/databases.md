@@ -164,3 +164,5 @@ environment:
 environment:
   - DB_QUERY_JSON={"ssl": "true", "connect_timeout": "5"}
 ```
+
+The parameter names it accepts depend on the Python driver behind `ROMM_DB_DRIVER`: psycopg for `postgresql`, MariaDB Connector/Python for `mariadb` and PyMySQL for `mysql`.

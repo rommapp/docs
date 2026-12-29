@@ -32,6 +32,37 @@ Paginated routes take `limit` and `offset`, and `limit` tops out at `1000`, so a
 
 The values for the gallery's filter dropdowns come from `GET /api/roms/filter-values`, which needs `roms.read`. It takes the scope parameters (`search_term`, `platform_ids`, `platforms_logic`, `collection_id`, `virtual_collection_id` and `smart_collection_id`), ignores every other filter so that picking a value never empties its own dropdown, and lists only ROMs the caller can see.
 
+`char_index` groups the results so a client can draw section headers or a jump bar. Each group maps to the position of its first game, in the order the results are sorted:
+
+| `order_by`                                | Groups                                                          |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| `name` and other text fields              | First letter                                                    |
+| `platform_id`                             | Platform name                                                   |
+| `created_at`, `updated_at`, `last_played` | Year, in the time zone given by `utc_offset` (minutes from UTC) |
+| `first_release_date`                      | Year, in UTC                                                    |
+| `average_rating`                          | Ranges of 10                                                    |
+| `fs_size_bytes`, `hltb_main_story`        | Size or length ranges                                           |
+| `rating`, `difficulty`                    | Each value                                                      |
+
+Games without a value are grouped under `Unknown`. Send `with_char_index=false` when you don't need the groups, because working them out takes time.
+
+A search that takes longer than 15 seconds returns `503`. Ask for a more specific term rather than retrying the same one.
+
+## Listing media files
+
+`GET /api/roms/media` lists the media files stored for up to 500 `rom_ids`, a `platform_id`, or both, and requires the `roms.read` scope. Each file is listed with its type, size, format and modification time, so a client can work out what to download without a request per file. Only the copy shown for each type is listed, unless you send `include_shadowed=true`.
+
+## Request limits
+
+| Request                                     | Limit                  | Over the limit |
+| ------------------------------------------- | ---------------------- | -------------- |
+| JSON body                                   | 1 MiB                  | `413`          |
+| `POST /api/sync/negotiate`                  | 8 MiB and 10,000 saves | `413` or `422` |
+| ROM IDs in a bulk action's body             | 50,000                 | `422`          |
+| Most other lists, such as a filter's values | 1,000                  | `422`          |
+
+File uploads have separate limits (see [Uploads](../using/uploads.md)). A `422` response lists at most 20 errors and doesn't repeat the values you sent.
+
 ## Starting a scan
 
 Clients that authenticate with a token rather than a session cookie can queue a library scan with `POST /api/tasks/scan`, which needs the `tasks.run` scope and takes the same `ScanPayload` body as the `scan` socket event (see [WebSockets → Scans](websockets.md#scans)). Leave the body out for a quick scan of the whole library:

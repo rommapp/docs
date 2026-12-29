@@ -76,7 +76,7 @@ Three paths:
 
 ## Editing and deleting users
 
-Admins can change any user's role, move them between permission groups, add per-user overrides, reset their password, or delete the account. Role and permission changes take effect on next login. You can't delete the last admin or delete yourself while signed in.
+Admins can change any user's role, move them between permission groups, add per-user overrides, reset their password, or delete the account. Role and permission changes take effect right away, including on connections that are already open. You can't delete yourself, and the last enabled admin can't be demoted, disabled or deleted.
 
 A non-admin whose group grants `users.write` can manage other users too, but can't edit or delete an admin or grant the admin role. Acting on another user through the API, including refreshing their RetroAchievements progress, needs `users.write` in the calling credential's own scopes, so a token without it can only act on its owner.
 
