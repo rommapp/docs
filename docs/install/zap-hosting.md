@@ -11,7 +11,7 @@ ZAP-Hosting offers RomM as a one-click app for its Linux VPS. The app runs RomM 
 
 <!-- prettier-ignore -->
 !!! note "Maintained by ZAP-Hosting"
-    ZAP-Hosting maintains the app template. Report template or server issues to ZAP-Hosting support from your dashboard.
+    Report template or server issues to ZAP-Hosting support from your dashboard.
 
 ## What it deploys
 
@@ -24,6 +24,6 @@ The template creates the `admin` account before the web server starts and sets `
 
 ## After deploy
 
-1. Open the app's address and sign in as `admin`. The password is the value of `SERVICE_PASSWORD_ROMMADMIN` in the app's environment. The address can return a `502` for a minute or two while the first start runs its migrations.
-2. Place ROMs in a supported [folder structure](../getting-started/folder-structure.md), with an upload in RomM or over SFTP. On the server, the library is the Docker volume whose name ends in `_romm-library`, and `docker volume inspect` prints its path.
+1. Open the app's address and sign in as `admin` with the password from `SERVICE_PASSWORD_ROMMADMIN` in the app's environment. The address can return a `502` for a minute or two while the first start runs its migrations.
+2. Upload ROMs in RomM or copy them over SFTP, using a supported [folder structure](../getting-started/folder-structure.md). On the server, the library is the Docker volume whose name ends in `_romm-library`, and `docker volume inspect` prints its path.
 3. Add [metadata provider](../getting-started/metadata-providers.md) credentials to the app's environment, then run a scan.
