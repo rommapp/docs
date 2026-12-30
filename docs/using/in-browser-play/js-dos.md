@@ -1,11 +1,11 @@
 ---
 title: js-dos
-description: Play Windows 3.x and 9x games in the browser via DOSBox-X
+description: Play bundled DOS, Windows 3.x and 9x games in the browser via DOSBox-X
 ---
 
 # `js-dos`
 
-[`js-dos`](https://js-dos.com/) runs DOSBox-X in the browser for Windows 3.x (`win3x`) and Windows 9x (`win9x`) titles. MS-DOS games continue to use the [EmulatorJS `dosbox-pure` core](ms-dos.md).
+[`js-dos`](https://js-dos.com/) runs DOSBox-X in the browser for Windows 3.x (`win3x`), Windows 9x (`win9x`) and MS-DOS (`dos`) games packaged as a `.jsdos` bundle. DOS games without a bundle run in the [EmulatorJS `dosbox-pure` core](ms-dos.md).
 
 <!-- prettier-ignore -->
 !!! info "Bundled in the full image, fetched from a CDN in slim"
@@ -31,7 +31,7 @@ game.jsdos
 
 <!-- prettier-ignore -->
 !!! important "The file extension must be `.jsdos`"
-    A bundle left as `game.zip` scans in fine but never gets a Play button, because RomM gates the `js-dos` player on the file extension.
+    A bundle left as `game.zip` scans in fine but never opens in `js-dos`, because the player is only offered for that file extension.
 
 A bundle can also sit at the top level of a game folder, beside a manual or other extras, and the player loads the bundle alone.
 
@@ -52,11 +52,15 @@ WIN GAMEDIR\GAME
 - `mount c .` mounts the bundle root as `C:`. `js-dos` does not add this mount automatically.
 - `WIN GAMEDIR\GAME` boots Windows straight into the game instead of Program Manager.
 
-Windows 9x and disk-image layouts need different DOSBox-X configuration. Use the [`js-dos` bundle cookbook](https://js-dos.com/jsdos-bundle.html) or [`js-dos` Game Studio](https://v8.js-dos.com/studio/), its browser-based bundle builder. Upload the result under the `win3x` or `win9x` platform. RomM uses `js-dos` only for those platforms and leaves `dos` with EmulatorJS.
+Windows 9x and disk-image layouts need different DOSBox-X configuration. Use the [`js-dos` bundle cookbook](https://js-dos.com/jsdos-bundle.html) or [`js-dos` Game Studio](https://v8.js-dos.com/studio/), its browser-based bundle builder. Upload the result under the `win3x`, `win9x` or `dos` platform.
+
+A DOS game with a bundle opens in `js-dos`, even when its folder also holds files that `dosbox-pure` could run. To play it in EmulatorJS instead, remove the bundle, or turn `js-dos` off for everyone with `DISABLE_JSDOS=true`.
 
 ## Saves
 
-`js-dos` stores filesystem changes in the browser, isolated by RomM user and game. They are not uploaded or synced with RomM. Quitting the player writes a final save, so wait for it to finish rather than closing the tab mid-game.
+The changes a game makes to its files are kept as one save per user and game, which syncs with the server the same way as in the other in-browser players (see [Syncing saves between browsers and devices](../saves-and-states.md#syncing-saves-between-browsers-and-devices)). Quitting the player writes a final save, so wait for it to finish rather than closing the tab mid-game.
+
+Saves and states made in EmulatorJS aren't loaded in `js-dos`, so adding a bundle to a DOS game you've already played starts it from the beginning.
 
 <!-- prettier-ignore -->
 !!! warning "Saving depends on the application"

@@ -54,6 +54,28 @@ curl -H "Authorization: Bearer rmm_..." \
 
 The stored file is served as-is when its format is in the list. Otherwise it's converted, with a `202` and a `Retry-After` header while the conversion runs, and a `406` when none of the listed formats can be produced. Converted copies are cached, so the next download of the same format is immediate. Only signed-in users can start a conversion.
 
+## Downloading part of a game
+
+A game folder can hold more than the game itself, such as manuals, soundtracks and patches. API clients can choose which files to download with query parameters on the download URL:
+
+| Parameter            | Selects                                                           |
+| -------------------- | ----------------------------------------------------------------- |
+| `include_categories` | Only files in these categories                                    |
+| `exclude_categories` | Everything except files in these categories                       |
+| `file_ids`           | Only the files with these IDs, from the game's `files` in the API |
+
+Each one takes a comma-separated list, and a file has to match every parameter you send. When a category is in both lists, it's excluded.
+
+```bash
+curl -H "Authorization: Bearer rmm_..." \
+     -OJ \
+     "https://demo.romm.app/api/roms/123/content/game?exclude_categories=manual,soundtrack"
+```
+
+The categories are `game`, `dlc`, `hack`, `manual`, `walkthrough`, `patch`, `update`, `mod`, `demo`, `translation`, `prototype`, `cheat`, `soundtrack` and `screenshot`. Files outside a category folder count as `game`, except patch files, which always count as `patch`.
+
+One matching file is served as itself, and several are served as a zip. An unknown category gets a `400`, and a selection that matches no files gets a `404`.
+
 ## Downloads and player loads
 
 The download endpoint takes a `purpose` query parameter, `download` (the default) or `play`. In-browser players send `purpose=play` when they fetch a game to run it, so the [audit log](../administration/audit-log.md) records a player load rather than a download, though the file served is the same.
