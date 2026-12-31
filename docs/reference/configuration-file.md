@@ -402,6 +402,19 @@ scan:
 
 `media.thumbnail` and `media.image` pick which [`scan.media`](#scanmedia) type fills the `<thumbnail>` and `<image>` tags.
 
+### `scan.gamelist.media.overwrite`
+
+Replace media files from an earlier export when the artwork has changed. This also affects files you added to the media folders by hand (see [Replacing exported media](exports.md#replacing-exported-media)).
+
+**Default:** `false`
+
+```yaml
+scan:
+    gamelist:
+        media:
+            overwrite: true
+```
+
 ### `scan.pegasus.export`
 
 Export metadata in Pegasus-frontend format (`metadata.pegasus.txt`).

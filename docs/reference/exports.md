@@ -20,6 +20,7 @@ scan:
         media:
             thumbnail: box2d # which media type to use as thumbnail
             image: screenshot # which as full image
+            overwrite: false # replace exported media that changed
 ```
 
 With `export: true`, every scan writes a `gamelist.xml` into each platform folder it covered (only the new folders, for a **New Platforms** scan), and downloads the selected media into sibling folders (`covers/`, `screenshots/`, etc.) that ES-DE expects.
@@ -44,6 +45,22 @@ The output uses the standard ES-DE/EmulationStation format:
   ...
 </gameList>
 ```
+
+### Replacing exported media
+
+A media file that already exists is kept by default, so a new cover doesn't reach a platform folder that holds an older one. Set `scan.gamelist.media.overwrite` to `true` to have each export replace the files that differ from the artwork in RomM. If the new artwork has another file extension, such as a `.jpg` that replaces a `.png`, the old file is deleted.
+
+<!-- prettier-ignore -->
+!!! warning "Back up media you added by hand"
+    With `overwrite` on, files you put in the media folders yourself can be replaced or deleted.
+
+These files are kept:
+
+- [Custom artwork](../using/custom-artwork.md) uploaded in RomM. If you delete the game from the database and scan it again, its uploads are treated as files added by hand.
+- Files of a type that RomM has no artwork for.
+- Old screenshots and manuals whose replacement has another file extension. The new file is written beside them.
+
+The Pegasus export shares these folders but never replaces a file. A scan with both exports enabled updates `metadata.pegasus.txt` after the media changes. If you run only the `gamelist.xml` export, run the [Pegasus export](#pegasus) too, because `metadata.pegasus.txt` can still point at deleted files.
 
 ### API endpoint
 
