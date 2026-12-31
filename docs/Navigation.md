@@ -29,6 +29,7 @@ search:
     - [ZimaOS](install/zimaos.md)
     - [NixOS](install/nixos.md)
     - [Weeny.Cloud](install/weeny-cloud.md)
+    - [ZAP-Hosting](install/zap-hosting.md)
     - [Backup & Restore](install/backup-and-restore.md)
 - Administration
     - [Overview](administration/index.md)
