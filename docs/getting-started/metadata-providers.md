@@ -121,6 +121,8 @@ By default RomM talks to the community-hosted Playmatch instance. To point at yo
 
 SteamGridDB provides custom cover art for games or collections. A scan that includes it searches it by each game's title, and its covers come first in the default [artwork order](../reference/configuration-file.md#scanpriorityartwork). Covers can also be picked from the "search cover" button when manually editing a game.
 
+Wide hero banners can be downloaded too, with IGDB as the fallback when SteamGridDB has none for a game. Add `hero` to [`scan.media`](../reference/configuration-file.md#scanmedia) and run an **Update Metadata** scan to fetch them. API clients can read a game's banner from the `hero` slot in `resolved_artwork` and `media_urls`.
+
 To access the SteamGridDB API, you need to login to their [website](https://www.steamgriddb.com/) with a [Steam account](https://store.steampowered.com/join). Once logged in, go to your [API tab under the preferences page](https://www.steamgriddb.com/profile/preferences/api). Copy the key shown and use it to set `STEAMGRIDDB_API_KEY`.
 
 ### RetroAchievements

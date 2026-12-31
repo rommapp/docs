@@ -372,6 +372,7 @@ Which media types to fetch during a scan, primarily for ScreenScraper and the ga
 | `marquee`          | Transparent logo.                            |
 | `logo`             | Clear/wheel logo art.                        |
 | `fanart`           | Community-uploaded fan art.                  |
+| `hero`             | Wide hero banner from SteamGridDB or IGDB.   |
 | `bezel`            | EmulatorJS-compatible bezel.                 |
 | `manual`           | Game manual. Enabled by default.             |
 | `video`            | Gameplay video (big files, watch your disk). |
