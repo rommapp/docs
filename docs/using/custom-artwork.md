@@ -36,6 +36,8 @@ Renaming a game renames its media files too. Two games in the same folder whose 
 
 You can also copy files into these folders yourself, and any type of scan finds them for all of the platform's games. A file identical to artwork already downloaded from a provider is skipped, so exported artwork doesn't turn into custom artwork.
 
+The `gamelist.xml` export can be set to replace files added this way (see [Replacing exported media](../reference/exports.md#replacing-exported-media)).
+
 ## Removing artwork
 
 Removing your file deletes it from the media folder, and the provider's artwork shows again. Artwork from a provider can only be replaced, not removed.
