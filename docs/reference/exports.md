@@ -60,7 +60,7 @@ These files are kept:
 - Files of a type that RomM has no artwork for.
 - Old screenshots and manuals whose replacement has another file extension. The new file is written beside them.
 
-The Pegasus export shares these folders but never replaces a file.
+The Pegasus export shares these folders but never replaces a file. A scan with both exports enabled updates `metadata.pegasus.txt` after the media changes. If you run only the `gamelist.xml` export, run the [Pegasus export](#pegasus) too, because `metadata.pegasus.txt` can still point at deleted files.
 
 ### API endpoint
 
