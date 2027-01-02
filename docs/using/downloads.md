@@ -62,6 +62,20 @@ The download endpoint takes a `purpose` query parameter, `download` (the default
 
 The 3DS built-in QR scanner can install compatible `.cia` files directly from a URL. RomM produces compatible QR codes, so a 3DS with FBI (or another CIA installer) can install over the air given network access to your instance and either basic-auth on the 3DS side or `DISABLE_DOWNLOAD_ENDPOINT_AUTH=true` behind upstream auth.
 
+### `.cci` and `.3ds` files
+
+FBI can't install `.cci` and `.3ds` files, so their QR codes link to a copy converted to CIA. The code appears once the conversion is done. This needs [download conversion](../administration/library-conversion.md#download-conversion), which an admin sets up:
+
+1. Set `ROM_CONVERTO_ENABLED=true` and restart the container (see [Enabling rom-converto](../administration/library-conversion.md#enabling-rom-converto)).
+2. Turn on `converto.download_conversion_enabled` (see [Configuration](../administration/library-conversion.md#configuration)).
+3. For encrypted games, add `aes_keys.txt` to the 3DS firmware folder (see [Required files](../administration/library-conversion.md#required-files)). Decrypted games convert without it.
+
+A few limits apply:
+
+- When conversion is off, the QR code links to the original file, which FBI can't install.
+- The 3DS can only fetch a copy that is still in the [conversion cache](../administration/library-conversion.md#the-conversion-cache). Once it expires, open the QR code in the web UI to convert the game again.
+- A game in an archive has a QR code on its game page only, and the archive has to hold [exactly one image](../administration/library-conversion.md#games-in-archives).
+
 ## Streaming to an emulator
 
 Some emulators take an HTTP URL directly. With `DISABLE_DOWNLOAD_ENDPOINT_AUTH=true` and a reverse proxy that restricts access, you can load ROMs remotely from a handheld over Wi-Fi.
